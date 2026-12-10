@@ -205,7 +205,11 @@ class AnalysisComparisonFlowTests(unittest.TestCase):
         self.assertEqual(mismatched_budget["budget_status"], "unverified")
         self.assertEqual(mismatched_budget["metrics"]["value_score"], 7.0)
         self.assertEqual(mismatched_budget["analysis"]["requirement_match"], 10.0)
-        self.assertEqual(without_requirements["analysis"]["requirement_match"], 5.0)
+        self.assertTrue(mismatched_budget["analysis"]["requirements_assessed"])
+        # ANSME 2.0: with no stated requirements the match is unknown (None),
+        # not a neutral 5.0 that a comparison could mistake for real coverage.
+        self.assertIsNone(without_requirements["analysis"]["requirement_match"])
+        self.assertFalse(without_requirements["analysis"]["requirements_assessed"])
         self.assertEqual(
             mismatched_budget["overall_score"],
             without_requirements["overall_score"],
@@ -282,7 +286,12 @@ class AnalysisComparisonFlowTests(unittest.TestCase):
         )
 
         self.assertEqual(result["winning_key"], "tie")
-        self.assertEqual(result["dimension_winners"]["rating_winner"], "Different currency")
+        # ANSME 2.0: a missing rating is unknown, not negative evidence, so the
+        # product that happens to have a rating does not "win" the dimension.
+        self.assertEqual(result["dimension_winners"]["rating_winner"], "N/A")
+        self.assertEqual(
+            result["decision"]["dimension_scores"]["quality"]["status"], "unavailable"
+        )
         self.assertEqual(result["dimension_winners"]["price_winner"], "N/A")
         self.assertIn("unavailable", result["comparison"]["rating"])
         self.assertIn("shared currency", result["comparison"]["price"])
@@ -323,7 +332,11 @@ class AnalysisComparisonFlowTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["winning_key"], "product_b")
+        payload = response.json()
+        # The 4.7-star product wins although it costs 50% more: without a
+        # budget, price is a weak value signal and no single field decides.
+        self.assertEqual(payload["winning_key"], "product_b")
+        self.assertEqual(payload["decision"]["model"], "weighted_multi_factor_v1")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,91 @@
+# ANSME scoring and comparison logic
+
+ANSME produces two different, deterministic judgements. Neither uses an LLM.
+
+| Question | Engine | Output |
+|---|---|---|
+| "Is this one product worth buying?" | `app/services/verdict_engine.py` | `overall_score` (0–10) and `WORTH IT` / `CONSIDER` / `SKIP` |
+| "Which of these two products is better for me?" | `app/services/comparison_engine.py` | `winning_key` plus a `decision` block |
+
+The verdict engine is unchanged in ANSME 2.0. Its rules are documented in the module docstring.
+
+## Pairwise comparison: `weighted_multi_factor_v1`
+
+### Why it changed
+
+The previous engine ranked lexicographically, with **price first**. A product one rupee cheaper won outright, even if it was rated 2★ against 4.8★. No single field now decides the winner.
+
+### Dimensions (each normalised to 0–1)
+
+| Dimension | Needs, for both products | Formula |
+|---|---|---|
+| `value` | price in one shared, known currency | `relative = min(price)/price`. With a budget in that currency: `0.5·budget_fit + 0.5·relative`, where `budget_fit = 1` if within budget, otherwise `max(0, 1 − overrun/budget)`. Without a budget: `relative`, with the dimension weight × 0.6. |
+| `quality` | published rating in (0, 5] | `clamp((rating − 2.5)/2.5)`. If **both** review counts are known, the rating is first shrunk toward a prior: `(n·r + 20·3.5)/(n + 20)`. |
+| `requirements` | requirements actually assessed | share of stated requirements found in the listing text. Negated mentions ("not waterproof", "non-waterproof", "not suitable for gaming") do not count. |
+| `review_sentiment` | real review-text sentiment | positive-review ratio. **Star ratings are never used.** |
+
+### Weights by shared category
+
+| Profile | value | quality | requirements | review_sentiment |
+|---|---|---|---|---|
+| default | 0.30 | 0.35 | 0.25 | 0.10 |
+| Electronics | 0.25 | 0.30 | 0.35 | 0.10 |
+| Fashion | 0.35 | 0.35 | 0.15 | 0.15 |
+| Beauty | 0.25 | 0.35 | 0.20 | 0.20 |
+| Books | 0.30 | 0.45 | 0.15 | 0.10 |
+| Home | 0.30 | 0.35 | 0.25 | 0.10 |
+
+A category profile applies only when both products share that category. Otherwise the default profile is used.
+
+### Unknown is unknown
+
+A dimension is used only when it can be assessed for **both** products. Missing data removes the dimension from the comparison and is never scored as 0. The composite is the weighted mean over the dimensions that could be compared.
+
+Specific cases:
+- If either review count is unknown, raw ratings are compared for both products. An unknown count is not penalised, and a known count is not rewarded.
+- A rating backed by fewer than 20 reviews (`LOW_REVIEW_COUNT`) always gets a warning in `decision.warnings`, even when the adjustment above cannot be applied.
+- Negation handling is a deterministic heuristic: a negator (not, no, non, without, isn't, …) up to three words before the match, in the same clause, cancels it. It does not understand language. A requirement can't be marked as must-have; requirements fit is a weighted factor, not a hard filter.
+- A requirement score of 5.0 stored by older analyses as a "neutral" placeholder is ignored.
+- Evidence completeness is reported, but it never breaks a tie. Using it would turn missing data into negative evidence.
+
+### Close calls
+
+If the composite margin is below **0.03**, or nothing is comparable, the tie-breakers below apply in order. Each one is used only when both values are known and differ:
+
+1. higher (reliability-adjusted) rating, by at least 0.05★
+2. better requirements coverage
+3. lower verified price
+4. higher existing `overall_score`, by more than 0.05, and only when both scores were computed from the same evidence (price known for both or neither, and rating known for both or neither)
+
+If none of them applies, the result is `tie`. `decision.close_call` is set to true whenever a tie-breaker was needed.
+
+### Confidence
+
+`confidence = coverage × (0.5 + 0.5 × min(completeness_a, completeness_b))`
+
+- `coverage` is the share of the profile's weight that could be compared.
+- The value is halved for close calls and is 0 for ties.
+- Labels: ≥ 0.6 high, ≥ 0.35 medium, otherwise low.
+
+### Worked example (regression test)
+
+Product A costs ₹100 at 4.2★. Product B costs ₹150 at 4.7★. No budget, no review counts.
+
+| Dimension | A | B | Weight |
+|---|---|---|---|
+| value (no budget) | 1.000 | 0.667 | 0.30 × 0.6 = 0.18 |
+| quality | 0.680 | 0.880 | 0.35 |
+| **composite** | **0.789** | **0.808** | |
+
+B leads by 0.019. That is below the 0.03 margin, so this is a close call. The rating tie-breaker picks **B** with reduced confidence, and the reason is stated in `decision`.
+
+## Evidence completeness
+
+Defined in `app/services/evidence_completeness.py`. It is the weighted share of key listing fields that were extracted: title, price, currency, rating, review count, description, brand, image and specifications. It measures *how much* data was found, not whether that data is good. The UI shows it as "Listing data completeness".
+
+## What was removed as misleading
+
+- **`sentiment_score`** was a piecewise rescaling of the star rating presented as "sentiment". It is no longer computed or returned. Review sentiment is reported as `not_available` until real review text is collected. The legacy database column is kept, so no data is lost, but it is not exposed and new rows store `NULL`.
+- **`/analytics/review-analysis`** produced substring-based "sentiment" (for example, "good" matched "goodbye"). It was unused and unauthenticated, so it was removed.
+- **"Evidence quality"** had been a mix of rating, review-count and snippet-length points. It is replaced by evidence completeness.
+- Keyword "pros/cons" are now worded as listing mentions ("Listing mentions battery features"), not as verified strengths.
