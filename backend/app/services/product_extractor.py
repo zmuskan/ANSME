@@ -52,6 +52,12 @@ _PRICE_PREFIX_RE = re.compile(
 )
 _PRICE_SUFFIX_RE = re.compile(r"([\d][\d.,]*)\s*(?:€|EUR)", re.IGNORECASE)
 _NUMBER_RE = re.compile(r"\d[\d.,]*")
+# Words that, right before an amount, mark it as a threshold or saving.
+_THRESHOLD_CONTEXT_RE = re.compile(
+    r"(?:\b(?:over|above|orders?\s+(?:of|over|above)|spend(?:ing)?|minimum(?:\s+order)?|save|saving)"
+    r"|\b(?:free\s+)?(?:shipping|delivery)\b[^.\n$₹€£]{0,20})\s*$",
+    re.IGNORECASE,
+)
 _STALE_PRICE_RE = re.compile(
     r"\b(?:old|was|original|mrp|strike|list|compare|regular|crossed|discount|saving|save)\b",
     re.IGNORECASE,
@@ -787,8 +793,20 @@ def _extract_price_details(
     return _price_text_details(cleaned_content[:20000])
 
 
+def _is_threshold_amount(text: str, start: int) -> bool:
+    """True when the amount at ``start`` is a shipping/order threshold or a
+    saving ("Free shipping over $100", "orders above ₹499", "Save $20"),
+    not the product's price."""
+    return bool(_THRESHOLD_CONTEXT_RE.search(text[max(0, start - 40):start]))
+
+
 def _price_text_details(text: str) -> dict[str, Any]:
-    match = _PRICE_PREFIX_RE.search(text or "") or _PRICE_SUFFIX_RE.search(text or "")
+    text = text or ""
+    match = None
+    for pattern in (_PRICE_PREFIX_RE, _PRICE_SUFFIX_RE):
+        match = next((m for m in pattern.finditer(text) if not _is_threshold_amount(text, m.start())), None)
+        if match:
+            break
     if not match:
         return {"amount": None, "raw": None, "currency": None}
     raw = match.group(0).strip()

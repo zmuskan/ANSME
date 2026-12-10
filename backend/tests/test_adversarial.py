@@ -364,3 +364,26 @@ class InsufficientEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PriceThresholdTextTests(unittest.TestCase):
+    """Found by the evaluation (eval/): a page without structured price data
+    reported its free-shipping threshold as the product price."""
+
+    def test_shipping_threshold_is_not_the_price(self):
+        from app.services.product_extractor import _price_text_details
+
+        cases = {
+            "Free shipping over $100. Sheet set $89.00": 89.0,
+            "Free delivery on orders above ₹499 | Price ₹1,299": 1299.0,
+            "Save $20 today! Now $79": 79.0,
+            "Spend £50 for a gift. £12.50": 12.5,
+            "Price: $49.99": 49.99,
+        }
+        for text, expected in cases.items():
+            self.assertEqual(_price_text_details(text)["amount"], expected, text)
+
+    def test_only_threshold_amounts_give_no_price(self):
+        from app.services.product_extractor import _price_text_details
+
+        self.assertIsNone(_price_text_details("Free shipping over $100")["amount"])
