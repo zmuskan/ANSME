@@ -1,0 +1,383 @@
+{
+  "generated_at": "2026-12-10T23:35:07+00:00",
+  "git_commit": "3518cba",
+  "python": "3.13.14",
+  "dataset": {
+    "synthetic": {
+      "ok": 26
+    },
+    "live": {
+      "ok": 28
+    }
+  },
+  "deterministic": {
+    "synthetic": {
+      "pages_scored": 26,
+      "field_accuracy": {
+        "title": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "brand": {
+          "correct": 20,
+          "labelled": 26,
+          "accuracy": 0.7692,
+          "wrong_value": 0
+        },
+        "price": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "price_currency": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "rating": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "review_count": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        }
+      },
+      "title_token_f1_mean": 1.0,
+      "price_matches_any_variant": null,
+      "specification_recall": {
+        "found": 45,
+        "labelled": 45,
+        "recall": 1.0
+      },
+      "requirement_status": {
+        "correct": 35,
+        "labelled": 57,
+        "accuracy": 0.614,
+        "confusion": {
+          "not_met": {
+            "unknown": 13
+          },
+          "unknown": {
+            "unknown": 12
+          },
+          "met": {
+            "met": 23,
+            "unknown": 7
+          },
+          "contradicted": {
+            "unknown": 1,
+            "met": 1
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 5.2,
+        "p95": 9.0
+      },
+      "errors": [
+        {
+          "id": "syn-02-headphones-text",
+          "wrong": {
+            "brand": {
+              "expected": "Nordwave",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "syn-06-seller-five-stars",
+          "wrong": {
+            "brand": {
+              "expected": "Brightr",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "syn-12-mixed-currency-text",
+          "wrong": {
+            "brand": {
+              "expected": "Orbit",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "syn-13-rating-only-text",
+          "wrong": {
+            "brand": {
+              "expected": "Hearthstone",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "syn-19-chair-contradict-weight",
+          "wrong": {
+            "brand": {
+              "expected": "Contour",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "syn-26-zero-rating-text",
+          "wrong": {
+            "brand": {
+              "expected": "Glowmint",
+              "got": null
+            }
+          }
+        }
+      ]
+    },
+    "live": {
+      "pages_scored": 28,
+      "field_accuracy": {
+        "title": {
+          "correct": 24,
+          "labelled": 28,
+          "accuracy": 0.8571,
+          "wrong_value": 4
+        },
+        "brand": {
+          "correct": 18,
+          "labelled": 28,
+          "accuracy": 0.6429,
+          "wrong_value": 0
+        },
+        "price": {
+          "correct": 22,
+          "labelled": 28,
+          "accuracy": 0.7857,
+          "wrong_value": 0
+        },
+        "price_currency": {
+          "correct": 22,
+          "labelled": 28,
+          "accuracy": 0.7857,
+          "wrong_value": 0
+        }
+      },
+      "title_token_f1_mean": 0.9462,
+      "price_matches_any_variant": {
+        "correct": 22,
+        "labelled": 28,
+        "accuracy": 0.7857
+      },
+      "specification_recall": {
+        "found": 0,
+        "labelled": 0,
+        "recall": null
+      },
+      "requirement_status": {
+        "correct": 0,
+        "labelled": 0,
+        "accuracy": null,
+        "confusion": {}
+      },
+      "latency_ms": {
+        "p50": 129.9,
+        "p95": 490.2
+      },
+      "errors": [
+        {
+          "id": "live-allbirds-01",
+          "wrong": {
+            "title": {
+              "expected": "Men's Wool Runner - Natural Grey (Light Grey Sole)",
+              "got": "Men's Wool Runner"
+            }
+          }
+        },
+        {
+          "id": "live-allbirds-02",
+          "wrong": {
+            "title": {
+              "expected": "Men's Wool Runner NZ - Medium Grey (Blizzard Sole)",
+              "got": "Men's Wool Runner NZ"
+            }
+          }
+        },
+        {
+          "id": "live-allbirds-03",
+          "wrong": {
+            "title": {
+              "expected": "Women's Cruiser Canvas - Blizzard (Blizzard Sole)",
+              "got": "Women's Canvas Cruiser"
+            }
+          }
+        },
+        {
+          "id": "live-allbirds-04",
+          "wrong": {
+            "title": {
+              "expected": "Women's Breezer Mary Jane - Dusty Pink (Dusty Pink Sole)",
+              "got": "Women's Breezer Mary Jane"
+            }
+          }
+        },
+        {
+          "id": "live-boat-01",
+          "wrong": {
+            "brand": {
+              "expected": "boAtlifestylein",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-boat-02",
+          "wrong": {
+            "brand": {
+              "expected": "boAtlifestylein",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-tentree-01",
+          "wrong": {
+            "price": {
+              "expected": 25.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-tentree-04",
+          "wrong": {
+            "price": {
+              "expected": 46.8,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-colourpop-01",
+          "wrong": {
+            "brand": {
+              "expected": "ColourPop",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-colourpop-02",
+          "wrong": {
+            "brand": {
+              "expected": "ColourPop",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-colourpop-03",
+          "wrong": {
+            "brand": {
+              "expected": "ColourPop",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-colourpop-04",
+          "wrong": {
+            "brand": {
+              "expected": "ColourPop",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-01",
+          "wrong": {
+            "brand": {
+              "expected": "Brooklinen",
+              "got": null
+            },
+            "price": {
+              "expected": 169.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-02",
+          "wrong": {
+            "brand": {
+              "expected": "Brooklinen",
+              "got": null
+            },
+            "price": {
+              "expected": 89.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-03",
+          "wrong": {
+            "brand": {
+              "expected": "Brooklinen",
+              "got": null
+            },
+            "price": {
+              "expected": 24.75,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-04",
+          "wrong": {
+            "brand": {
+              "expected": "Brooklinen",
+              "got": null
+            },
+            "price": {
+              "expected": 89.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "ai": {
+    "status": "not run (no --ai flag)"
+  }
+}
