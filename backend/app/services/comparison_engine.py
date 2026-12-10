@@ -73,7 +73,7 @@ from typing import Any
 from app.services.evidence_completeness import compute_evidence_completeness
 from app.services.normalization import (
     KNOWN_CURRENCY_SYMBOLS,
-    contains_unnegated,
+    contains_affirmed_only,
     currency_from_text,
     normalize_currency,
     to_finite_float,
@@ -758,11 +758,11 @@ def _requirement_lexically_matches(requirement: str, text: str) -> bool:
     if not normalized_requirement:
         return False
     # Negated mentions ("not waterproof") are not evidence of a match.
-    if contains_unnegated(re.escape(normalized_requirement), text):
+    if contains_affirmed_only(re.escape(normalized_requirement), text):
         return True
     tokens = [token for token in normalized_requirement.split() if len(token) > 1]
     return bool(tokens) and all(
-        contains_unnegated(rf"\b{re.escape(token)}", text) for token in tokens
+        contains_affirmed_only(rf"\b{re.escape(token)}", text) for token in tokens
     )
 
 

@@ -387,3 +387,36 @@ class PriceThresholdTextTests(unittest.TestCase):
         from app.services.product_extractor import _price_text_details
 
         self.assertIsNone(_price_text_details("Free shipping over $100")["amount"])
+
+
+class TrailingNegationTests(unittest.TestCase):
+    """Negations placed after the feature ("X is not supported") must not
+    count as a match, in either the lexical matcher or the shared helper."""
+
+    def test_helper_recognises_trailing_negation_in_the_same_clause(self):
+        self.assertFalse(contains_unnegated(r"\bwireless charging", "wireless charging is not supported"))
+        self.assertFalse(contains_unnegated(r"\bcase", "carry case not included."))
+        # A different clause, or a non-denial, does not negate.
+        self.assertTrue(contains_unnegated(r"\bwireless charging", "wireless charging. stand not included"))
+        self.assertTrue(contains_unnegated(r"\bzoom", "optical zoom is supported, not digital"))
+
+    def test_lexical_requirement_does_not_match_a_trailing_denial(self):
+        result = analyze_product("Phone X", "Wireless charging is not supported on this model.",
+                                 None, None, requirements="wireless charging")
+        self.assertNotEqual(result["requirement_match"], 10)
+
+
+class ConflictingRequirementTextTests(unittest.TestCase):
+    """A requirement that the listing both affirms and denies is not met."""
+
+    def test_lexical_single_product_match_ignores_conflicting_text(self):
+        text = "Sturdy shell for hikers. The shell is breathable. Note: not breathable in humid weather."
+        result = analyze_product("Trail shell", text, None, None, requirements="breathable")
+        self.assertEqual(result["requirement_match"], 0.0)
+
+    def test_comparison_requirement_ignores_conflicting_text(self):
+        from app.services.comparison_engine import _requirement_lexically_matches
+
+        self.assertFalse(_requirement_lexically_matches(
+            "breathable", "the shell is breathable. not breathable in humid weather"))
+        self.assertTrue(_requirement_lexically_matches("breathable", "the shell is breathable"))

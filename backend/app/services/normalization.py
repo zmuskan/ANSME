@@ -14,6 +14,7 @@ from typing import Any
 
 __all__ = [
     "KNOWN_CURRENCY_SYMBOLS",
+    "contains_affirmed_only",
     "contains_unnegated",
     "currencies_match",
     "currency_from_text",
@@ -155,9 +156,42 @@ def contains_unnegated(pattern: str | re.Pattern[str], text: str) -> bool:
     """
     regex = re.compile(pattern) if isinstance(pattern, str) else pattern
     for match in regex.finditer(text):
-        if not _is_negated(text, match.start()):
+        if not _is_negated(text, match.start()) and not _is_negated_after(text, match.end()):
             return True
     return False
+
+
+def contains_affirmed_only(pattern: str | re.Pattern[str], text: str) -> bool:
+    """
+    Return True if ``pattern`` matches un-negated at least once and is never
+    negated anywhere in ``text``. Conflicting text ("Fully waterproof." ...
+    "Not waterproof.") is not evidence that a requirement is met.
+    """
+    regex = re.compile(pattern) if isinstance(pattern, str) else pattern
+    affirmed = False
+    for match in regex.finditer(text):
+        if _is_negated(text, match.start()) or _is_negated_after(text, match.end()):
+            return False
+        affirmed = True
+    return affirmed
+
+
+#: Trailing negations that deny the thing named just before them:
+#: "noise cancellation is not supported", "microphone not included".
+_POST_NEGATION_RE = re.compile(
+    r"\b(?:not|isn'?t|aren'?t|wasn'?t|weren'?t)\s+(?:supported|included|available|provided|offered)\b"
+)
+#: How many words after a match are checked for a trailing negation.
+_POST_NEGATION_WINDOW = 6
+
+
+def _is_negated_after(text: str, position: int) -> bool:
+    suffix = text[position:]
+    boundary = _CLAUSE_BOUNDARY_RE.search(suffix)
+    if boundary:
+        suffix = suffix[: boundary.start()]
+    words = " ".join(_WORD_RE.findall(suffix)[:_POST_NEGATION_WINDOW])
+    return _POST_NEGATION_RE.search(words) is not None
 
 
 def _is_negated(text: str, position: int) -> bool:

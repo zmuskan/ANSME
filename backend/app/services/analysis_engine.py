@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from typing import Any, NamedTuple, Sequence
 
 from app.services.normalization import (
-    contains_unnegated,
+    contains_affirmed_only,
     normalize_currency,
     to_finite_float,
 )
@@ -524,12 +524,12 @@ def _keyword_in_text(keyword: str, text: str) -> bool:
     variants = _REQUIREMENT_SYNONYMS.get(keyword)
     if variants is None:
         pattern = rf"\b{re.escape(keyword)}(?:s|es)?\b"
-        return contains_unnegated(pattern, text)
+        return contains_affirmed_only(pattern, text)
 
     for variant in (keyword, *variants):
         parts = [re.escape(part) for part in variant.split()]
         pattern = rf"\b{r'[\s-]+'.join(parts)}\b"
-        if contains_unnegated(pattern, text):
+        if contains_affirmed_only(pattern, text):
             return True
     return False
 
