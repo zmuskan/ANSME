@@ -16,8 +16,25 @@ from app.db.database import get_db
 from app.repositories.analysis_repository import AnalysisRepository
 from app.repositories.evidence_repository import EvidenceRepository
 from app.repositories.price_history_repository import PriceHistoryRepository
+from app.services.analysis_engine import REVIEW_SENTIMENT_NOT_AVAILABLE
+from app.services.evidence_completeness import compute_evidence_completeness
 
 router = APIRouter(prefix="/history", tags=["History"])
+
+
+def _completeness(analysis) -> dict:
+    return compute_evidence_completeness(
+        {
+            "title": analysis.title,
+            "price": analysis.price,
+            "price_currency": analysis.price_currency,
+            "rating": analysis.rating,
+            "review_count": analysis.review_count,
+            "description": analysis.description,
+            "brand": analysis.brand,
+            "image_url": analysis.image_url,
+        }
+    )
 
 
 @router.get("")
@@ -52,7 +69,7 @@ def list_history(
             "verdict": analysis.verdict,
             "category": analysis.category,
             "review_count": analysis.review_count,
-            "sentiment_score": analysis.sentiment_score,
+            "review_sentiment": dict(REVIEW_SENTIMENT_NOT_AVAILABLE),
             "requirement_match": analysis.requirement_match,
             "pros": analysis.pros,
             "cons": analysis.cons,
@@ -103,13 +120,14 @@ def get_history_item(
         "description": analysis.description,
         "overall_score": analysis.overall_score,
         "verdict": analysis.verdict,
-        "sentiment_score": analysis.sentiment_score,
+        "review_sentiment": dict(REVIEW_SENTIMENT_NOT_AVAILABLE),
         "requirement_match": analysis.requirement_match,
         "pros": analysis.pros,
         "cons": analysis.cons,
         "risk_flags": analysis.risk_flags,
         "explanation": analysis.explanation,
         "metrics": analysis.metrics or {},
+        "evidence_completeness": _completeness(analysis),
         "score_breakdown": analysis.score_breakdown or {},
         "processing_time_ms": analysis.processing_time_ms,
         "sources_analyzed": analysis.sources_analyzed,

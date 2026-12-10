@@ -9,26 +9,34 @@ verdict generation, LLM calls, database operations, or FastAPI operations.
 from __future__ import annotations
 
 import asyncio
-import ipaddress
 import json
 import logging
 import re
-import socket
+import weakref
 from typing import Any, Iterator
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit
 
 import httpx
 import trafilatura
 from bs4 import BeautifulSoup
 
-__all__ = ["extract_product_data"]
+from app.core.config import get_settings
+from app.services.normalization import currency_from_text, normalize_currency
+from app.services.url_safety import UnsafeURLError, resolve_public_target, validate_url_syntax
+
+__all__ = ["extract_product_data", "safe_url_for_logs"]
 
 logger = logging.getLogger(__name__)
 
-REQUEST_TIMEOUT = httpx.Timeout(20.0, connect=8.0)
-MAX_REDIRECTS = 5
-MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+REQUEST_TIMEOUT = httpx.Timeout(15.0, connect=8.0)
 MIN_IMAGE_DIMENSION = 200
+MAX_TITLE_CHARS = 500
+MAX_DESCRIPTION_CHARS = 5000
+_REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+
+#: Test hook: an ``httpx`` transport to use instead of the network. Never set
+#: in production code.
+_TRANSPORT: httpx.AsyncBaseTransport | None = None
 DESCRIPTION_SNIPPET_CHARS = 300
 
 # Use a descriptive, non-spoofed user agent. Retailers may still block requests.
@@ -59,6 +67,37 @@ class ProductExtractionError(Exception):
     """Expected extraction failure with a safe, user-facing message."""
 
 
+class ResponseTooLargeError(ValueError):
+    """The product page declared a body larger than the scraping limit."""
+
+
+# One process-wide cap on simultaneous outbound fetches, independent of how
+# many requests/users are active. asyncio primitives bind to an event loop, so
+# keep one semaphore per loop (tests run several loops in one process).
+_global_fetch_semaphores: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore]" = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _global_fetch_semaphore() -> asyncio.Semaphore:
+    loop = asyncio.get_running_loop()
+    semaphore = _global_fetch_semaphores.get(loop)
+    if semaphore is None:
+        semaphore = asyncio.Semaphore(get_settings().scrape_global_concurrency)
+        _global_fetch_semaphores[loop] = semaphore
+    return semaphore
+
+
+def safe_url_for_logs(url: Any) -> str:
+    """Return ``scheme://host/path`` only; query strings may carry tokens."""
+    try:
+        parts = urlsplit(str(url))
+        host = parts.hostname or ""
+        return urlunsplit((parts.scheme, host, parts.path[:200], "", ""))
+    except ValueError:
+        return "<invalid-url>"
+
+
 def _error_result(url: str, message: str, *, error_code: str) -> dict[str, Any]:
     return {
         "url": url,
@@ -76,9 +115,14 @@ async def extract_product_data(url: str) -> dict[str, Any]:
     Failed or clearly unusable pages return status="error"; they are not
     reported as successful extractions with empty or misleading product data.
     """
+    settings = get_settings()
+    log_url = safe_url_for_logs(url)
     try:
         target = _normalize_url(url)
-        html, final_url = await _fetch_html(target)
+        async with _global_fetch_semaphore():
+            html, final_url = await asyncio.wait_for(
+                _fetch_html(target), timeout=settings.scrape_total_timeout_seconds
+            )
         parsed = await asyncio.to_thread(_parse_product_page, html, final_url)
 
         if parsed["is_blocked_page"]:
@@ -114,20 +158,39 @@ async def extract_product_data(url: str) -> dict[str, Any]:
                 error_code="product_data_unavailable",
             )
 
+        description = parsed["description"]
         return {
             "url": url,
-            "title": title,
-            "brand": parsed["brand"],
+            "title": title[:MAX_TITLE_CHARS],
+            "brand": (parsed["brand"] or None) and parsed["brand"][:200],
             "price": parsed["price"],
-            "price_raw": parsed["price_raw"],
+            "price_raw": (parsed["price_raw"] or None) and parsed["price_raw"][:100],
             "price_currency": parsed["price_currency"],
             "rating": parsed["rating"],
             "review_count": parsed["review_count"],
             "image_url": parsed["image_url"],
-            "description": parsed["description"],
+            "description": description[:MAX_DESCRIPTION_CHARS] if description else None,
             "cleaned_content": parsed["cleaned_content"],
             "status": "success",
         }
+
+    except UnsafeURLError as exc:
+        logger.warning("Rejected product URL %s: %s", log_url, exc)
+        return _error_result(url, str(exc), error_code="url_not_allowed")
+    except ResponseTooLargeError:
+        logger.warning("Product page too large for %s", log_url)
+        return _error_result(
+            url,
+            "The product page is larger than ANSME's processing limit.",
+            error_code="response_too_large",
+        )
+    except (asyncio.TimeoutError, TimeoutError):
+        logger.warning("Product extraction exceeded the total deadline for %s", log_url)
+        return _error_result(
+            url,
+            "The retailer took too long to respond. Try again later.",
+            error_code="request_timeout",
+        )
 
     except httpx.HTTPStatusError as exc:
         status_code = exc.response.status_code
@@ -149,32 +212,32 @@ async def extract_product_data(url: str) -> dict[str, Any]:
         else:
             message = f"The retailer returned HTTP {status_code}; product data could not be retrieved."
             code = "http_error"
-        logger.warning("Product extraction failed for %s: HTTP %s", url, status_code)
+        logger.warning("Product extraction failed for %s: HTTP %s", log_url, status_code)
         return _error_result(url, message, error_code=code)
 
     except httpx.TimeoutException:
-        logger.warning("Product extraction timed out for %s", url)
+        logger.warning("Product extraction timed out for %s", log_url)
         return _error_result(
             url,
             "The retailer took too long to respond. Try again later.",
             error_code="request_timeout",
         )
     except httpx.TooManyRedirects:
-        logger.warning("Too many redirects while fetching %s", url)
+        logger.warning("Too many redirects while fetching %s", log_url)
         return _error_result(
             url,
             "The retailer redirected the request too many times.",
             error_code="too_many_redirects",
         )
     except (httpx.RequestError, ValueError) as exc:
-        logger.warning("Product extraction could not fetch %s: %s", url, exc)
+        logger.warning("Product extraction could not fetch %s: %s", log_url, type(exc).__name__)
         return _error_result(
             url,
             "The product page could not be retrieved or parsed safely.",
             error_code="fetch_error",
         )
     except Exception:
-        logger.exception("Unexpected product extraction failure for %s", url)
+        logger.exception("Unexpected product extraction failure for %s", log_url)
         return _error_result(
             url,
             "An unexpected extraction error occurred. No reliable product data was returned.",
@@ -183,78 +246,73 @@ async def extract_product_data(url: str) -> dict[str, Any]:
 
 
 def _normalize_url(url: str) -> str:
-    if not isinstance(url, str) or not url.strip():
-        raise ValueError("URL must be a non-empty string")
-    cleaned = url.strip()
-    if "://" not in cleaned:
-        cleaned = f"https://{cleaned}"
-    parsed = urlparse(cleaned)
-    if parsed.scheme not in ("http", "https"):
-        raise ValueError(f"Unsupported URL scheme: {parsed.scheme!r}")
-    if not parsed.hostname:
-        raise ValueError("URL has no hostname")
-    if parsed.username or parsed.password:
-        raise ValueError("URLs containing embedded credentials are not supported")
-    return cleaned
-
-
-async def _assert_public_host(request: httpx.Request) -> None:
-    """Reject private or special-use destinations on every request/redirect."""
-    host = request.url.host
-    if not host:
-        raise ValueError("URL has no hostname")
-    try:
-        literal_ip = ipaddress.ip_address(host)
-        addresses = [str(literal_ip)]
-    except ValueError:
-        port = request.url.port or (443 if request.url.scheme == "https" else 80)
-        try:
-            infos = await asyncio.get_running_loop().getaddrinfo(
-                host, port, type=socket.SOCK_STREAM
-            )
-        except socket.gaierror as exc:
-            raise ValueError(f"Could not resolve host: {host}") from exc
-        
-        addresses = [
-            str(info[4][0]).split("%")[0]
-            for info in infos
-        ]
-
-    if not addresses:
-        raise ValueError("Hostname did not resolve to an address")
-
-    for address in addresses:
-        parsed_ip = ipaddress.ip_address(address)
-        if not parsed_ip.is_global:
-            raise ValueError("Refusing to fetch a non-public address")
+    """Validate URL syntax (scheme, credentials, port, length)."""
+    return validate_url_syntax(url, max_length=get_settings().max_url_length)
 
 
 async def _fetch_html(url: str) -> tuple[str, str]:
+    """
+    Fetch ``url`` with SSRF protection and return ``(html, final_url)``.
+
+    Redirects are followed manually so every hop is re-validated and pinned
+    to a verified public IP. Proxy environment variables are ignored so the
+    pinning cannot be bypassed by an intermediary.
+    """
+    settings = get_settings()
+    current = url
     async with httpx.AsyncClient(
         headers=REQUEST_HEADERS,
         timeout=REQUEST_TIMEOUT,
-        follow_redirects=True,
-        max_redirects=MAX_REDIRECTS,
-        event_hooks={"request": [_assert_public_host]},
+        follow_redirects=False,
+        trust_env=False,
+        transport=_TRANSPORT,
     ) as client:
-        async with client.stream("GET", url) as response:
-            response.raise_for_status()
-            content_type = response.headers.get("content-type", "").lower()
-            if content_type and not any(
-                item in content_type for item in ("html", "xml", "text/plain")
-            ):
-                raise ValueError(f"Unsupported content type: {content_type}")
+        for _ in range(settings.scrape_max_redirects + 1):
+            target = await resolve_public_target(current, max_length=settings.max_url_length)
+            extensions = {"sni_hostname": target.hostname} if target.scheme == "https" else {}
+            request = client.build_request(
+                "GET",
+                target.pinned_url,
+                headers={"Host": target.host_header},
+                extensions=extensions,
+            )
+            response = await client.send(request, stream=True)
+            try:
+                if response.status_code in _REDIRECT_STATUSES:
+                    location = response.headers.get("location")
+                    if not location:
+                        raise httpx.HTTPStatusError(
+                            "Redirect without a Location header",
+                            request=request,
+                            response=response,
+                        )
+                    current = urljoin(target.url, location)
+                    continue
 
-            body = bytearray()
-            async for chunk in response.aiter_bytes():
-                remaining = MAX_RESPONSE_BYTES - len(body)
-                if remaining <= 0:
-                    break
-                body.extend(chunk[:remaining])
-                if len(body) >= MAX_RESPONSE_BYTES:
-                    break
+                response.raise_for_status()
+                content_type = response.headers.get("content-type", "").lower()
+                if content_type and not any(
+                    item in content_type for item in ("html", "xml", "text/plain")
+                ):
+                    raise ValueError("Unsupported content type")
 
-            return _decode_body(bytes(body), response.charset_encoding), str(response.url)
+                limit = settings.scrape_max_response_bytes
+                declared = response.headers.get("content-length", "")
+                if declared.isdigit() and int(declared) > limit * 4:
+                    raise ResponseTooLargeError("Declared body exceeds the limit")
+
+                # Large pages are truncated at the limit: product metadata is
+                # normally near the top of the document.
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    body.extend(chunk[: limit - len(body)])
+                    if len(body) >= limit:
+                        break
+                return _decode_body(bytes(body), response.charset_encoding), target.url
+            finally:
+                await response.aclose()
+
+    raise httpx.TooManyRedirects("Too many redirects")
 
 
 def _decode_body(body: bytes, header_charset: str | None) -> str:
@@ -606,24 +664,11 @@ def _to_price(value: Any) -> float | None:
 
 
 def _currency_from_text(raw: str) -> str | None:
-    if re.search(r"\bINR\b|₹|\bRs\.?\b", raw, re.IGNORECASE):
-        return "INR"
-    if re.search(r"\bUSD\b|US\$|\$", raw, re.IGNORECASE):
-        return "USD"
-    if re.search(r"\bEUR\b|€", raw, re.IGNORECASE):
-        return "EUR"
-    if re.search(r"\bGBP\b|£", raw, re.IGNORECASE):
-        return "GBP"
-    return None
+    return currency_from_text(raw)
 
 
 def _normalize_currency(value: Any) -> str | None:
-    if not isinstance(value, str):
-        return None
-    currency = value.strip().upper()
-    if re.fullmatch(r"[A-Z]{3}", currency):
-        return currency
-    return _currency_from_text(currency)
+    return normalize_currency(value)
 
 
 def _is_stale_price_element(element: Any) -> bool:

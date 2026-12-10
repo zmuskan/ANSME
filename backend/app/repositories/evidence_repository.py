@@ -17,6 +17,8 @@ class EvidenceRepository:
         source_type: str,
         evidence_text: str,
         quality_score: float = 0,
+        *,
+        commit: bool = True,
     ) -> Evidence:
         evidence = Evidence(
             analysis_id=analysis_id,
@@ -26,8 +28,11 @@ class EvidenceRepository:
         )
 
         db.add(evidence)
-        db.commit()
-        db.refresh(evidence)
+        if commit:
+            db.commit()
+            db.refresh(evidence)
+        else:
+            db.flush()
 
         return evidence
 

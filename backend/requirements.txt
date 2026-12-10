@@ -1,4 +1,7 @@
-﻿annotated-doc==0.0.5
+# Runtime dependencies for the ANSME backend (all pinned).
+# Install: pip install -r requirements.txt
+alembic==1.16.5
+annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.15.1
 babel==2.18.0
@@ -17,17 +20,20 @@ idna==3.20
 jusText==3.0.2
 lxml==6.1.3
 lxml_html_clean==0.4.5
+Mako==1.4.3
+MarkupSafe==3.0.4
 opentelemetry-api==1.45.0
 psycopg2-binary==2.9.10
 pydantic==2.13.5
 pydantic_core==2.46.5
+PyJWT==2.10.1
 python-dateutil==2.9.0.post0
 python-dotenv==1.1.1
 pytz==2026.4
 regex==2026.9.29
 six==1.17.0
 soupsieve==2.10
-sqlalchemy>=2.0
+SQLAlchemy==2.1.5
 starlette==1.7.0
 tld==0.13.2
 trafilatura==2.2.0

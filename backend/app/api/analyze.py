@@ -16,30 +16,36 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import math
 import time
 from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user_id
+from app.core.config import get_settings
+from app.core.rate_limit import limiters
 from app.db.database import get_db
 from app.repositories.analysis_repository import AnalysisRepository
 from app.repositories.evidence_repository import EvidenceRepository
 from app.repositories.price_history_repository import PriceHistoryRepository
 from app.schemas.analyze import AnalyzeRequest, EvidenceResponse
 from app.services.analysis_engine import analyze_product
-from app.services.product_extractor import extract_product_data
-from app.services.verdict_engine import compute_verdict
+from app.services.evidence_completeness import compute_evidence_completeness
+from app.services.normalization import currencies_match, to_positive_float
+from app.services.product_extractor import extract_product_data, safe_url_for_logs
+from app.services.verdict_engine import (
+    WEIGHT_CONFIDENCE,
+    WEIGHT_RATING,
+    WEIGHT_VALUE,
+    compute_verdict,
+)
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-
-# Maximum number of product pages fetched at the same time for one request.
-MAX_CONCURRENT_EXTRACTIONS = 10
 
 # Extractor fields that are not returned to API clients (large, internal).
 _EXCLUDED_PRODUCT_FIELDS = frozenset({"cleaned_content"})
@@ -63,30 +69,44 @@ async def analyze(
     persistence failure for one result is logged and does not affect the
     other results or the response.
 
+    Limits: the request schema bounds URL count/length and requirement
+    length; per-user rate limits bound requests per minute, URLs per hour,
+    and concurrent analyses; scraping concurrency is bounded per request
+    and process-wide.
+
     Raises:
-        HTTPException: 400 if no non-empty URL is provided.
+        HTTPException: 400 if no non-empty URL is provided; 429 when a rate
+            limit is exceeded.
     """
     urls = _clean_urls(request.urls)
     if not urls:
         raise HTTPException(status_code=400, detail="At least one URL is required.")
 
-    semaphore = asyncio.Semaphore(MAX_CONCURRENT_EXTRACTIONS)
-    products = await asyncio.gather(
-        *(
-            _process_url(
-                url,
-                request.budget,
-                semaphore,
-                request.requirements,
-                request.budget_currency,
-                "budget_currency" in request.model_fields_set,
-            )
-            for url in urls
-        )
-    )
+    user_key = str(user_id)
+    limiters.analyze_requests.hit(user_key)
+    limiters.analyze_urls.hit(user_key, cost=len(urls))
 
-    if request.save_history:
-        _persist_successful_products(db, products, user_id)
+    with limiters.analyze_in_flight.acquire(user_key):
+        semaphore = asyncio.Semaphore(get_settings().scrape_per_request_concurrency)
+        products = list(
+            await asyncio.gather(
+                *(
+                    _process_url(
+                        url,
+                        request.budget,
+                        semaphore,
+                        request.requirements,
+                        request.budget_currency,
+                        "budget_currency" in request.model_fields_set,
+                    )
+                    for url in urls
+                )
+            )
+        )
+
+        if request.save_history:
+            # The ORM is synchronous: keep database I/O off the event loop.
+            await run_in_threadpool(_persist_successful_products, db, products, user_id)
 
     successful = sum(1 for p in products if p.get("status") == "success")
     failed = len(products) - successful
@@ -97,7 +117,7 @@ async def analyze(
         "successful_count": successful,
         "failed_count": failed,
         "budget": request.budget,
-        "products": list(products),
+        "products": products,
     }
 
 
@@ -116,20 +136,21 @@ def _persist_successful_products(
     """
     Persist every successful product result via ``AnalysisRepository``.
 
-    Each result is saved independently. A failed save is reported on that
-    product, and any partially persisted analysis is removed when possible.
+    Each product is saved in ONE transaction (analysis, price observation and
+    evidence rows commit together or not at all). A failed save is rolled
+    back, reported on that product, and does not affect other products.
+    Runs in a worker thread; never call it directly from the event loop.
     """
     for product in products:
         if product.get("status") != "success":
             continue
 
-        analysis_id: int | None = None
         try:
             analysis = AnalysisRepository.create_analysis(
                 db,
                 _build_analysis_data(product, user_id),
+                commit=False,
             )
-            analysis_id = analysis.id
             if product.get("price") is not None:
                 PriceHistoryRepository.create(
                     db,
@@ -137,24 +158,34 @@ def _persist_successful_products(
                     price=float(product["price"]),
                     price_raw=product.get("price_raw"),
                     price_currency=product.get("price_currency"),
+                    commit=False,
                 )
             analysis_details = product.get("analysis") or {}
-            for pro in analysis_details.get("pros", []):
-                EvidenceRepository.create(
-                    db=db,
-                    analysis_id=analysis.id,
-                    source_type="pro",
-                    evidence_text=pro,
-                    quality_score=_evidence_quality(product, pro),
-                )
-            for con in analysis_details.get("cons", []):
-                EvidenceRepository.create(
-                    db=db,
-                    analysis_id=analysis.id,
-                    source_type="con",
-                    evidence_text=con,
-                    quality_score=_evidence_quality(product, con),
-                )
+            quality = _evidence_quality(product)
+            for source_type, key in (("pro", "pros"), ("con", "cons")):
+                for text in analysis_details.get(key) or []:
+                    EvidenceRepository.create(
+                        db=db,
+                        analysis_id=analysis.id,
+                        source_type=source_type,
+                        evidence_text=text,
+                        quality_score=quality,
+                        commit=False,
+                    )
+            db.commit()
+        except Exception:
+            logger.exception("Failed to save analysis result")
+            try:
+                db.rollback()
+            except Exception:
+                logger.exception("Failed to roll back analysis persistence")
+            product["history_saved"] = False
+            product["history_save_error"] = (
+                "Analysis completed, but it could not be saved to your history."
+            )
+            continue
+
+        try:
             product["price_history"] = PriceHistoryRepository.for_analysis(db, analysis)
             product["similar_products"] = [
                 {
@@ -167,24 +198,11 @@ def _persist_successful_products(
                 }
                 for item in AnalysisRepository.find_similar(db, analysis, user_id)
             ]
-            product["history_saved"] = True
         except Exception:
-            try:
-                db.rollback()
-            except Exception:
-                logger.exception("Failed to roll back analysis persistence")
-            if analysis_id is not None:
-                try:
-                    AnalysisRepository.delete_analysis(db, analysis_id, user_id)
-                except Exception:
-                    logger.exception(
-                        "Failed to remove incomplete analysis after a save failure"
-                    )
-            logger.exception("Failed to save analysis result")
-            product["history_saved"] = False
-            product["history_save_error"] = (
-                "Analysis completed, but it could not be saved to your history."
-            )
+            # The analysis is already saved; only the enrichment failed.
+            logger.exception("Failed to load price history / similar products")
+            db.rollback()
+        product["history_saved"] = True
 
 
 def _build_analysis_data(
@@ -206,19 +224,30 @@ def _build_analysis_data(
         "description": product.get("description"),
         "overall_score": product["overall_score"],
         "verdict": product["verdict"],
-        "sentiment_score": analysis_details.get("sentiment_score"),
+        # Legacy column: it held a rescaled star rating mislabelled as
+        # sentiment. New rows never write it.
+        "sentiment_score": None,
         "requirement_match": analysis_details.get("requirement_match"),
         "pros": analysis_details.get("pros"),
         "cons": analysis_details.get("cons"),
         "risk_flags": analysis_details.get("risk_flags"),
         "explanation": analysis_details.get("explanation"),
-        "metrics": product.get("metrics"),
+        "metrics": _metrics_for_storage(product),
         "score_breakdown": product.get("score_breakdown"),
         "processing_time_ms": product.get("processing_time_ms", 0),
         "sources_analyzed": product.get("sources_analyzed", 0),
         "review_count": product.get("review_count"),
         "category": product.get("category", "Other"),
     }
+
+
+def _metrics_for_storage(product: dict[str, Any]) -> dict[str, Any] | None:
+    """Verdict metrics plus the evidence-completeness score, when known."""
+    metrics = dict(product.get("metrics") or {})
+    completeness = (product.get("evidence_completeness") or {}).get("score")
+    if completeness is not None:
+        metrics["evidence_completeness"] = completeness
+    return metrics or None
 
 
 async def _process_url(
@@ -249,6 +278,7 @@ async def _process_url(
             price=product.get("price"),
             rating=product.get("rating"),
             requirements=requirements,
+            price_currency=product.get("price_currency"),
         )
         effective_budget = budget
         budget_status = (
@@ -260,8 +290,8 @@ async def _process_url(
         )
         if budget is not None and budget_currency_is_explicit:
             if (
-                not _currencies_match(budget_currency, product.get("price_currency"))
-                or not _has_usable_price(product.get("price"))
+                not currencies_match(budget_currency, product.get("price_currency"))
+                or to_positive_float(product.get("price")) is None
             ):
                 effective_budget = None
                 budget_status = "unverified"
@@ -278,7 +308,8 @@ async def _process_url(
         result["category"] = _classify_category(
             f"{product.get('title') or ''} {product.get('description') or ''}"
         )
-        result["score_breakdown"] = _build_score_breakdown(verdict.get("metrics", {}))
+        result["score_breakdown"] = _build_score_breakdown(verdict)
+        result["evidence_completeness"] = compute_evidence_completeness(product)
         result["evidence"] = _build_evidence_response(result)
         result["processing_time_ms"] = int((time.perf_counter() - start_time) * 1000)
         result["price_history"] = {
@@ -297,39 +328,14 @@ async def _process_url(
             "common_currency": product.get("price_currency"),
         }
         return result
-    except Exception as exc:  # noqa: BLE001 - one bad URL must not fail the request
-        logger.exception("Unexpected failure while analyzing %s", url)
+    except Exception:  # noqa: BLE001 - one bad URL must not fail the request
+        logger.exception("Unexpected failure while analyzing %s", safe_url_for_logs(url))
+        # Never return internal exception text to clients.
         return {
             "url": url,
             "status": "error",
-            "error": str(exc) or exc.__class__.__name__,
+            "error": "An unexpected error occurred while analyzing this product.",
         }
-
-
-def _currencies_match(currency_a: Any, currency_b: Any) -> bool:
-    """Return whether two valid ISO-style currency codes match."""
-    if not all(isinstance(currency, str) for currency in (currency_a, currency_b)):
-        return False
-    normalized_a = currency_a.strip()
-    normalized_b = currency_b.strip()
-    return (
-        all(
-            len(currency) == 3 and currency.isascii() and currency.isalpha()
-            for currency in (normalized_a, normalized_b)
-        )
-        and normalized_a.upper() == normalized_b.upper()
-    )
-
-
-def _has_usable_price(value: Any) -> bool:
-    """Return whether a product price is finite and positive."""
-    if value is None or isinstance(value, bool):
-        return False
-    try:
-        price = float(value)
-    except (TypeError, ValueError, OverflowError):
-        return False
-    return math.isfinite(price) and price > 0
 
 
 def _build_error(url: str, product: Any) -> dict[str, Any]:
@@ -340,16 +346,33 @@ def _build_error(url: str, product: Any) -> dict[str, Any]:
     return {"url": url, "status": "error", "error": message}
 
 
-def _build_score_breakdown(metrics: dict[str, Any]) -> dict[str, float]:
-    """Return weighted score contributions from the verdict engine metrics."""
-    return {
-        "Value contribution": round(float(metrics.get("value_score", 0)) * 0.45, 2),
-        "Rating contribution": round(float(metrics.get("rating_score", 0)) * 0.45, 2),
-        "Confidence contribution": round(
-            float(metrics.get("confidence_score", 0)) * 0.10,
-            2,
-        ),
-    }
+_BREAKDOWN_LABELS = {
+    "value": ("value_score", "Value contribution", WEIGHT_VALUE),
+    "rating": ("rating_score", "Rating contribution", WEIGHT_RATING),
+    "confidence": ("confidence_score", "Confidence contribution", WEIGHT_CONFIDENCE),
+}
+
+
+def _build_score_breakdown(verdict: dict[str, Any]) -> dict[str, float]:
+    """
+    Return each known metric's weighted contribution to the overall score.
+
+    Uses the verdict engine's effective (renormalized) contributions. A metric
+    whose input is unknown is omitted rather than reported as a zero or an
+    invented score.
+    """
+    metrics = verdict.get("metrics") or {}
+    contributions = verdict.get("contributions")
+    breakdown: dict[str, float] = {}
+    for key, (metric_key, label, weight) in _BREAKDOWN_LABELS.items():
+        score = metrics.get(metric_key)
+        if score is None:
+            continue
+        if isinstance(contributions, dict) and key in contributions:
+            breakdown[label] = float(contributions[key])
+        else:
+            breakdown[label] = round(float(score) * weight, 2)
+    return breakdown
 
 
 def _build_evidence_response(product: dict[str, Any]) -> list[dict[str, Any]]:
@@ -362,7 +385,7 @@ def _build_evidence_response(product: dict[str, Any]) -> list[dict[str, Any]]:
             source=source,
             score=float(product.get("overall_score", 0)),
             snippet=snippet,
-            quality_score=_evidence_quality(product, snippet),
+            quality_score=_evidence_quality(product),
         ).model_dump()
         for source, key in (("Strength", "pros"), ("Concern", "cons"))
         for snippet in analysis.get(key, [])
@@ -370,16 +393,15 @@ def _build_evidence_response(product: dict[str, Any]) -> list[dict[str, Any]]:
     return evidence
 
 
-def _evidence_quality(product: dict[str, Any], snippet: str) -> float:
-    """Score evidence completeness using extracted rating, reviews, and text."""
-    quality = 0
-    if product.get("rating") is not None:
-        quality += 40
-    if product.get("review_count"):
-        quality += 30
-    if len(snippet) > 80:
-        quality += 30
-    return float(quality)
+def _evidence_quality(product: dict[str, Any]) -> float:
+    """
+    Listing data completeness (0-100) for the product a snippet came from.
+
+    This measures how much product data was extracted; it is not a judgement
+    of whether the snippet is true or favourable.
+    """
+    completeness = product.get("evidence_completeness") or compute_evidence_completeness(product)
+    return round(float(completeness["score"]) * 100, 1)
 
 
 def _classify_category(text: str) -> str:
@@ -412,4 +434,5 @@ def _merge_product_and_verdict(
     merged["overall_score"] = verdict.get("overall_score", verdict.get("final_score", 0.0))
     merged["verdict"] = verdict.get("verdict", "UNKNOWN")
     merged["metrics"] = verdict.get("metrics", {})
+    merged["missing_inputs"] = list(verdict.get("missing_inputs") or [])
     return merged

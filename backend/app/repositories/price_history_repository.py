@@ -16,6 +16,8 @@ class PriceHistoryRepository:
         price: float,
         price_raw: str | None = None,
         price_currency: str | None = None,
+        *,
+        commit: bool = True,
     ) -> PriceHistory:
         row = PriceHistory(
             analysis_id=analysis_id,
@@ -24,8 +26,11 @@ class PriceHistoryRepository:
             price_currency=price_currency,
         )
         db.add(row)
-        db.commit()
-        db.refresh(row)
+        if commit:
+            db.commit()
+            db.refresh(row)
+        else:
+            db.flush()
         return row
 
     @staticmethod
