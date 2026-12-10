@@ -124,6 +124,13 @@ class Analysis(Base):
         nullable=True,
     )
 
+    # Validated AI evidence, provenance and grounded explanation (no page
+    # text). NULL for deterministic-only analyses and all pre-AI rows.
+    ai_evidence: Mapped[dict | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
     score_breakdown: Mapped[dict[str, float] | None] = mapped_column(
         JSON,
         nullable=True,

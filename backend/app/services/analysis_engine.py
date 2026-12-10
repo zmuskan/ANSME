@@ -178,6 +178,7 @@ def analyze_product(
     rating: float | None,
     requirements: str | None = None,
     price_currency: str | None = None,
+    requirement_override: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
     Analyze a product and return explainable, deterministic insights.
@@ -192,6 +193,11 @@ def analyze_product(
             ``"gaming camera battery"``.
         price_currency: ISO currency of ``price``; used only to decide
             whether the ``high_price`` threshold applies.
+        requirement_override: Validated requirement assessment from another
+            source (the AI evidence workflow) with ``requirement_match``,
+            ``matched_requirements`` and ``unmatched_requirements``. When given,
+            it replaces the lexical keyword match, including in the
+            explanation; extra keys are passed through.
 
     Returns:
         A dictionary with the following keys:
@@ -218,7 +224,14 @@ def analyze_product(
     risk_flags = _detect_risks(
         description, clean_price, normalize_currency(price_currency), clean_rating
     )
-    requirement_result = _compute_requirement_match(title, description, requirements)
+    if requirement_override is not None:
+        requirement_result = RequirementMatch(
+            score=requirement_override.get("requirement_match"),
+            matched=list(requirement_override.get("matched_requirements") or []),
+            unmatched=list(requirement_override.get("unmatched_requirements") or []),
+        )
+    else:
+        requirement_result = _compute_requirement_match(title, description, requirements)
 
     explanation = _build_explanation(
         rating=clean_rating,
@@ -228,7 +241,15 @@ def analyze_product(
         requirement_result=requirement_result,
     )
 
+    extra = {
+        key: value for key, value in (requirement_override or {}).items()
+        if key not in ("requirement_match", "matched_requirements", "unmatched_requirements",
+                       "requirements_assessed")
+    }
+    if requirement_result.score is not None and "requirement_method" not in extra:
+        extra["requirement_method"] = "lexical"
     return {
+        **extra,
         "requirement_match": requirement_result.score,
         "requirements_assessed": requirement_result.score is not None,
         "matched_requirements": requirement_result.matched,

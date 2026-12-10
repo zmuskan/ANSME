@@ -176,7 +176,12 @@ async def extract_product_data(url: str) -> dict[str, Any]:
             "review_count": parsed["review_count"],
             "image_url": parsed["image_url"],
             "description": description[:MAX_DESCRIPTION_CHARS] if description else None,
+            "specifications": parsed["specifications"] or None,
+            # Source text for AI evidence extraction and quote validation.
+            # Never returned to clients or stored (see api/analyze.py).
             "cleaned_content": parsed["cleaned_content"],
+            "structured_data_text": parsed["structured_data_text"],
+            "spec_table_text": parsed["spec_table_text"],
             "status": "success",
         }
 
@@ -342,7 +347,11 @@ def _parse_product_page(html: str, base_url: str) -> dict[str, Any]:
     blocked = _looks_like_block_page(soup, cleaned_content)
     title = _extract_title(soup, product, base_url)
     price = _extract_price_details(soup, product, cleaned_content, base_url)
+    table_pairs = _table_specifications(soup)
     return {
+        "specifications": _collect_specifications(product, table_pairs),
+        "structured_data_text": _structured_data_text(product),
+        "spec_table_text": "\n".join(f"{n}: {v}" for n, v in table_pairs)[:20000],
         "title": title,
         "brand": _extract_brand(soup, product),
         "price": price["amount"],
@@ -446,6 +455,110 @@ def _find_schema_product(soup: BeautifulSoup) -> dict | None:
             if _clean_text(str(candidate.get("name", ""))).casefold() == primary_title.casefold():
                 return candidate
     return candidates[0]
+
+
+MAX_SPECIFICATIONS = 60
+MAX_SPEC_NAME_CHARS = 80
+MAX_SPEC_VALUE_CHARS = 200
+MAX_STRUCTURED_TEXT_CHARS = 8000
+_STRUCTURED_SKIP_KEYS = {"@context", "@id", "image", "url", "sameAs", "logo", "thumbnailUrl"}
+
+
+def _structured_data_text(product: dict | None) -> str:
+    """
+    Flatten a JSON-LD Product node into ``path: value`` lines.
+
+    This is the text an AI quote with location ``structured_data`` is
+    checked against, so it must contain only what the page itself declared.
+    """
+    if not product:
+        return ""
+    lines: list[str] = []
+
+    def walk(node: Any, prefix: str) -> None:
+        if len(lines) >= 200:
+            return
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in _STRUCTURED_SKIP_KEYS:
+                    continue
+                walk(value, f"{prefix}.{key}" if prefix else str(key))
+        elif isinstance(node, list):
+            for item in node[:20]:
+                walk(item, prefix)
+        elif isinstance(node, (str, int, float)) and not isinstance(node, bool):
+            text = _clean_text(str(node))
+            if text:
+                lines.append(f"{prefix}: {text}")
+
+    walk(product, "")
+    return "\n".join(lines)[:MAX_STRUCTURED_TEXT_CHARS]
+
+
+def _schema_specifications(product: dict | None) -> list[tuple[str, str]]:
+    """``additionalProperty`` name/value pairs declared in JSON-LD."""
+    if not product:
+        return []
+    properties = product.get("additionalProperty")
+    if isinstance(properties, dict):
+        properties = [properties]
+    pairs: list[tuple[str, str]] = []
+    for item in properties if isinstance(properties, list) else []:
+        if not isinstance(item, dict):
+            continue
+        name = _clean_text(str(item.get("name") or ""))
+        value = item.get("value")
+        value = _clean_text(str(value)) if isinstance(value, (str, int, float)) else ""
+        unit = _clean_text(str(item.get("unitText") or ""))
+        if name and value:
+            pairs.append((name, f"{value} {unit}".strip()))
+    return pairs
+
+
+def _table_specifications(soup: BeautifulSoup) -> list[tuple[str, str]]:
+    """Two-column table rows and definition-list pairs (name, value)."""
+    pairs: list[tuple[str, str]] = []
+    for row in soup.find_all("tr"):
+        cells = row.find_all(["th", "td"], recursive=False)
+        if len(cells) == 2:
+            name = _clean_text(cells[0].get_text(" "))
+            value = _clean_text(cells[1].get_text(" "))
+            if name and value:
+                pairs.append((name, value))
+        if len(pairs) >= MAX_SPECIFICATIONS * 2:
+            break
+    for dl in soup.find_all("dl"):
+        for term in dl.find_all("dt"):
+            definition = term.find_next_sibling("dd")
+            if definition is None:
+                continue
+            name = _clean_text(term.get_text(" "))
+            value = _clean_text(definition.get_text(" "))
+            if name and value:
+                pairs.append((name, value))
+    return pairs
+
+
+def _usable_spec(name: str, value: str) -> bool:
+    return (
+        len(name) <= MAX_SPEC_NAME_CHARS
+        and len(value) <= MAX_SPEC_VALUE_CHARS
+        and not name.isdigit()
+    )
+
+
+def _collect_specifications(
+    product: dict | None, table_pairs: list[tuple[str, str]]
+) -> dict[str, str]:
+    """JSON-LD properties first, then table rows; first value per name wins."""
+    specs: dict[str, str] = {}
+    for name, value in [*_schema_specifications(product), *table_pairs]:
+        if not _usable_spec(name, value) or name.casefold() in (k.casefold() for k in specs):
+            continue
+        specs[name] = value
+        if len(specs) >= MAX_SPECIFICATIONS:
+            break
+    return specs
 
 
 def _schema_brand(product: dict) -> str | None:

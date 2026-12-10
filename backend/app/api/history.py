@@ -128,6 +128,8 @@ def get_history_item(
         "explanation": analysis.explanation,
         "metrics": analysis.metrics or {},
         "evidence_completeness": _completeness(analysis),
+        # NULL for deterministic-only and all pre-AI analyses.
+        "ai_evidence": analysis.ai_evidence,
         "score_breakdown": analysis.score_breakdown or {},
         "processing_time_ms": analysis.processing_time_ms,
         "sources_analyzed": analysis.sources_analyzed,

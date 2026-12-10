@@ -154,6 +154,58 @@ class Settings:
         default_factory=lambda: _bool("AUTO_CREATE_TABLES", False)
     )
 
+    # --- AI evidence extraction (off unless AI_PROVIDER is set) -------------
+    # none | anthropic | openai_compatible
+    ai_provider: str = field(
+        default_factory=lambda: os.getenv("AI_PROVIDER", "none").strip().lower() or "none"
+    )
+    ai_model: str = field(
+        default_factory=lambda: os.getenv("AI_MODEL", "claude-opus-5-5").strip()
+    )
+    # Claude Opus 5.5 defaults to "medium"; set explicitly so behaviour is
+    # stable across model upgrades.
+    ai_effort: str = field(default_factory=lambda: os.getenv("AI_EFFORT", "medium").strip())
+    ai_timeout_seconds: float = field(
+        default_factory=lambda: _float("AI_TIMEOUT_SECONDS", 90.0, minimum=1.0)
+    )
+    ai_max_output_tokens: int = field(
+        default_factory=lambda: _int("AI_MAX_OUTPUT_TOKENS", 16000, minimum=1024)
+    )
+    # Page text beyond this is not sent; truncation is recorded, never silent.
+    ai_max_content_chars: int = field(
+        default_factory=lambda: _int("AI_MAX_CONTENT_CHARS", 60000, minimum=1000)
+    )
+    ai_max_repair_attempts: int = field(
+        default_factory=lambda: _int("AI_MAX_REPAIR_ATTEMPTS", 1, minimum=0)
+    )
+    ai_explanations_enabled: bool = field(
+        default_factory=lambda: _bool("AI_EXPLANATIONS_ENABLED", True)
+    )
+    ai_global_concurrency: int = field(
+        default_factory=lambda: _int("AI_GLOBAL_CONCURRENCY", 4, minimum=1)
+    )
+    # OpenAI-compatible endpoint (e.g. a local vLLM / llama.cpp server).
+    openai_compat_base_url: str = field(
+        default_factory=lambda: os.getenv("OPENAI_COMPAT_BASE_URL", "").strip().rstrip("/")
+    )
+    openai_compat_api_key: str = field(
+        default_factory=lambda: os.getenv("OPENAI_COMPAT_API_KEY", "").strip()
+    )
+    openai_compat_model: str = field(
+        default_factory=lambda: os.getenv("OPENAI_COMPAT_MODEL", "").strip()
+    )
+
+    # --- Langfuse tracing (off unless both keys are set) --------------------
+    langfuse_public_key: str = field(
+        default_factory=lambda: os.getenv("LANGFUSE_PUBLIC_KEY", "").strip()
+    )
+    langfuse_secret_key: str = field(
+        default_factory=lambda: os.getenv("LANGFUSE_SECRET_KEY", "").strip()
+    )
+    langfuse_host: str = field(
+        default_factory=lambda: os.getenv("LANGFUSE_HOST", "").strip()
+    )
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

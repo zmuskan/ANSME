@@ -24,6 +24,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
+from app.ai.pipeline import enrich_product, explain_decision, get_provider
 from app.auth import get_current_user_id
 from app.core.config import get_settings
 from app.core.rate_limit import limiters
@@ -48,7 +49,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # Extractor fields that are not returned to API clients (large, internal).
-_EXCLUDED_PRODUCT_FIELDS = frozenset({"cleaned_content"})
+# Raw page text is used for AI evidence extraction but is never returned to
+# clients or stored: it is large and is third-party content.
+_EXCLUDED_PRODUCT_FIELDS = frozenset(
+    {"cleaned_content", "structured_data_text", "spec_table_text"}
+)
 
 
 @router.post("/analyze")
@@ -238,7 +243,21 @@ def _build_analysis_data(
         "sources_analyzed": product.get("sources_analyzed", 0),
         "review_count": product.get("review_count"),
         "category": product.get("category", "Other"),
+        "ai_evidence": _ai_evidence_for_storage(product),
     }
+
+
+def _ai_evidence_for_storage(product: dict[str, Any]) -> dict[str, Any] | None:
+    """Validated AI evidence + explanation + specifications, or None (no page text)."""
+    summary = product.get("ai_evidence")
+    if not summary:
+        return None
+    stored = dict(summary)
+    if product.get("ai_explanation"):
+        stored["explanation"] = product["ai_explanation"]
+    if product.get("specifications"):
+        stored["specifications"] = product["specifications"]
+    return stored
 
 
 def _metrics_for_storage(product: dict[str, Any]) -> dict[str, Any] | None:
@@ -272,6 +291,14 @@ async def _process_url(
         if not isinstance(product, dict) or product.get("status") != "success":
             return _build_error(url, product)
 
+        # Optional AI evidence step. It only fills gaps and supplies validated
+        # requirement assessments; the engines below still decide.
+        provider = get_provider()
+        enrichment = None
+        if provider is not None:
+            enrichment = await enrich_product(product, requirements, provider=provider)
+            product = enrichment.product
+
         analysis = analyze_product(
             title=product.get("title"),
             description=product.get("description"),
@@ -279,6 +306,7 @@ async def _process_url(
             rating=product.get("rating"),
             requirements=requirements,
             price_currency=product.get("price_currency"),
+            requirement_override=enrichment.requirements if enrichment else None,
         )
         effective_budget = budget
         budget_status = (
@@ -311,6 +339,12 @@ async def _process_url(
         result["score_breakdown"] = _build_score_breakdown(verdict)
         result["evidence_completeness"] = compute_evidence_completeness(product)
         result["evidence"] = _build_evidence_response(result)
+        if enrichment is not None:
+            result["ai_evidence"] = enrichment.summary
+            if enrichment.record is not None and get_settings().ai_explanations_enabled:
+                result["ai_explanation"] = await explain_decision(
+                    record=enrichment.record, product=result, provider=provider
+                )
         result["processing_time_ms"] = int((time.perf_counter() - start_time) * 1000)
         result["price_history"] = {
             "history": (
