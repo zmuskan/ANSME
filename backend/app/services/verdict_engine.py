@@ -16,8 +16,8 @@ Scoring rules
 All scores are on a 0-10 scale, clamped, and rounded to 1 decimal place.
 
 Value score
-    * No (valid) budget ............ 7.0
-    * Budget given, price unusable . 5.0  (value cannot be assessed)
+    * Price unusable ............... unknown (``None``)
+    * No (valid) budget ............ 7.0  (policy value, needs a known price)
     * price <= budget .............. 10.0
     * price > budget ............... 10.0 - (10.0 * over_budget_ratio)
       where over_budget_ratio = (price - budget) / budget.
@@ -25,7 +25,7 @@ Value score
 
 Rating score
     * rating (0-5 scale) * 2, e.g. 4.5 -> 9.0, 4.0 -> 8.0, 3.5 -> 7.0
-    * Missing or invalid rating -> 5.0
+    * Missing or invalid rating -> unknown (``None``)
 
 Confidence score (confidence in the extracted data, not sentiment)
     * price and rating both usable .. 10.0
@@ -36,6 +36,23 @@ Overall score
     0.45 * value + 0.45 * rating + 0.10 * confidence, computed from the
     already-rounded metric values so the output can be verified by hand,
     then clamped to 0-10 and rounded to 1 decimal place.
+
+    Missing evidence is unknown, not negative. An unknown metric is left out
+    and the remaining weights are renormalized to sum to 1. For example, with
+    no rating: (0.45 * value + 0.10 * confidence) / 0.55. A missing value is
+    never replaced by an invented score, because an invented rating of 5.0
+    would be indistinguishable from a real 2.5-star rating.
+
+    Unknown is not positive either: when price or rating is unknown, the
+    overall score is capped at 7.9 (``MAX_SCORE_INCOMPLETE_EVIDENCE``), so a
+    "WORTH IT" verdict always needs both a verified price and a rating. When
+    neither is known, only the confidence score (3.0) remains, so the verdict
+    is "SKIP". ``missing_inputs`` lists what was unknown.
+
+    ``contributions`` holds each metric's effective weighted contribution, so
+    the contributions always add up to the overall score (before rounding).
+    When the cap applies, the contributions are scaled down proportionally
+    and ``evidence_cap_applied`` is true.
 
 Verdict (based on the rounded overall score)
     >= 8.0 -> "WORTH IT"  |  >= 6.0 and < 8.0 -> "CONSIDER"  |  < 6.0 -> "SKIP"
@@ -54,7 +71,7 @@ import math
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Final
 
-__all__ = ["compute_verdict"]
+__all__ = ["MAX_SCORE_INCOMPLETE_EVIDENCE", "compute_verdict"]
 
 # --------------------------------------------------------------------------- #
 # Constants
@@ -66,14 +83,12 @@ SCORE_PRECISION: Final[Decimal] = Decimal("0.1")
 
 # Value score
 VALUE_SCORE_NO_BUDGET: Final[float] = 7.0
-VALUE_SCORE_UNASSESSABLE: Final[float] = 5.0
 VALUE_SCORE_WITHIN_BUDGET: Final[float] = MAX_SCORE
 OVER_BUDGET_PENALTY_PER_RATIO: Final[float] = 10.0  # points lost per 1.0 (100%) over
 
 # Rating score
 MAX_RATING: Final[float] = 5.0
 RATING_SCALE_FACTOR: Final[float] = MAX_SCORE / MAX_RATING  # 0-5 -> 0-10
-RATING_SCORE_MISSING: Final[float] = 5.0
 
 # Confidence score
 CONFIDENCE_SCORE_FULL: Final[float] = 10.0  # price and rating present
@@ -84,6 +99,9 @@ CONFIDENCE_SCORE_NONE: Final[float] = 3.0  # neither present
 WEIGHT_VALUE: Final[float] = 0.45
 WEIGHT_RATING: Final[float] = 0.45
 WEIGHT_CONFIDENCE: Final[float] = 0.10
+
+# A verdict cannot reach "WORTH IT" unless both price and rating are known.
+MAX_SCORE_INCOMPLETE_EVIDENCE: Final[float] = 7.9
 
 # Verdict thresholds and labels
 THRESHOLD_WORTH_IT: Final[float] = 8.0
@@ -117,23 +135,39 @@ def compute_verdict(
 
     Returns:
         ``{"overall_score": float, "verdict": str, "metrics": {"value_score":
-        float, "rating_score": float, "confidence_score": float}}``
+        float | None, "rating_score": float | None, "confidence_score":
+        float}, "contributions": {...}, "missing_inputs": [...]}``. A metric
+        is ``None`` when its input is unknown.
 
     Example:
-        >>> compute_verdict(price=90000, rating=4.8, budget=100000)
-        {'overall_score': 9.8, 'verdict': 'WORTH IT', 'metrics': {'value_score': 10.0, 'rating_score': 9.6, 'confidence_score': 10.0}}
+        >>> result = compute_verdict(price=90000, rating=4.8, budget=100000)
+        >>> result["overall_score"], result["verdict"], result["metrics"]
+        (9.8, 'WORTH IT', {'value_score': 10.0, 'rating_score': 9.6, 'confidence_score': 10.0})
     """
     clean_price = _sanitize_positive(price)
     clean_budget = _sanitize_positive(budget)
     clean_rating = _sanitize_rating(rating)
 
-    value_score = _round_score(_compute_value_score(clean_price, clean_budget))
-    rating_score = _round_score(_compute_rating_score(clean_rating))
+    value_score = _round_optional(_compute_value_score(clean_price, clean_budget))
+    rating_score = _round_optional(_compute_rating_score(clean_rating))
     confidence_score = _round_score(
         _compute_confidence_score(clean_price, clean_rating)
     )
 
-    overall_score = _compute_overall_score(value_score, rating_score, confidence_score)
+    missing_inputs = [
+        name
+        for name, value in (("price", clean_price), ("rating", clean_rating))
+        if value is None
+    ]
+    contributions = _compute_contributions(value_score, rating_score, confidence_score)
+    uncapped_total = sum(contributions.values())
+    overall_score = _round_score(uncapped_total)
+    cap_applied = bool(missing_inputs) and overall_score > MAX_SCORE_INCOMPLETE_EVIDENCE
+    if cap_applied:
+        overall_score = MAX_SCORE_INCOMPLETE_EVIDENCE
+        # Scale contributions so they still add up to the reported score.
+        factor = MAX_SCORE_INCOMPLETE_EVIDENCE / uncapped_total
+        contributions = {key: value * factor for key, value in contributions.items()}
 
     return {
         "overall_score": overall_score,
@@ -143,6 +177,11 @@ def compute_verdict(
             "rating_score": rating_score,
             "confidence_score": confidence_score,
         },
+        "contributions": {
+            key: round(value, 2) for key, value in contributions.items()
+        },
+        "missing_inputs": missing_inputs,
+        "evidence_cap_applied": cap_applied,
     }
 
 
@@ -151,18 +190,18 @@ def compute_verdict(
 # --------------------------------------------------------------------------- #
 
 
-def _compute_value_score(price: float | None, budget: float | None) -> float:
+def _compute_value_score(price: float | None, budget: float | None) -> float | None:
     """
-    Score how well the price fits the budget (0-10).
+    Score how well the price fits the budget (0-10), or ``None`` if unknown.
 
     Inputs must already be sanitized (positive and finite, or ``None``).
     Overspending is deducted proportionally to the over-budget ratio, and the
     result never goes below 0.
     """
+    if price is None:
+        return None
     if budget is None:
         return VALUE_SCORE_NO_BUDGET
-    if price is None:
-        return VALUE_SCORE_UNASSESSABLE
     if price <= budget:
         return VALUE_SCORE_WITHIN_BUDGET
 
@@ -172,10 +211,10 @@ def _compute_value_score(price: float | None, budget: float | None) -> float:
     )
 
 
-def _compute_rating_score(rating: float | None) -> float:
-    """Convert a sanitized 0-5 rating to a 0-10 score; missing -> 5.0."""
+def _compute_rating_score(rating: float | None) -> float | None:
+    """Convert a sanitized 0-5 rating to a 0-10 score; missing -> ``None``."""
     if rating is None:
-        return RATING_SCORE_MISSING
+        return None
     return _clamp(rating * RATING_SCALE_FACTOR)
 
 
@@ -193,18 +232,29 @@ def _compute_confidence_score(price: float | None, rating: float | None) -> floa
     return CONFIDENCE_SCORE_NONE
 
 
-def _compute_overall_score(
-    value_score: float,
-    rating_score: float,
+def _compute_contributions(
+    value_score: float | None,
+    rating_score: float | None,
     confidence_score: float,
-) -> float:
-    """Weighted blend of the three metrics, clamped to 0-10 and rounded."""
-    weighted = (
-        WEIGHT_VALUE * value_score
-        + WEIGHT_RATING * rating_score
-        + WEIGHT_CONFIDENCE * confidence_score
-    )
-    return _round_score(weighted)
+) -> dict[str, float]:
+    """
+    Effective weighted contribution of each known metric.
+
+    Unknown metrics contribute nothing and their weight is redistributed
+    proportionally over the known metrics, so the contributions sum to the
+    (unrounded) overall score. With every metric known this is exactly
+    ``0.45 * value + 0.45 * rating + 0.10 * confidence``.
+    """
+    weighted = {
+        "value": (WEIGHT_VALUE, value_score),
+        "rating": (WEIGHT_RATING, rating_score),
+        "confidence": (WEIGHT_CONFIDENCE, confidence_score),
+    }
+    known_weight = sum(weight for weight, score in weighted.values() if score is not None)
+    return {
+        key: (weight / known_weight) * score if score is not None else 0.0
+        for key, (weight, score) in weighted.items()
+    }
 
 
 def _determine_verdict(overall_score: float) -> str:
@@ -267,6 +317,11 @@ def _clamp(value: float, lower: float = MIN_SCORE, upper: float = MAX_SCORE) -> 
     if math.isnan(value):
         return lower
     return max(lower, min(upper, value))
+
+
+def _round_optional(value: float | None) -> float | None:
+    """Round a score, keeping ``None`` (unknown) as ``None``."""
+    return None if value is None else _round_score(value)
 
 
 def _round_score(value: float) -> float:

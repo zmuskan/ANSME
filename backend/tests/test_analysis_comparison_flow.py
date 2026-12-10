@@ -265,7 +265,10 @@ class AnalysisComparisonFlowTests(unittest.TestCase):
             )
 
         self.assertEqual(result["budget_status"], "unverified")
-        self.assertEqual(result["metrics"]["value_score"], 7.0)
+        # An unknown price means value is unknown. It used to be reported as
+        # the 7.0 "no budget" placeholder, which looked like a measured score.
+        self.assertIsNone(result["metrics"]["value_score"])
+        self.assertIn("price", result["missing_inputs"])
 
     def test_pairwise_comparison_handles_missing_fields_and_currency_mismatch(self) -> None:
         result = compare_products(

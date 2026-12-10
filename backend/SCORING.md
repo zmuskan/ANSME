@@ -7,7 +7,13 @@ ANSME produces two different, deterministic judgements. Neither uses an LLM.
 | "Is this one product worth buying?" | `app/services/verdict_engine.py` | `overall_score` (0–10) and `WORTH IT` / `CONSIDER` / `SKIP` |
 | "Which of these two products is better for me?" | `app/services/comparison_engine.py` | `winning_key` plus a `decision` block |
 
-The verdict engine is unchanged in ANSME 2.0. Its rules are documented in the module docstring.
+The verdict engine keeps its original weights (0.45 value, 0.45 rating, 0.10 confidence) and thresholds. Its rules are documented in the module docstring. One change in ANSME 2.0: a missing price or rating is now unknown, not an invented score.
+
+- Previously a missing rating scored 5.0, the same as a real 2.5-star rating, and the UI showed it as a measured rating.
+- Now the unknown metric is `null` and its weight is redistributed over the known metrics.
+- When price or rating is unknown, the overall score is capped at 7.9, so `WORTH IT` always needs both a verified price and a rating.
+- `missing_inputs` lists what was unknown. Products with complete data score exactly as before.
+- Stored analyses created before this change keep their original scores.
 
 ## Pairwise comparison: `weighted_multi_factor_v1`
 
