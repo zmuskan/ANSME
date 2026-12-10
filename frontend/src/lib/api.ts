@@ -1,5 +1,8 @@
 import { getAccessToken } from "@/lib/auth";
+import { buildCompareRequestBody, type ComparisonContext } from "@/lib/comparison-request";
 import { fetchAllHistoryPages } from "@/lib/history-actions";
+
+export type { ComparisonContext } from "@/lib/comparison-request";
 
 const API_BASE =
   import.meta.env["VITE_API_URL"] ??
@@ -33,9 +36,28 @@ async function getApiError(response: Response, fallback: string): Promise<Error>
   );
 }
 
+/** Review sentiment is only reported when real review text was analysed. */
+export interface ReviewSentiment {
+  status: "not_available" | "assessed";
+  score: number | null;
+  reason?: string;
+}
+
+export interface EvidenceCompleteness {
+  /** 0-1 share of key listing fields that were extracted. Not a merit score. */
+  score: number;
+  known: string[];
+  missing: string[];
+}
+
 export interface ProductAnalysis {
-  sentiment_score: number;
-  requirement_match: number;
+  /** 0-10 lexical coverage of stated requirements; null when none were given. */
+  requirement_match: number | null;
+  requirements_assessed?: boolean;
+  matched_requirements?: string[];
+  unmatched_requirements?: string[];
+  rating_assessment?: { rating: number | null; scale: number; tier: string };
+  review_sentiment?: ReviewSentiment;
   pros: string[];
   cons: string[];
   risk_flags: string[];
@@ -64,11 +86,12 @@ export interface SuccessfulProduct {
   description: string | null;
   overall_score: number;
   verdict: string;
-  metrics: Record<string, number>;
+  metrics: Record<string, number | null>;
   score_breakdown: Record<string, number>;
   processing_time_ms: number | null;
   sources_analyzed: number;
   evidence: EvidenceResponse[];
+  evidence_completeness?: EvidenceCompleteness;
   category: string;
   review_count: number | null;
   price_history?: {
@@ -113,12 +136,21 @@ export interface AnalyzeProductResponse {
 
 export interface ProductComparison {
   winning_key: "product_a" | "product_b" | "tie";
-  score_difference: number;
+  score_difference: number | null;
+  decision?: {
+    model: string;
+    rule: string;
+    reason: string;
+    close_call: boolean;
+    confidence: { score: number; label: "high" | "medium" | "low" };
+    warnings: string[];
+  };
 }
 
 export async function compareProducts(
   productA: SuccessfulProduct,
   productB: SuccessfulProduct,
+  context?: ComparisonContext,
 ): Promise<ProductComparison> {
   const headers = await authenticatedHeaders();
   headers.set("Content-Type", "application/json");
@@ -126,10 +158,7 @@ export async function compareProducts(
   const response = await fetch(`${API_BASE}/analytics/compare`, {
     method: "POST",
     headers,
-    body: JSON.stringify({
-      product_a: productA,
-      product_b: productB,
-    }),
+    body: JSON.stringify(buildCompareRequestBody(productA, productB, context)),
   });
 
   if (!response.ok) {
@@ -172,13 +201,14 @@ export interface HistoryAnalysis extends HistoryRecord {
   image_url: string | null;
   description: string | null;
   overall_score: number;
-  sentiment_score: number | null;
+  review_sentiment?: ReviewSentiment;
+  evidence_completeness?: EvidenceCompleteness;
   requirement_match: number | null;
   pros: string[] | null;
   cons: string[] | null;
   risk_flags: string[] | null;
   explanation: string | null;
-  metrics: Record<string, number>;
+  metrics: Record<string, number | null>;
   score_breakdown: Record<string, number>;
   processing_time_ms: number | null;
   sources_analyzed: number;

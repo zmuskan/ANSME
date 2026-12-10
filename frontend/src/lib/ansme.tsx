@@ -263,7 +263,10 @@ export function WorkspaceScreen() {
             pairs.map(async ({ productA, productB, productAIndex, productBIndex }) => ({
               productAIndex,
               productBIndex,
-              result: await compareProductsApi(productA, productB),
+              result: await compareProductsApi(productA, productB, {
+                ...(budget !== undefined ? { budget } : {}),
+                budget_currency: request.budgetCurrency,
+              }),
             })),
           );
         } catch (compareError) {
@@ -495,7 +498,7 @@ export function ResultScreen() {
               <h3>{group}</h3>
               <div className="evidence-grid">{items.map((evidence, index) => <article key={`${evidence.source}-${evidence.url}-${index}`}>
                 <strong>{evidence.title}</strong>
-                <span>{evidence.source} · Evidence quality {evidence.quality_score}/100</span>
+                <span>{evidence.source} · Listing data completeness {evidence.quality_score}/100</span>
                 <p>{evidence.snippet}</p>
                 <a href={evidence.url} target="_blank" rel="noopener noreferrer">Open source <ChevronRight /></a>
               </article>)}</div>
@@ -537,8 +540,9 @@ export function ResultScreen() {
           <p><span>Rating</span>{result.rating === null ? "Unavailable" : `${result.rating}/5`}</p>
           <p><span>Review count</span>{result.review_count === null ? "Unavailable" : result.review_count.toLocaleString()}</p>
           <p><span>Sources analyzed</span>{result.sources_analyzed}</p>
-          <p><span>Requirements match</span>{result.analysis.requirement_match}/10</p>
-          <p><span>Sentiment</span>{result.analysis.sentiment_score}/10</p>
+          <p><span>Requirements match</span>{result.analysis.requirement_match === null ? "Not assessed (no requirements given)" : `${result.analysis.requirement_match}/10`}</p>
+          <p><span>Review sentiment</span>{result.analysis.review_sentiment?.status === "assessed" && result.analysis.review_sentiment.score !== null ? `${Math.round(result.analysis.review_sentiment.score * 100)}% positive` : "Not assessed — review text is not collected"}</p>
+          {result.evidence_completeness && <p><span>Listing data completeness</span>{Math.round(result.evidence_completeness.score * 100)}%{result.evidence_completeness.missing.length > 0 ? ` · missing: ${result.evidence_completeness.missing.join(", ").replaceAll("_", " ")}` : ""}</p>}
           {result.analysis.risk_flags.length > 0 && <p><span>Risk flags</span>{result.analysis.risk_flags.join(", ")}</p>}
           {result.processing_time_ms !== null && <p><span>Processing time</span>{result.processing_time_ms} ms</p>}
         </div>
@@ -572,9 +576,13 @@ function ScoreBreakdown({ result }: { result: SuccessfulProduct }) {
     { key: "value_score", label: "Price & value", contribution: "Value contribution" },
     { key: "rating_score", label: "Customer rating", contribution: "Rating contribution" },
     { key: "confidence_score", label: "Data confidence", contribution: "Confidence contribution" },
-  ].filter((item) => typeof result.metrics[item.key] === "number");
-  if (!metrics.length) return <p className="empty-state">Score breakdown is unavailable for this analysis.</p>;
-  return <div className="score-metrics">{metrics.map((item) => {
+  ];
+  const known = metrics.filter((item) => typeof result.metrics[item.key] === "number");
+  const unknown = metrics.filter((item) => result.metrics[item.key] === null);
+  if (!known.length) return <p className="empty-state">Score breakdown is unavailable for this analysis.</p>;
+  return <div className="score-metrics">{unknown.map((item) => <div className="score-metric" key={item.key}>
+      <div className="score-metric-label"><strong>{item.label}</strong><span>Not available — left out of the score</span></div>
+    </div>)}{known.map((item) => {
     const score = result.metrics[item.key] ?? 0;
     const contribution = result.score_breakdown[item.contribution];
     return <div className="score-metric" key={item.key}>
@@ -673,6 +681,7 @@ export function ComparisonScreen() {
   const hasRequirements = request.requirements.trim().length > 0;
   const hasRatings = products.some((product) => product.rating !== null);
   const hasRequirementMatch = hasRequirements && products.some((product) => typeof product.analysis.requirement_match === "number");
+  const requirementText = (product: SuccessfulProduct) => product.analysis.requirement_match === null ? "Not assessed" : `${product.analysis.requirement_match}/10`;
 
   const breakdownAdvantage = selected
     ? Object.entries(selected.score_breakdown).map(([label, value]) => ({
@@ -689,7 +698,7 @@ export function ComparisonScreen() {
       ? `The alternative has the higher published rating (${runnerUp.rating}/5 vs ${selected.rating}/5).`
       : pricesComparable && cheapest === runnerUp
         ? `The alternative costs less (${formatPrice(runnerUp.price, runnerUp.price_currency)}).`
-        : hasRequirementMatch && runnerUp.analysis.requirement_match > selected.analysis.requirement_match
+        : hasRequirementMatch && runnerUp.analysis.requirement_match !== null && selected.analysis.requirement_match !== null && runnerUp.analysis.requirement_match > selected.analysis.requirement_match
           ? `The alternative matches your stated requirements better (${runnerUp.analysis.requirement_match}/10 vs ${selected.analysis.requirement_match}/10).`
           : runnerUp.analysis.pros[0]
             ? `The alternative's available product details mention: ${runnerUp.analysis.pros[0]}.`
@@ -711,7 +720,7 @@ export function ComparisonScreen() {
       <div className={`comparison-verdict${undecided ? " undecided" : ""}`}>
         <div><span>{tied ? pairwiseComplete ? "No clear pairwise leader" : "The scores are tied" : budgetUnverified ? "The budget currency could not be matched to every price" : insufficientData ? "The scoring data is incomplete" : "Deterministic ANSME recommendation"}</span><h1>{banner}</h1></div>
         {selected && <p>{selected.title} · {selected.verdict} · {selected.overall_score.toFixed(1)}/10</p>}
-        {hasRequirements && <p>Requirements match is measured from listing text and shown separately; it does not affect the score ranking.</p>}
+        {hasRequirements && <p>Requirements match is measured from listing text. It is one factor in the head-to-head ranking, but it does not change each product's overall score.</p>}
         {tied
           ? <p>There is no unique leader from the available score, rating, and comparable-price data. Review the trade-offs below before choosing.</p>
           : budgetUnverified
@@ -757,22 +766,20 @@ export function ComparisonScreen() {
             <tbody>
               <tr><th scope="row">Price</th>{products.map((product, index) => <td key={`${product.url}-price-${index}`}><PriceValue product={product} /></td>)}</tr>
               {hasRatings && <tr><th scope="row">Rating</th>{products.map((product, index) => <td key={`${product.url}-rating-${index}`}>{product.rating === null ? "Unavailable" : `${product.rating}/5${product.review_count === null ? "" : ` · ${product.review_count.toLocaleString()} reviews`}`}</td>)}</tr>}
-              <tr><th scope="row">Evidence quality</th>{products.map((product, index) => {
-                const evidenceQuality = product.evidence.length
-                  ? product.evidence.reduce((total, item) => total + item.quality_score, 0) / product.evidence.length
-                  : null;
-                return <td key={`${product.url}-evidence-${index}`}>{evidenceQuality === null
-                  ? "No evidence highlights"
-                  : `${evidenceQuality.toFixed(0)}/100 average · ${product.evidence.length} extracted highlights from ${product.sources_analyzed} product page${product.sources_analyzed === 1 ? "" : "s"}`}</td>;
+              <tr><th scope="row">Listing data completeness</th>{products.map((product, index) => {
+                const completeness = product.evidence_completeness;
+                return <td key={`${product.url}-evidence-${index}`}>{completeness
+                  ? `${Math.round(completeness.score * 100)}%${completeness.missing.length ? ` · missing: ${completeness.missing.join(", ").replaceAll("_", " ")}` : ""}`
+                  : "Unavailable"}</td>;
               })}</tr>
-              {hasRequirementMatch && <tr><th scope="row">Requirements match</th>{products.map((product, index) => <td key={`${product.url}-requirements-${index}`}>{product.analysis.requirement_match}/10</td>)}</tr>}
+              {hasRequirementMatch && <tr><th scope="row">Requirements match</th>{products.map((product, index) => <td key={`${product.url}-requirements-${index}`}>{requirementText(product)}</td>)}</tr>}
             </tbody>
           </table>
         </div>
         {products.some((product) => product.price !== null) && (pricesComparable && cheapest && priciest && priceSpread !== null
           ? <p className="price-difference">Price spread: <strong>{formatPrice(priceSpread, sharedCurrency)}</strong>{priceSpread > 0 && priciest.price! > 0 && ` (${(priceSpread / priciest.price! * 100).toFixed(1)}% of the higher price)`}. Lowest listed: {cheapest.title || cheapest.url}.</p>
           : <p className="empty-state">Price differences are omitted because both prices and their currencies are not verified as comparable.</p>)}
-          {hasRequirementMatch && <p className="empty-state">Requirements match is a lexical comparison against the available product listing text; it is not incorporated into the overall score.</p>}
+          {hasRequirementMatch && <p className="empty-state">Requirements match is a lexical comparison against the available product listing text, not verified specification compliance. It is weighed in the head-to-head ranking, not in the overall score.</p>}
         </section>
 
       <section className="winner">
@@ -895,8 +902,8 @@ export function HistoryScreen() {
         price_history: analysis.price_history,
         similar_products: analysis.similar_products,
         analysis: {
-          sentiment_score: analysis.sentiment_score ?? 0,
-          requirement_match: analysis.requirement_match ?? 0,
+          ...(analysis.review_sentiment ? { review_sentiment: analysis.review_sentiment } : {}),
+          requirement_match: analysis.requirement_match ?? null,
           pros: analysis.pros ?? [],
           cons: analysis.cons ?? [],
           risk_flags: analysis.risk_flags ?? [],
