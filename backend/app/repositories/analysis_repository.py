@@ -25,7 +25,12 @@ class AnalysisRepository:
     """Data-access object for ``Analysis`` records."""
 
     @staticmethod
-    def create_analysis(db: Session, data: dict[str, Any]) -> Analysis:
+    def create_analysis(
+        db: Session,
+        data: dict[str, Any],
+        *,
+        commit: bool = True,
+    ) -> Analysis:
         """
         Create and persist a new ``Analysis`` row.
 
@@ -36,8 +41,9 @@ class AnalysisRepository:
                 ``image_url``, ``description``, ``overall_score``, ``verdict``).
 
         Returns:
-            The newly created and refreshed ``Analysis`` instance, including
-            database-generated fields such as ``id`` and ``created_at``.
+            The newly created ``Analysis`` instance. With ``commit=True`` it
+            is committed and refreshed; with ``commit=False`` it is only
+            flushed (``id`` is assigned) and the caller owns the transaction.
 
         Raises:
             sqlalchemy.exc.SQLAlchemyError: If the insert or commit fails.
@@ -46,6 +52,9 @@ class AnalysisRepository:
         analysis = Analysis(**data)
         try:
             db.add(analysis)
+            if not commit:
+                db.flush()
+                return analysis
             db.commit()
             db.refresh(analysis)
         except Exception:
@@ -243,12 +252,15 @@ class AnalysisRepository:
         search_terms = " ".join(title.split()[:2])
         if search_terms == "":
             return []
+        escaped = (
+            search_terms.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        )
         return (
             db.query(Analysis)
             .filter(
                 Analysis.id != analysis.id,
                 Analysis.user_id == user_id,
-                Analysis.title.ilike(f"%{search_terms}%"),
+                Analysis.title.ilike(f"%{escaped}%", escape="\\"),
             )
             .order_by(Analysis.overall_score.desc())
             .limit(limit)

@@ -1,0 +1,136 @@
+# ANSME scoring and comparison logic
+
+ANSME produces two different, deterministic judgements. Neither uses an LLM.
+
+| Question | Engine | Output |
+|---|---|---|
+| "Is this one product worth buying?" | `app/services/verdict_engine.py` | `overall_score` (0–10) and `WORTH IT` / `CONSIDER` / `SKIP` |
+| "Which of these two products is better for me?" | `app/services/comparison_engine.py` | `winning_key` plus a `decision` block |
+
+The verdict engine keeps its original weights (0.45 value, 0.45 rating, 0.10 confidence) and thresholds. Its rules are documented in the module docstring. One change in ANSME 2.0: a missing price or rating is now unknown, not an invented score.
+
+- Previously a missing rating scored 5.0, the same as a real 2.5-star rating, and the UI showed it as a measured rating.
+- Now the unknown metric is `null` and its weight is redistributed over the known metrics.
+- When price or rating is unknown, the overall score is capped at 7.9, so `WORTH IT` always needs both a verified price and a rating.
+- `missing_inputs` lists what was unknown. Products with complete data score exactly as before.
+- Stored analyses created before this change keep their original scores.
+
+## Pairwise comparison: `weighted_multi_factor_v1`
+
+### Why it changed
+
+The previous engine ranked lexicographically, with **price first**. A product one rupee cheaper won outright, even if it was rated 2★ against 4.8★. No single field now decides the winner.
+
+### Dimensions (each normalised to 0–1)
+
+| Dimension | Needs, for both products | Formula |
+|---|---|---|
+| `value` | price in one shared, known currency | `relative = min(price)/price`. With a budget in that currency: `0.5·budget_fit + 0.5·relative`, where `budget_fit = 1` if within budget, otherwise `max(0, 1 − overrun/budget)`. Without a budget: `relative`, with the dimension weight × 0.6. |
+| `quality` | published rating in (0, 5] | `clamp((rating − 2.5)/2.5)`. If **both** review counts are known, the rating is first shrunk toward a prior: `(n·r + 20·3.5)/(n + 20)`. |
+| `requirements` | at least one requirement evaluable for each product | `met / (met + not_met)` over the evaluable requirements (see [Requirement score](#requirement-score)). Unverified requirements are excluded; a product with none evaluable makes the dimension unavailable. Negated mentions ("not waterproof", "non-waterproof", "not suitable for gaming") never count as met. |
+| `review_sentiment` | real review-text sentiment | positive-review ratio. **Star ratings are never used.** |
+
+### Weights by shared category
+
+| Profile | value | quality | requirements | review_sentiment |
+|---|---|---|---|---|
+| default | 0.30 | 0.35 | 0.25 | 0.10 |
+| Electronics | 0.25 | 0.30 | 0.35 | 0.10 |
+| Fashion | 0.35 | 0.35 | 0.15 | 0.15 |
+| Beauty | 0.25 | 0.35 | 0.20 | 0.20 |
+| Books | 0.30 | 0.45 | 0.15 | 0.10 |
+| Home | 0.30 | 0.35 | 0.25 | 0.10 |
+
+A category profile applies only when both products share that category. Otherwise the default profile is used.
+
+### Unknown is unknown
+
+A dimension is used only when it can be assessed for **both** products. Missing data removes the dimension from the comparison and is never scored as 0. The composite is the weighted mean over the dimensions that could be compared.
+
+Specific cases:
+- If either review count is unknown, raw ratings are compared for both products. An unknown count is not penalised, and a known count is not rewarded.
+- A rating backed by fewer than 20 reviews (`LOW_REVIEW_COUNT`) always gets a warning in `decision.warnings`, even when the adjustment above cannot be applied.
+- Negation handling is a deterministic heuristic. A negator (not, no, non, without, isn't, …) up to three words before the match, in the same clause, cancels it, and so does a trailing denial within six words in the same clause ("is not supported", "not included", "not available"). A requirement whose words are both affirmed and denied in the listing does not count as matched. It does not understand language. A requirement can't be marked as must-have; requirements fit is a weighted factor, not a hard filter.
+- A requirement score of 5.0 stored by older analyses as a "neutral" placeholder is ignored.
+- When the AI evidence layer is enabled (`AI_PROVIDER`), validated AI assessments are merged with the deterministic ones **per requirement** (`merge_requirement_assessments`). The result is marked `requirement_method: "ai_validated"`, and `"lexical"` otherwise.
+  - A requirement counts as `met` only with an affirming quote from the page.
+  - `not_met` needs a denying quote, and `contradicted` needs two conflicting quotes.
+  - Anything unproven is `unknown`. Absence of a mention is never `not_met`.
+  - An AI `unknown` never overrides a deterministic `met`/`not_met`. A deterministic `unknown` takes the AI status. Two different definite statuses become `unknown` (a conflict).
+  - The score is computed exactly as below, after the merge.
+  - Weights and the verdict rules are unchanged. See [ARCHITECTURE.md](ARCHITECTURE.md).
+- On the synthetic evaluation set, the lexical matcher first marked 1 `not_met` requirement (a trailing "is not supported") and 2 `contradicted` requirements as `met`. The trailing-denial and conflicting-text rules above fixed 2 of the 3. They were found on that same set, so treat the improvement as unconfirmed on new pages. The remaining case, a numeric conflict, is handled by numeric matching (below). That rule was also motivated by this case. See [eval/README.md § Results history](eval/README.md#results-history).
+- **Numeric requirements** ("minimum capacity 120 kg", "under 2 kg", "100-120 kg") are compared by value, not by keyword (`app/services/numeric_requirements.py`), in single-product analysis, comparison and AI validation.
+  - Units are converted within one dimension only.
+  - A requirement is matched only when every relevant stated value satisfies it.
+  - Missing, incompatible, ambiguous or conflicting values leave it unmatched (`unknown`). A value that contradicts it is `not_met`.
+  - When the requirement names a subject ("capacity"), only values in clauses mentioning that subject are used.
+  - With AI enabled, the model's status for a numeric requirement must agree with this deterministic result, or it is reset to `unknown`.
+  - Each numeric clause counts as one requirement item. Requirements without numbers are scored exactly as before.
+- Evidence completeness is reported, but it never breaks a tie. Using it would turn missing data into negative evidence.
+
+### Requirement score
+
+Each stated requirement item (a keyword, a phrase such as "in stock", or a numeric clause such as "minimum capacity 120 kg") gets one status:
+
+| Status | Meaning | Counted as |
+|---|---|---|
+| `met` | the title, description or specifications state it (numeric: every relevant stated value satisfies it) | satisfied |
+| `not_met` | a stated value contradicts it (numeric), or the validated AI evidence quotes a denial | unsatisfied |
+| `unknown` | not stated, negated or ambiguous, or conflicting values, or deterministic and AI evidence disagree | unverified |
+| `contradicted` | the page states both (AI evidence with two conflicting quotes) | unverified |
+
+```
+requirement_match = met / (met + not_met) × 10     (one decimal)
+```
+
+- Unverified requirements are **excluded**, not counted as failures. An unknown is not a NOT MET.
+- If no requirement can be evaluated (`met + not_met = 0`), `requirement_match` is `null` and `requirement_summary.status` is `insufficient_evidence`. The UI shows "Insufficient evidence", never 0/10.
+- `requirement_summary` reports `total`, `met`, `not_met`, `unverified`, `evaluated` and `score`.
+- **Coverage is always shown with the score.** One checkable requirement that is met scores 10/10 even if the other requirements could not be checked. Wherever the score appears (result page, "Your requirements", comparison table, comparison trade-off sentence) the frontend shows the coverage with it, for example "10/10 from 1 of 4 requirements (1 met · 3 unverified)". When coverage is partial it is highlighted, with a note that the other requirements are not reflected. When compared products were scored on different numbers of checked requirements, the comparison says so.
+- **Known limitation:** the head-to-head ranking uses the ratio only, so 10/10 from 1 of 4 checked can outrank 7.5/10 from 4 of 4. The UI flags this case but the ranking does not adjust for it.
+- `requirement_assessments` lists each item with its status, method, the sources that state it (`title`, `description`, `specifications`) and short evidence excerpts (the matching specification line or sentence; validated AI quotes when the AI status was used). They are saved in history as `requirement_results`.
+- `requirements_assessed` is `true` only when a score was computed.
+- **Change (2026-12-11):** before, the score was `met / total × 10`, so every unverified requirement counted as a failure (a requirement the listing never mentions scored 0/10). Analyses saved before this change keep the score they were given, and have no `requirement_results`. The UI labels them as older scores.
+
+### Close calls
+
+If the composite margin is below **0.03**, or nothing is comparable, the tie-breakers below apply in order. Each one is used only when both values are known and differ:
+
+1. higher (reliability-adjusted) rating, by at least 0.05★
+2. better requirements coverage
+3. lower verified price
+4. higher existing `overall_score`, by more than 0.05, and only when both scores were computed from the same evidence (price known for both or neither, and rating known for both or neither)
+
+If none of them applies, the result is `tie`. `decision.close_call` is set to true whenever a tie-breaker was needed.
+
+### Confidence
+
+`confidence = coverage × (0.5 + 0.5 × min(completeness_a, completeness_b))`
+
+- `coverage` is the share of the profile's weight that could be compared.
+- The value is halved for close calls and is 0 for ties.
+- Labels: ≥ 0.6 high, ≥ 0.35 medium, otherwise low.
+
+### Worked example (regression test)
+
+Product A costs ₹100 at 4.2★. Product B costs ₹150 at 4.7★. No budget, no review counts.
+
+| Dimension | A | B | Weight |
+|---|---|---|---|
+| value (no budget) | 1.000 | 0.667 | 0.30 × 0.6 = 0.18 |
+| quality | 0.680 | 0.880 | 0.35 |
+| **composite** | **0.789** | **0.808** | |
+
+B leads by 0.019. That is below the 0.03 margin, so this is a close call. The rating tie-breaker picks **B** with reduced confidence, and the reason is stated in `decision`.
+
+## Evidence completeness
+
+Defined in `app/services/evidence_completeness.py`. It is the weighted share of key listing fields that were extracted: title, price, currency, rating, review count, description, brand, image and specifications. It measures *how much* data was found, not whether that data is good. The UI shows it as "Listing data completeness".
+
+## What was removed as misleading
+
+- **`sentiment_score`** was a piecewise rescaling of the star rating presented as "sentiment". It is no longer computed or returned. Review sentiment is reported as `not_available` until real review text is collected. The legacy database column is kept, so no data is lost, but it is not exposed and new rows store `NULL`.
+- **`/analytics/review-analysis`** produced substring-based "sentiment" (for example, "good" matched "goodbye"). It was unused and unauthenticated, so it was removed.
+- **"Evidence quality"** had been a mix of rating, review-count and snippet-length points. It is replaced by evidence completeness.
+- Keyword "pros/cons" are now worded as listing mentions ("Listing mentions battery features"), not as verified strengths.

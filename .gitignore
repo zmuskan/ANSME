@@ -22,3 +22,6 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Evaluation: live retailer page snapshots are never committed
+backend/eval/snapshots/

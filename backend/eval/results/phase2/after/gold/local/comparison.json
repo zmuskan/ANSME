@@ -1,0 +1,3534 @@
+{
+  "generated_at": "2026-12-11T16:24:04+00:00",
+  "commit": "4748397",
+  "dirty": true,
+  "python": "3.13.14",
+  "model_requested": "ansme-llama3.2-16k:latest",
+  "mode": "local",
+  "ai_status": "run on 34 pages",
+  "skipped": [
+    {
+      "id": "live-beardbrand-01",
+      "reason": "non-physical: membership"
+    },
+    {
+      "id": "live-tentree-01",
+      "reason": "non-physical: e-gift code"
+    },
+    {
+      "id": "live-tentree-02",
+      "reason": "non-physical: tree-planting package"
+    },
+    {
+      "id": "live-tentree-03",
+      "reason": "non-physical: tree-planting package"
+    },
+    {
+      "id": "extra-sparkfun-01",
+      "reason": "category listing page, not a product page"
+    }
+  ],
+  "ai_not_run": [],
+  "deterministic": {
+    "scored_rows": 34,
+    "fields": {
+      "title": {
+        "labelled_present": 34,
+        "labelled_absent": 0,
+        "correct": 34,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "brand": {
+        "labelled_present": 26,
+        "labelled_absent": 2,
+        "correct": 25,
+        "wrong": 1,
+        "missing": 2,
+        "wrong_raw_source_value": 1,
+        "accuracy": 0.8928571428571429,
+        "unknown_rate": 0.07692307692307693,
+        "confidently_wrong_rate": 0.03571428571428571,
+        "precision": 0.9583333333333334,
+        "recall": 0.8846153846153846,
+        "f1": 0.9199999999999999
+      },
+      "price": {
+        "labelled_present": 31,
+        "labelled_absent": 0,
+        "correct": 29,
+        "wrong": 0,
+        "missing": 2,
+        "wrong_raw_source_value": 0,
+        "accuracy": 0.9354838709677419,
+        "unknown_rate": 0.06451612903225806,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 0.9354838709677419,
+        "f1": 0.9666666666666666
+      },
+      "price_currency": {
+        "labelled_present": 31,
+        "labelled_absent": 0,
+        "correct": 29,
+        "wrong": 0,
+        "missing": 2,
+        "wrong_raw_source_value": 0,
+        "accuracy": 0.9354838709677419,
+        "unknown_rate": 0.06451612903225806,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 0.9354838709677419,
+        "f1": 0.9666666666666666
+      }
+    },
+    "specifications": {
+      "labelled": 13,
+      "found": 13,
+      "recall": 1.0,
+      "complete_rows": 4,
+      "returned_on_complete_rows": 4,
+      "precision_on_complete_rows": 1.0
+    },
+    "requirements": {
+      "confusion": {
+        "met": {
+          "met": 13,
+          "unknown": 4
+        },
+        "not_met": {
+          "unknown": 1
+        }
+      },
+      "total": 18,
+      "accuracy": 0.7222222222222222,
+      "unknown_rate": 0.2777777777777778,
+      "confidently_wrong": 0,
+      "met": {
+        "labelled": 17,
+        "predicted": 13,
+        "precision": 1.0,
+        "recall": 0.7647058823529411,
+        "f1": 0.8666666666666666
+      },
+      "not_met": {
+        "labelled": 1,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      }
+    },
+    "per_row": [
+      {
+        "id": "live-allbirds-01",
+        "source": "live",
+        "category": "footwear",
+        "requirements": {
+          "wool": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "live-allbirds-02",
+        "source": "live",
+        "category": "footwear"
+      },
+      {
+        "id": "live-allbirds-03",
+        "source": "live",
+        "category": "footwear"
+      },
+      {
+        "id": "live-allbirds-04",
+        "source": "live",
+        "category": "footwear"
+      },
+      {
+        "id": "live-boat-01",
+        "source": "live",
+        "category": "electronics",
+        "errors": {
+          "brand": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": [
+              "boAt"
+            ]
+          }
+        }
+      },
+      {
+        "id": "live-boat-02",
+        "source": "live",
+        "category": "electronics",
+        "errors": {
+          "brand": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": [
+              "boAt"
+            ]
+          }
+        },
+        "requirements": {
+          "at least 20 w": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "at least 4 hours playback": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "live-boat-03",
+        "source": "live",
+        "category": "electronics",
+        "requirements": {
+          "battery at least 30 days": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "display at least 1.8 inch": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "live-boat-04",
+        "source": "live",
+        "category": "electronics",
+        "errors": {
+          "brand": {
+            "outcome": "wrong",
+            "predicted": "boAtlifestylein",
+            "expected": [
+              "boAt"
+            ],
+            "matches_raw_source_value": true
+          }
+        },
+        "requirements": {
+          "at least 400 w": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "wall mountable": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "live-deathwish-01",
+        "source": "live",
+        "category": "food",
+        "requirements": {
+          "keurig compatible": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "live-deathwish-02",
+        "source": "live",
+        "category": "food"
+      },
+      {
+        "id": "live-deathwish-03",
+        "source": "live",
+        "category": "food"
+      },
+      {
+        "id": "live-deathwish-04",
+        "source": "live",
+        "category": "merchandise"
+      },
+      {
+        "id": "live-beardbrand-02",
+        "source": "live",
+        "category": "grooming"
+      },
+      {
+        "id": "live-beardbrand-03",
+        "source": "live",
+        "category": "grooming"
+      },
+      {
+        "id": "live-beardbrand-04",
+        "source": "live",
+        "category": "grooming"
+      },
+      {
+        "id": "live-tentree-04",
+        "source": "live",
+        "category": "apparel",
+        "errors": {
+          "price": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": 46.8
+          },
+          "price_currency": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": "USD"
+          }
+        }
+      },
+      {
+        "id": "live-colourpop-01",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-colourpop-02",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-colourpop-03",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-colourpop-04",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-brooklinen-01",
+        "source": "live",
+        "category": "home"
+      },
+      {
+        "id": "live-brooklinen-02",
+        "source": "live",
+        "category": "home"
+      },
+      {
+        "id": "live-brooklinen-03",
+        "source": "live",
+        "category": "home"
+      },
+      {
+        "id": "live-brooklinen-04",
+        "source": "live",
+        "category": "home",
+        "errors": {
+          "price": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": 89.0
+          },
+          "price_currency": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": "USD"
+          }
+        }
+      },
+      {
+        "id": "extra-adafruit-01",
+        "source": "extra",
+        "category": "electronics",
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        }
+      },
+      {
+        "id": "extra-adafruit-02",
+        "source": "extra",
+        "category": "electronics",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "pcb dimensions",
+            "weight"
+          ]
+        },
+        "requirements": {
+          "5 v output": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "extra-adafruit-03",
+        "source": "extra",
+        "category": "electronics",
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "10000 mah": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "at least 5000 mah": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "two usb outputs": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "extra-sparkfun-02",
+        "source": "extra",
+        "category": "tools",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "base material",
+            "base size"
+          ]
+        },
+        "requirements": {
+          "iron base": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "extra-sparkfun-03",
+        "source": "extra",
+        "category": "electronics",
+        "requirements": {
+          "6 coin types": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "standby current under 100 ma": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-ikea-01",
+        "source": "extra",
+        "category": "home",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "põhiosa",
+            "köis"
+          ]
+        }
+      },
+      {
+        "id": "extra-ikea-02",
+        "source": "extra",
+        "category": "home"
+      },
+      {
+        "id": "extra-ikea-03",
+        "source": "extra",
+        "category": "furniture",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "lauaplaat riiul jalg",
+            "põõn"
+          ]
+        },
+        "requirements": {
+          "max load at least 10 kg": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "width 40 cm": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-toscrape-01",
+        "source": "extra",
+        "category": "books",
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "upc",
+            "product type",
+            "availability"
+          ]
+        },
+        "requirements": {
+          "in stock": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "extra-toscrape-02",
+        "source": "extra",
+        "category": "books",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 3,
+          "returned_names": [
+            "upc",
+            "product type",
+            "availability"
+          ]
+        }
+      }
+    ]
+  },
+  "ai": {
+    "scored_rows": 34,
+    "fields": {
+      "title": {
+        "labelled_present": 34,
+        "labelled_absent": 0,
+        "correct": 34,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "brand": {
+        "labelled_present": 26,
+        "labelled_absent": 2,
+        "correct": 25,
+        "wrong": 1,
+        "missing": 2,
+        "wrong_raw_source_value": 1,
+        "accuracy": 0.8928571428571429,
+        "unknown_rate": 0.07692307692307693,
+        "confidently_wrong_rate": 0.03571428571428571,
+        "precision": 0.9583333333333334,
+        "recall": 0.8846153846153846,
+        "f1": 0.9199999999999999
+      },
+      "price": {
+        "labelled_present": 31,
+        "labelled_absent": 0,
+        "correct": 29,
+        "wrong": 0,
+        "missing": 2,
+        "wrong_raw_source_value": 0,
+        "accuracy": 0.9354838709677419,
+        "unknown_rate": 0.06451612903225806,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 0.9354838709677419,
+        "f1": 0.9666666666666666
+      },
+      "price_currency": {
+        "labelled_present": 31,
+        "labelled_absent": 0,
+        "correct": 29,
+        "wrong": 0,
+        "missing": 2,
+        "wrong_raw_source_value": 0,
+        "accuracy": 0.9354838709677419,
+        "unknown_rate": 0.06451612903225806,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 0.9354838709677419,
+        "f1": 0.9666666666666666
+      }
+    },
+    "specifications": {
+      "labelled": 13,
+      "found": 13,
+      "recall": 1.0,
+      "complete_rows": 4,
+      "returned_on_complete_rows": 4,
+      "precision_on_complete_rows": 1.0
+    },
+    "requirements": {
+      "confusion": {
+        "met": {
+          "unknown": 17
+        },
+        "not_met": {
+          "unknown": 1
+        }
+      },
+      "total": 18,
+      "accuracy": 0.0,
+      "unknown_rate": 1.0,
+      "confidently_wrong": 0,
+      "met": {
+        "labelled": 17,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "not_met": {
+        "labelled": 1,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      }
+    },
+    "per_row": [
+      {
+        "id": "live-allbirds-01",
+        "source": "live",
+        "category": "footwear",
+        "requirements": {
+          "wool": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "live-allbirds-02",
+        "source": "live",
+        "category": "footwear"
+      },
+      {
+        "id": "live-allbirds-03",
+        "source": "live",
+        "category": "footwear"
+      },
+      {
+        "id": "live-allbirds-04",
+        "source": "live",
+        "category": "footwear"
+      },
+      {
+        "id": "live-boat-01",
+        "source": "live",
+        "category": "electronics",
+        "errors": {
+          "brand": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": [
+              "boAt"
+            ]
+          }
+        }
+      },
+      {
+        "id": "live-boat-02",
+        "source": "live",
+        "category": "electronics",
+        "errors": {
+          "brand": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": [
+              "boAt"
+            ]
+          }
+        },
+        "requirements": {
+          "at least 20 w": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "at least 4 hours playback": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "live-boat-03",
+        "source": "live",
+        "category": "electronics",
+        "requirements": {
+          "battery at least 30 days": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "display at least 1.8 inch": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "live-boat-04",
+        "source": "live",
+        "category": "electronics",
+        "errors": {
+          "brand": {
+            "outcome": "wrong",
+            "predicted": "boAtlifestylein",
+            "expected": [
+              "boAt"
+            ],
+            "matches_raw_source_value": true
+          }
+        },
+        "requirements": {
+          "at least 400 w": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "wall mountable": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "live-deathwish-01",
+        "source": "live",
+        "category": "food",
+        "requirements": {
+          "keurig compatible": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "live-deathwish-02",
+        "source": "live",
+        "category": "food"
+      },
+      {
+        "id": "live-deathwish-03",
+        "source": "live",
+        "category": "food"
+      },
+      {
+        "id": "live-deathwish-04",
+        "source": "live",
+        "category": "merchandise"
+      },
+      {
+        "id": "live-beardbrand-02",
+        "source": "live",
+        "category": "grooming"
+      },
+      {
+        "id": "live-beardbrand-03",
+        "source": "live",
+        "category": "grooming"
+      },
+      {
+        "id": "live-beardbrand-04",
+        "source": "live",
+        "category": "grooming"
+      },
+      {
+        "id": "live-tentree-04",
+        "source": "live",
+        "category": "apparel",
+        "errors": {
+          "price": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": 46.8
+          },
+          "price_currency": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": "USD"
+          }
+        }
+      },
+      {
+        "id": "live-colourpop-01",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-colourpop-02",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-colourpop-03",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-colourpop-04",
+        "source": "live",
+        "category": "beauty"
+      },
+      {
+        "id": "live-brooklinen-01",
+        "source": "live",
+        "category": "home"
+      },
+      {
+        "id": "live-brooklinen-02",
+        "source": "live",
+        "category": "home"
+      },
+      {
+        "id": "live-brooklinen-03",
+        "source": "live",
+        "category": "home"
+      },
+      {
+        "id": "live-brooklinen-04",
+        "source": "live",
+        "category": "home",
+        "errors": {
+          "price": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": 89.0
+          },
+          "price_currency": {
+            "outcome": "missing",
+            "predicted": null,
+            "expected": "USD"
+          }
+        }
+      },
+      {
+        "id": "extra-adafruit-01",
+        "source": "extra",
+        "category": "electronics",
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        }
+      },
+      {
+        "id": "extra-adafruit-02",
+        "source": "extra",
+        "category": "electronics",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "pcb dimensions",
+            "weight"
+          ]
+        },
+        "requirements": {
+          "5 v output": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-adafruit-03",
+        "source": "extra",
+        "category": "electronics",
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "10000 mah": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "at least 5000 mah": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "two usb outputs": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-sparkfun-02",
+        "source": "extra",
+        "category": "tools",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "base material",
+            "base size"
+          ]
+        },
+        "requirements": {
+          "iron base": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-sparkfun-03",
+        "source": "extra",
+        "category": "electronics",
+        "requirements": {
+          "6 coin types": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "standby current under 100 ma": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-ikea-01",
+        "source": "extra",
+        "category": "home",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "põhiosa",
+            "köis"
+          ]
+        }
+      },
+      {
+        "id": "extra-ikea-02",
+        "source": "extra",
+        "category": "home"
+      },
+      {
+        "id": "extra-ikea-03",
+        "source": "extra",
+        "category": "furniture",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "lauaplaat riiul jalg",
+            "põõn"
+          ]
+        },
+        "requirements": {
+          "max load at least 10 kg": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "width 40 cm": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-toscrape-01",
+        "source": "extra",
+        "category": "books",
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "upc",
+            "product type",
+            "availability"
+          ]
+        },
+        "requirements": {
+          "in stock": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "extra-toscrape-02",
+        "source": "extra",
+        "category": "books",
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 3,
+          "returned_names": [
+            "upc",
+            "product type",
+            "availability"
+          ]
+        }
+      }
+    ]
+  },
+  "ai_only": {
+    "pages": 34,
+    "workflow_outcomes": {
+      "failed": 24,
+      "sanitized": 10
+    },
+    "quotes": {
+      "valid": 38,
+      "total": 41,
+      "validity": 0.926829268292683
+    },
+    "claims": {
+      "unsupported": 16,
+      "total": 38,
+      "unsupported_rate": 0.42105263157894735
+    },
+    "explanation": {
+      "not_run": 24,
+      "accepted_after_retry": 2,
+      "accepted": 5,
+      "grounding_failed": 3
+    },
+    "latency_ms": {
+      "total_p50": 25520.030300000144,
+      "total_p95": 46607.92810000021,
+      "extraction_p50": 25520.030300000144,
+      "explanation_p50": 3722.8028000008635,
+      "explanation_p95": 10236.146600000211
+    },
+    "cost_usd_scored_pages": 0.0,
+    "pages_with_model_substitution": 0
+  },
+  "diagnostics": {
+    "live-allbirds-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 6,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 9,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.name: String should have at most 80 characters",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-allbirds-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": "truncated"
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-allbirds-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-allbirds-04": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-boat-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 14,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.5.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.6.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.7.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.8.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.4.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 4,
+          "schema_errors": [
+            "requirements.0.quotes.0.text: String should have at least 1 character",
+            "requirements.1.quotes.0.text: String should have at least 1 character",
+            "contradictions.0.quotes.0.text: String should have at least 1 character",
+            "contradictions.0.quotes.1.text: String should have at least 1 character"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-boat-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "features.0.quotes.0.text: String should have at least 1 character",
+            "features.1.quotes.0.text: String should have at least 1 character"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-boat-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 8,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 11,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.5.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.6.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.7.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-boat-04": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 8,
+          "schema_errors": [
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.5.quotes: List should have at least 1 item after validation, not 0",
+            "features.6.quotes: List should have at least 1 item after validation, not 0",
+            "features.7.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 6,
+          "schema_errors": [
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.5.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-deathwish-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 1,
+          "schema_errors": [
+            "contradictions.0.quotes.0.text: String should have at least 1 character"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-deathwish-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "features[0]: unsupported_claim",
+            "contradictions[0].quotes[1]: quote_not_found",
+            "contradictions[0]: unsupported_claim"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 4,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes.1.text: String should have at least 1 character"
+          ],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "features[0]: unsupported_claim",
+            "contradictions[0].quotes[1]: quote_not_found",
+            "contradictions[0]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-deathwish-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "features[0].quotes[0]: quote_not_found",
+            "features[0]: unsupported_claim",
+            "features[1].quotes[0]: quote_not_found",
+            "features[1]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-deathwish-04": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-beardbrand-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-beardbrand-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence",
+            "specifications[0]: unsupported_claim",
+            "features[0]: unsupported_claim",
+            "requirements[2]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-beardbrand-04": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.description: String should have at most 300 characters"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 4,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-tentree-04": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-colourpop-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 11,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.5.quotes: List should have at least 1 item after validation, not 0",
+            "features.6.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 13,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.5.quotes: List should have at least 1 item after validation, not 0",
+            "features.6.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-colourpop-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 7,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.4.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-colourpop-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.value: String should have at least 1 character",
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.value: String should have at least 1 character",
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-colourpop-04": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-brooklinen-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "specifications[0]: unsupported_claim",
+            "features[0]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-brooklinen-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 13,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "requirements: List should have at most 10 items after validation, not 11",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.2.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.3.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.4.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 20,
+          "schema_errors": [
+            "specifications.0.value: String should have at least 1 character",
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.value: String should have at least 1 character",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.value: String should have at least 1 character",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.value: String should have at least 1 character",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.value: String should have at least 1 character",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.text: String should have at least 1 character",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.text: String should have at least 1 character",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "requirements: List should have at most 10 items after validation, not 13",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.2.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.3.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.4.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-brooklinen-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "live-brooklinen-04": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "features.0.text: String should have at least 1 character",
+            "features.0.quotes.0.text: String should have at least 1 character",
+            "contradictions.0.quotes.1.text: String should have at least 1 character"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-adafruit-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-adafruit-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 4,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-adafruit-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "features.0.quotes.0.text: String should have at least 1 character",
+            "features.1.quotes.0.text: String should have at least 1 character"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-sparkfun-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 6,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-sparkfun-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "features[0]: unsupported_claim",
+            "features[1]: unsupported_claim",
+            "features[2]: unsupported_claim",
+            "features[3]: unsupported_claim",
+            "features[4]: unsupported_claim",
+            "features[5]: unsupported_claim",
+            "requirements[1]: unsupported_claim"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 8,
+          "schema_errors": [
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.5.quotes: List should have at least 1 item after validation, not 0"
+          ],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "features[0]: unsupported_claim",
+            "features[1]: unsupported_claim",
+            "features[2]: unsupported_claim",
+            "features[3]: unsupported_claim",
+            "features[4]: unsupported_claim",
+            "features[5]: unsupported_claim",
+            "requirements[1]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-ikea-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-ikea-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 7,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 10,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.5.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.6.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.7.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.8.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.9.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-ikea-03": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 7,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-toscrape-01": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 8,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.5.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 9,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.4.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.5.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.6.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "extra-toscrape-02": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": "truncated"
+        }
+      ],
+      "workflow_error": null
+    }
+  },
+  "budget": {
+    "mode": "local",
+    "cap_usd": 2.0,
+    "spent_usd": 0.0,
+    "cost_complete": true,
+    "assumed_worst_case_usd": 0,
+    "stop_reason": null,
+    "calls": 81,
+    "blocked_calls": 0,
+    "by_phase": {
+      "extraction": {
+        "calls": 34,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 32,
+        "cost_usd": 0.0
+      },
+      "explanation": {
+        "calls": 10,
+        "cost_usd": 0.0
+      },
+      "explanation_retry": {
+        "calls": 5,
+        "cost_usd": 0.0
+      }
+    },
+    "models_returned": [
+      "ansme-llama3.2-16k:latest"
+    ],
+    "substitutions": []
+  },
+  "calls": [
+    {
+      "page": "live-allbirds-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1905,
+      "output_tokens": 575,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 24027,
+      "substituted": false
+    },
+    {
+      "page": "live-allbirds-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2079,
+      "output_tokens": 933,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 22546,
+      "substituted": false
+    },
+    {
+      "page": "live-allbirds-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": null,
+      "outcome": "error:truncated",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": null,
+      "latency_ms": 99759,
+      "substituted": false
+    },
+    {
+      "page": "live-allbirds-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2658,
+      "output_tokens": 329,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10210,
+      "substituted": false
+    },
+    {
+      "page": "live-allbirds-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2810,
+      "output_tokens": 861,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 21349,
+      "substituted": false
+    },
+    {
+      "page": "live-allbirds-04",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2683,
+      "output_tokens": 590,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 16006,
+      "substituted": false
+    },
+    {
+      "page": "live-allbirds-04",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2769,
+      "output_tokens": 225,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 5788,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1132,
+      "output_tokens": 641,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 15396,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1482,
+      "output_tokens": 1114,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 25848,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1194,
+      "output_tokens": 1195,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 28167,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1274,
+      "output_tokens": 171,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4670,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-02",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 339,
+      "output_tokens": 191,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4844,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-02",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 404,
+      "output_tokens": 128,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2898,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2873,
+      "output_tokens": 425,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12385,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3091,
+      "output_tokens": 517,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 13122,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-04",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1316,
+      "output_tokens": 370,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9533,
+      "substituted": false
+    },
+    {
+      "page": "live-boat-04",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1534,
+      "output_tokens": 330,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8343,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1434,
+      "output_tokens": 288,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7756,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1542,
+      "output_tokens": 599,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 14716,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1289,
+      "output_tokens": 604,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 15050,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1422,
+      "output_tokens": 505,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12387,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-02",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 297,
+      "output_tokens": 173,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4178,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1265,
+      "output_tokens": 516,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12822,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1373,
+      "output_tokens": 649,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 15419,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-03",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 383,
+      "output_tokens": 150,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3711,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-04",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 958,
+      "output_tokens": 148,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4236,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-04",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1040,
+      "output_tokens": 158,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4189,
+      "substituted": false
+    },
+    {
+      "page": "live-deathwish-04",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 251,
+      "output_tokens": 137,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3405,
+      "substituted": false
+    },
+    {
+      "page": "live-beardbrand-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2769,
+      "output_tokens": 605,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 18152,
+      "substituted": false
+    },
+    {
+      "page": "live-beardbrand-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2921,
+      "output_tokens": 631,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 20946,
+      "substituted": false
+    },
+    {
+      "page": "live-beardbrand-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2992,
+      "output_tokens": 429,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 14690,
+      "substituted": false
+    },
+    {
+      "page": "live-beardbrand-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3144,
+      "output_tokens": 646,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 18749,
+      "substituted": false
+    },
+    {
+      "page": "live-beardbrand-03",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 283,
+      "output_tokens": 110,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3570,
+      "substituted": false
+    },
+    {
+      "page": "live-beardbrand-04",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3004,
+      "output_tokens": 537,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 16493,
+      "substituted": false
+    },
+    {
+      "page": "live-beardbrand-04",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3105,
+      "output_tokens": 470,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12426,
+      "substituted": false
+    },
+    {
+      "page": "live-tentree-04",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1322,
+      "output_tokens": 194,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 5769,
+      "substituted": false
+    },
+    {
+      "page": "live-tentree-04",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1431,
+      "output_tokens": 195,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4972,
+      "substituted": false
+    },
+    {
+      "page": "live-tentree-04",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 258,
+      "output_tokens": 103,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2545,
+      "substituted": false
+    },
+    {
+      "page": "live-tentree-04",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 287,
+      "output_tokens": 16,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 745,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3759,
+      "output_tokens": 880,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 26751,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 4043,
+      "output_tokens": 568,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 15476,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3706,
+      "output_tokens": 230,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9093,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3792,
+      "output_tokens": 348,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12257,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3396,
+      "output_tokens": 311,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9071,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 3497,
+      "output_tokens": 245,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 5814,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-04",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 905,
+      "output_tokens": 171,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4099,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-04",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1014,
+      "output_tokens": 207,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4413,
+      "substituted": false
+    },
+    {
+      "page": "live-colourpop-04",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 252,
+      "output_tokens": 127,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2642,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1366,
+      "output_tokens": 162,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3877,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1422,
+      "output_tokens": 1195,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 24254,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-01",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 618,
+      "output_tokens": 137,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2977,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-01",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 659,
+      "output_tokens": 218,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4208,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 791,
+      "output_tokens": 718,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 14784,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1115,
+      "output_tokens": 877,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 17670,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 795,
+      "output_tokens": 154,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3621,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 864,
+      "output_tokens": 150,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3368,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-03",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 228,
+      "output_tokens": 86,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 1900,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-03",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 252,
+      "output_tokens": 120,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2468,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-04",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 799,
+      "output_tokens": 357,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7454,
+      "substituted": false
+    },
+    {
+      "page": "live-brooklinen-04",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 907,
+      "output_tokens": 418,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8655,
+      "substituted": false
+    },
+    {
+      "page": "extra-adafruit-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 942,
+      "output_tokens": 711,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 15049,
+      "substituted": false
+    },
+    {
+      "page": "extra-adafruit-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1028,
+      "output_tokens": 562,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11361,
+      "substituted": false
+    },
+    {
+      "page": "extra-adafruit-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2823,
+      "output_tokens": 444,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11032,
+      "substituted": false
+    },
+    {
+      "page": "extra-adafruit-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2909,
+      "output_tokens": 414,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9139,
+      "substituted": false
+    },
+    {
+      "page": "extra-adafruit-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1935,
+      "output_tokens": 978,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 21219,
+      "substituted": false
+    },
+    {
+      "page": "extra-adafruit-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 2043,
+      "output_tokens": 992,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 20678,
+      "substituted": false
+    },
+    {
+      "page": "extra-sparkfun-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 801,
+      "output_tokens": 547,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11213,
+      "substituted": false
+    },
+    {
+      "page": "extra-sparkfun-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 909,
+      "output_tokens": 483,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9651,
+      "substituted": false
+    },
+    {
+      "page": "extra-sparkfun-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1091,
+      "output_tokens": 872,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 17565,
+      "substituted": false
+    },
+    {
+      "page": "extra-sparkfun-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1310,
+      "output_tokens": 1127,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 22837,
+      "substituted": false
+    },
+    {
+      "page": "extra-sparkfun-03",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 384,
+      "output_tokens": 11,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 516,
+      "substituted": false
+    },
+    {
+      "page": "extra-sparkfun-03",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 410,
+      "output_tokens": 181,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3458,
+      "substituted": false
+    },
+    {
+      "page": "extra-ikea-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1161,
+      "output_tokens": 495,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10141,
+      "substituted": false
+    },
+    {
+      "page": "extra-ikea-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1313,
+      "output_tokens": 326,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 6654,
+      "substituted": false
+    },
+    {
+      "page": "extra-ikea-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1407,
+      "output_tokens": 419,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9066,
+      "substituted": false
+    },
+    {
+      "page": "extra-ikea-02",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1603,
+      "output_tokens": 435,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8900,
+      "substituted": false
+    },
+    {
+      "page": "extra-ikea-03",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1565,
+      "output_tokens": 454,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9857,
+      "substituted": false
+    },
+    {
+      "page": "extra-ikea-03",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1761,
+      "output_tokens": 325,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 6884,
+      "substituted": false
+    },
+    {
+      "page": "extra-toscrape-01",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 950,
+      "output_tokens": 571,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11852,
+      "substituted": false
+    },
+    {
+      "page": "extra-toscrape-01",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1168,
+      "output_tokens": 396,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8132,
+      "substituted": false
+    },
+    {
+      "page": "extra-toscrape-02",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": null,
+      "outcome": "error:truncated",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": null,
+      "latency_ms": 86399,
+      "substituted": false
+    }
+  ],
+  "dataset": "gold"
+}

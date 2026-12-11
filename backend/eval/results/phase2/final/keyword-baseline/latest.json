@@ -1,0 +1,284 @@
+{
+  "generated_at": "2026-12-11T17:56:49+00:00",
+  "git_commit": "4748397",
+  "python": "3.13.14",
+  "dataset": {
+    "synthetic": {
+      "ok": 26
+    },
+    "live": {
+      "ok": 28
+    }
+  },
+  "deterministic": {
+    "synthetic": {
+      "pages_scored": 26,
+      "field_accuracy": {
+        "title": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "brand": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "price": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "price_currency": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "rating": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        },
+        "review_count": {
+          "correct": 26,
+          "labelled": 26,
+          "accuracy": 1.0,
+          "wrong_value": 0
+        }
+      },
+      "title_token_f1_mean": 1.0,
+      "price_matches_any_variant": null,
+      "specification_recall": {
+        "found": 45,
+        "labelled": 45,
+        "recall": 1.0
+      },
+      "requirement_status": {
+        "correct": 35,
+        "labelled": 57,
+        "accuracy": 0.614,
+        "confusion": {
+          "not_met": {
+            "unknown": 14
+          },
+          "unknown": {
+            "unknown": 11
+          },
+          "met": {
+            "met": 24,
+            "unknown": 6
+          },
+          "contradicted": {
+            "unknown": 2
+          }
+        }
+      },
+      "latency_ms": {
+        "p50": 39.1,
+        "p95": 148.8
+      },
+      "errors": []
+    },
+    "live": {
+      "pages_scored": 28,
+      "field_accuracy": {
+        "title": {
+          "correct": 24,
+          "labelled": 28,
+          "accuracy": 0.8571,
+          "wrong_value": 4
+        },
+        "brand": {
+          "correct": 25,
+          "labelled": 28,
+          "accuracy": 0.8929,
+          "wrong_value": 1
+        },
+        "price": {
+          "correct": 22,
+          "labelled": 28,
+          "accuracy": 0.7857,
+          "wrong_value": 0
+        },
+        "price_currency": {
+          "correct": 22,
+          "labelled": 28,
+          "accuracy": 0.7857,
+          "wrong_value": 0
+        }
+      },
+      "title_token_f1_mean": 0.9462,
+      "price_matches_any_variant": {
+        "correct": 22,
+        "labelled": 28,
+        "accuracy": 0.7857
+      },
+      "specification_recall": {
+        "found": 0,
+        "labelled": 0,
+        "recall": null
+      },
+      "requirement_status": {
+        "correct": 0,
+        "labelled": 0,
+        "accuracy": null,
+        "confusion": {}
+      },
+      "latency_ms": {
+        "p50": 967.7,
+        "p95": 3695.0
+      },
+      "errors": [
+        {
+          "id": "live-allbirds-01",
+          "wrong": {
+            "title": {
+              "expected": "Men's Wool Runner - Natural Grey (Light Grey Sole)",
+              "got": "Men's Wool Runner"
+            }
+          }
+        },
+        {
+          "id": "live-allbirds-02",
+          "wrong": {
+            "title": {
+              "expected": "Men's Wool Runner NZ - Medium Grey (Blizzard Sole)",
+              "got": "Men's Wool Runner NZ"
+            }
+          }
+        },
+        {
+          "id": "live-allbirds-03",
+          "wrong": {
+            "title": {
+              "expected": "Women's Cruiser Canvas - Blizzard (Blizzard Sole)",
+              "got": "Women's Canvas Cruiser"
+            }
+          }
+        },
+        {
+          "id": "live-allbirds-04",
+          "wrong": {
+            "title": {
+              "expected": "Women's Breezer Mary Jane - Dusty Pink (Dusty Pink Sole)",
+              "got": "Women's Breezer Mary Jane"
+            }
+          }
+        },
+        {
+          "id": "live-boat-01",
+          "wrong": {
+            "brand": {
+              "expected": "boAtlifestylein",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-boat-02",
+          "wrong": {
+            "brand": {
+              "expected": "boAtlifestylein",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-boat-03",
+          "wrong": {
+            "brand": {
+              "expected": "boAtlifestylein",
+              "got": "boAt"
+            }
+          }
+        },
+        {
+          "id": "live-tentree-01",
+          "wrong": {
+            "price": {
+              "expected": 25.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-tentree-04",
+          "wrong": {
+            "price": {
+              "expected": 46.8,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-01",
+          "wrong": {
+            "price": {
+              "expected": 169.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-02",
+          "wrong": {
+            "price": {
+              "expected": 89.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-03",
+          "wrong": {
+            "price": {
+              "expected": 24.75,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        },
+        {
+          "id": "live-brooklinen-04",
+          "wrong": {
+            "price": {
+              "expected": 89.0,
+              "got": null
+            },
+            "price_currency": {
+              "expected": "USD",
+              "got": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "ai": {
+    "status": "not run (no --ai flag)"
+  }
+}

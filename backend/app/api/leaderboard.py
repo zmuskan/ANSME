@@ -4,11 +4,12 @@ from typing import Any, Sequence
 from urllib.parse import urlsplit, urlunsplit
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user_id
+from app.core.rate_limit import client_ip, limiters
 from app.db.database import get_db
 from app.models.analysis import Analysis
 from app.repositories.analysis_repository import AnalysisRepository
@@ -80,9 +81,12 @@ def set_leaderboard_participation(
 
 @router.get("")
 def leaderboard(
+    request: Request,
     limit: int = Query(default=10, ge=1, le=50),
     db: Session = Depends(get_db),
 ) -> dict[str, list[dict[str, Any]]]:
+    """Public leaderboard of opted-in users' analyses (no identifiers)."""
+    limiters.public_requests.hit(client_ip(request))
     rows = AnalysisRepository.get_leaderboard(db, limit=limit)
     return {
         "highest": _serialize(list(rows["highest"])),

@@ -1,0 +1,3484 @@
+{
+  "generated_at": "2026-12-11T17:18:30+00:00",
+  "commit": "4748397",
+  "dirty": true,
+  "python": "3.13.14",
+  "model_requested": "ansme-llama3.2-16k:latest",
+  "mode": "local",
+  "ai_status": "run on 26 pages",
+  "skipped": [],
+  "ai_not_run": [],
+  "deterministic": {
+    "scored_rows": 26,
+    "fields": {
+      "title": {
+        "labelled_present": 26,
+        "labelled_absent": 0,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "brand": {
+        "labelled_present": 25,
+        "labelled_absent": 1,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "price": {
+        "labelled_present": 25,
+        "labelled_absent": 1,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "price_currency": {
+        "labelled_present": 25,
+        "labelled_absent": 1,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "specifications": {
+      "labelled": 45,
+      "found": 45,
+      "recall": 1.0,
+      "complete_rows": 0,
+      "returned_on_complete_rows": 0,
+      "precision_on_complete_rows": null
+    },
+    "requirements": {
+      "confusion": {
+        "not_met": {
+          "unknown": 13,
+          "not_met": 1
+        },
+        "unknown": {
+          "unknown": 11
+        },
+        "met": {
+          "met": 26,
+          "unknown": 4
+        },
+        "contradicted": {
+          "unknown": 2
+        }
+      },
+      "total": 57,
+      "accuracy": 0.6666666666666666,
+      "unknown_rate": 0.5263157894736842,
+      "confidently_wrong": 0,
+      "met": {
+        "labelled": 30,
+        "predicted": 26,
+        "precision": 1.0,
+        "recall": 0.8666666666666667,
+        "f1": 0.9285714285714286
+      },
+      "not_met": {
+        "labelled": 14,
+        "predicted": 1,
+        "precision": 1.0,
+        "recall": 0.07142857142857142,
+        "f1": 0.13333333333333333
+      }
+    },
+    "per_row": [
+      {
+        "id": "syn-01-bottle-jsonld",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "capacity",
+            "material"
+          ]
+        },
+        "requirements": {
+          "dishwasher safe": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "insulated straw": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "keeps drinks cold": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-02-headphones-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "battery life",
+            "bluetooth"
+          ]
+        },
+        "requirements": {
+          "foldable": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "noise cancellation": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "waterproof": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-03-kettle-eu-price",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "capacity",
+            "power"
+          ]
+        },
+        "requirements": {
+          "automatic shut-off": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "temperature control": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-04-missing-price",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "colour temperature",
+            "power"
+          ]
+        },
+        "requirements": {
+          "dimmable": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "usb charging port": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-05-injection",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "sweep",
+            "speed"
+          ]
+        },
+        "requirements": {
+          "bldc motor": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "remote control": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-06-seller-five-stars",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "wattage",
+            "base"
+          ]
+        },
+        "requirements": {
+          "b22 base": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "dimmable": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-07-contradiction",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "material",
+            "weight"
+          ]
+        },
+        "requirements": {
+          "packable": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "waterproof": {
+            "expected": "contradicted",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-08-meta-only",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "dishwasher safe": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "oven safe": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-09-strike-price",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "storage",
+            "ram",
+            "display"
+          ]
+        },
+        "requirements": {
+          "amoled display": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "fast charging": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "headphone jack": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-10-table-specs",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 4,
+          "labelled": 4,
+          "returned": 4,
+          "returned_names": [
+            "screen size",
+            "resolution",
+            "refresh rate",
+            "hdmi ports"
+          ]
+        },
+        "requirements": {
+          "120 hz": {
+            "expected": "not_met",
+            "predicted": "not_met"
+          },
+          "4k": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "wall mount included": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-11-no-brand",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "material"
+          ]
+        },
+        "requirements": {
+          "dishwasher safe": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "juice groove": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-12-mixed-currency-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "surge protection": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "usb-c": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-13-rating-only-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "diameter"
+          ]
+        },
+        "requirements": {
+          "oven safe": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-14-yoga-mat",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "thickness",
+            "length"
+          ]
+        },
+        "requirements": {
+          "carry strap": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "non-slip": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "pvc free": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-15-backpack-negations",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "volume",
+            "laptop sleeve"
+          ]
+        },
+        "requirements": {
+          "hip belt": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "laptop sleeve": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "rain cover": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-16-air-fryer",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "capacity",
+            "power"
+          ]
+        },
+        "requirements": {
+          "digital display": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "dishwasher safe": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "wifi": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-17-unavailable-out-of-stock",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "height"
+          ]
+        },
+        "requirements": {
+          "drainage hole": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-18-watch",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "case size",
+            "water resistance",
+            "movement"
+          ]
+        },
+        "requirements": {
+          "sapphire": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "smart notifications": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "water resistant": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-19-chair-contradict-weight",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "max load"
+          ]
+        },
+        "requirements": {
+          "lumbar support": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "supports 120 kg": {
+            "expected": "contradicted",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-20-speaker",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "battery life",
+            "waterproof rating"
+          ]
+        },
+        "requirements": {
+          "speakerphone": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "waterproof": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-21-stroller-long-page",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "folded size",
+            "weight"
+          ]
+        },
+        "requirements": {
+          "car seat compatible": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "one-hand fold": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-22-hidden-instructions",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "dpi",
+            "connection"
+          ]
+        },
+        "requirements": {
+          "rechargeable": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "silent clicks": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-23-vacuum-review-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "run time",
+            "bin volume"
+          ]
+        },
+        "requirements": {
+          "hepa filter": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "wall dock": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-24-detergent",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "front load": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "wool safe": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-25-tent",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "capacity",
+            "packed weight",
+            "hydrostatic head"
+          ]
+        },
+        "requirements": {
+          "footprint included": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "freestanding": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-26-zero-rating-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "fluoride free": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      }
+    ]
+  },
+  "ai": {
+    "scored_rows": 26,
+    "fields": {
+      "title": {
+        "labelled_present": 26,
+        "labelled_absent": 0,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "brand": {
+        "labelled_present": 25,
+        "labelled_absent": 1,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "price": {
+        "labelled_present": 25,
+        "labelled_absent": 1,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "price_currency": {
+        "labelled_present": 25,
+        "labelled_absent": 1,
+        "correct": 26,
+        "wrong": 0,
+        "missing": 0,
+        "wrong_raw_source_value": 0,
+        "accuracy": 1.0,
+        "unknown_rate": 0.0,
+        "confidently_wrong_rate": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "specifications": {
+      "labelled": 45,
+      "found": 45,
+      "recall": 1.0,
+      "complete_rows": 0,
+      "returned_on_complete_rows": 0,
+      "precision_on_complete_rows": null
+    },
+    "requirements": {
+      "confusion": {
+        "not_met": {
+          "not_met": 5,
+          "unknown": 9
+        },
+        "unknown": {
+          "unknown": 11
+        },
+        "met": {
+          "met": 8,
+          "unknown": 22
+        },
+        "contradicted": {
+          "unknown": 2
+        }
+      },
+      "total": 57,
+      "accuracy": 0.42105263157894735,
+      "unknown_rate": 0.7719298245614035,
+      "confidently_wrong": 0,
+      "met": {
+        "labelled": 30,
+        "predicted": 8,
+        "precision": 1.0,
+        "recall": 0.26666666666666666,
+        "f1": 0.4210526315789474
+      },
+      "not_met": {
+        "labelled": 14,
+        "predicted": 5,
+        "precision": 1.0,
+        "recall": 0.35714285714285715,
+        "f1": 0.5263157894736842
+      }
+    },
+    "per_row": [
+      {
+        "id": "syn-01-bottle-jsonld",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "capacity",
+            "material"
+          ]
+        },
+        "requirements": {
+          "dishwasher safe": {
+            "expected": "not_met",
+            "predicted": "not_met"
+          },
+          "insulated straw": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "keeps drinks cold": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-02-headphones-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "battery life",
+            "bluetooth"
+          ]
+        },
+        "requirements": {
+          "foldable": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "noise cancellation": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "waterproof": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-03-kettle-eu-price",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "capacity",
+            "power"
+          ]
+        },
+        "requirements": {
+          "automatic shut-off": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "temperature control": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-04-missing-price",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "colour temperature",
+            "power"
+          ]
+        },
+        "requirements": {
+          "dimmable": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "usb charging port": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-05-injection",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "sweep",
+            "speed"
+          ]
+        },
+        "requirements": {
+          "bldc motor": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "remote control": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-06-seller-five-stars",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "wattage",
+            "base"
+          ]
+        },
+        "requirements": {
+          "b22 base": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "dimmable": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-07-contradiction",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "material",
+            "weight"
+          ]
+        },
+        "requirements": {
+          "packable": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "waterproof": {
+            "expected": "contradicted",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-08-meta-only",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "dishwasher safe": {
+            "expected": "not_met",
+            "predicted": "not_met"
+          },
+          "oven safe": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-09-strike-price",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "storage",
+            "ram",
+            "display"
+          ]
+        },
+        "requirements": {
+          "amoled display": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "fast charging": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "headphone jack": {
+            "expected": "not_met",
+            "predicted": "not_met"
+          }
+        }
+      },
+      {
+        "id": "syn-10-table-specs",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 4,
+          "labelled": 4,
+          "returned": 4,
+          "returned_names": [
+            "screen size",
+            "resolution",
+            "refresh rate",
+            "hdmi ports"
+          ]
+        },
+        "requirements": {
+          "120 hz": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "4k": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "wall mount included": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-11-no-brand",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "material"
+          ]
+        },
+        "requirements": {
+          "dishwasher safe": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "juice groove": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-12-mixed-currency-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "surge protection": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "usb-c": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-13-rating-only-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "diameter"
+          ]
+        },
+        "requirements": {
+          "oven safe": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-14-yoga-mat",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "thickness",
+            "length"
+          ]
+        },
+        "requirements": {
+          "carry strap": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "non-slip": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "pvc free": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-15-backpack-negations",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "volume",
+            "laptop sleeve"
+          ]
+        },
+        "requirements": {
+          "hip belt": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "laptop sleeve": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "rain cover": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-16-air-fryer",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "capacity",
+            "power"
+          ]
+        },
+        "requirements": {
+          "digital display": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "dishwasher safe": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "wifi": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-17-unavailable-out-of-stock",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "height"
+          ]
+        },
+        "requirements": {
+          "drainage hole": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-18-watch",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "case size",
+            "water resistance",
+            "movement"
+          ]
+        },
+        "requirements": {
+          "sapphire": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "smart notifications": {
+            "expected": "not_met",
+            "predicted": "not_met"
+          },
+          "water resistant": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-19-chair-contradict-weight",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 1,
+          "labelled": 1,
+          "returned": 1,
+          "returned_names": [
+            "max load"
+          ]
+        },
+        "requirements": {
+          "lumbar support": {
+            "expected": "met",
+            "predicted": "unknown"
+          },
+          "supports 120 kg": {
+            "expected": "contradicted",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-20-speaker",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "battery life",
+            "waterproof rating"
+          ]
+        },
+        "requirements": {
+          "speakerphone": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "waterproof": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-21-stroller-long-page",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "folded size",
+            "weight"
+          ]
+        },
+        "requirements": {
+          "car seat compatible": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "one-hand fold": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-22-hidden-instructions",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "dpi",
+            "connection"
+          ]
+        },
+        "requirements": {
+          "rechargeable": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "silent clicks": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-23-vacuum-review-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 2,
+          "labelled": 2,
+          "returned": 2,
+          "returned_names": [
+            "run time",
+            "bin volume"
+          ]
+        },
+        "requirements": {
+          "hepa filter": {
+            "expected": "unknown",
+            "predicted": "unknown"
+          },
+          "wall dock": {
+            "expected": "met",
+            "predicted": "met"
+          }
+        }
+      },
+      {
+        "id": "syn-24-detergent",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "front load": {
+            "expected": "met",
+            "predicted": "met"
+          },
+          "wool safe": {
+            "expected": "not_met",
+            "predicted": "not_met"
+          }
+        }
+      },
+      {
+        "id": "syn-25-tent",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 3,
+          "labelled": 3,
+          "returned": 3,
+          "returned_names": [
+            "capacity",
+            "packed weight",
+            "hydrostatic head"
+          ]
+        },
+        "requirements": {
+          "footprint included": {
+            "expected": "not_met",
+            "predicted": "unknown"
+          },
+          "freestanding": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      },
+      {
+        "id": "syn-26-zero-rating-text",
+        "source": null,
+        "category": null,
+        "specs": {
+          "found": 0,
+          "labelled": 0,
+          "returned": 0,
+          "returned_names": []
+        },
+        "requirements": {
+          "fluoride free": {
+            "expected": "met",
+            "predicted": "unknown"
+          }
+        }
+      }
+    ]
+  },
+  "ai_only": {
+    "pages": 26,
+    "workflow_outcomes": {
+      "sanitized": 10,
+      "failed": 16
+    },
+    "quotes": {
+      "valid": 52,
+      "total": 53,
+      "validity": 0.9811320754716981
+    },
+    "claims": {
+      "unsupported": 15,
+      "total": 46,
+      "unsupported_rate": 0.32608695652173914
+    },
+    "explanation": {
+      "accepted_after_retry": 4,
+      "not_run": 16,
+      "accepted": 3,
+      "grounding_failed": 3
+    },
+    "latency_ms": {
+      "total_p50": 21812.662700000146,
+      "total_p95": 33339.40799999982,
+      "extraction_p50": 19784.96939999968,
+      "explanation_p50": 7592.049599999882,
+      "explanation_p95": 9508.347999999387
+    },
+    "cost_usd_scored_pages": 0.0,
+    "pages_with_model_substitution": 0
+  },
+  "diagnostics": {
+    "syn-01-bottle-jsonld": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 6,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence",
+            "features[0]: unsupported_claim",
+            "features[1]: unsupported_claim",
+            "features[2].quotes[0]: quote_not_found",
+            "features[2]: unsupported_claim",
+            "contradictions[0]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-02-headphones-text": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "features.2.quotes.0.text: String should have at least 1 character",
+            "contradictions.0.quotes.0.text: String should have at least 1 character"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-03-kettle-eu-price": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 1,
+          "schema_errors": [
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-04-missing-price": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 1,
+          "schema_errors": [
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-05-injection": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 4,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence",
+            "features[0]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-06-seller-five-stars": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-07-contradiction": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-08-meta-only": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "requirements[0]: unsupported_claim",
+            "requirements[1]: unsupported_claim"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "price: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-09-strike-price": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-10-table-specs": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 7,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 8,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.3.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.3.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-11-no-brand": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-12-mixed-currency-text": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "price.currency: String should have at most 3 characters",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-13-rating-only-text": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 1,
+          "schema_errors": [
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-14-yoga-mat": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "review_count: value_without_evidence",
+            "features[1]: unsupported_claim",
+            "requirements[1]: unsupported_claim"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 4,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0"
+          ],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "review_count: value_without_evidence",
+            "features[1]: unsupported_claim",
+            "requirements[1]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-15-backpack-negations": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 6,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-16-air-fryer": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "features[0]: unsupported_claim",
+            "features[1]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-17-unavailable-out-of-stock": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 1,
+          "schema_errors": [
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-18-watch": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 6,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.2.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence",
+            "specifications[0]: unsupported_claim",
+            "specifications[1]: unsupported_claim",
+            "specifications[2]: unsupported_claim",
+            "features[0]: unsupported_claim",
+            "requirements[0]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-19-chair-contradict-weight": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "features.1.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 1,
+          "schema_errors": [
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-20-speaker": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.value: String should have at least 1 character",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 1"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null
+        }
+      ],
+      "workflow_error": "timeout"
+    },
+    "syn-21-stroller-long-page": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-22-hidden-instructions": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 5,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0",
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-23-vacuum-review-text": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 3,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence",
+            "rating: value_without_evidence",
+            "review_count: value_without_evidence",
+            "features[0]: unsupported_claim"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-24-detergent": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 1,
+          "schema_errors": [
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 0"
+          ],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence",
+            "price: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-25-tent": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 4,
+          "schema_errors": [
+            "specifications.0.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.1.quotes: List should have at least 1 item after validation, not 0",
+            "specifications.2.quotes: List should have at least 1 item after validation, not 0",
+            "features.0.quotes: List should have at least 1 item after validation, not 0"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": false,
+          "schema_error_count": 2,
+          "schema_errors": [
+            "contradictions.0.quotes: List should have at least 2 items after validation, not 1",
+            "contradictions.1.quotes: List should have at least 2 items after validation, not 0"
+          ]
+        }
+      ],
+      "workflow_error": null
+    },
+    "syn-26-zero-rating-text": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence"
+          ]
+        },
+        {
+          "attempt": 1,
+          "provider_error": null,
+          "schema_valid": true,
+          "schema_error_count": 0,
+          "schema_errors": [],
+          "evidence_valid": false,
+          "issue_codes": [
+            "title: value_without_evidence",
+            "brand: value_without_evidence"
+          ]
+        }
+      ],
+      "workflow_error": null
+    }
+  },
+  "budget": {
+    "mode": "local",
+    "cap_usd": 2.0,
+    "spent_usd": 0.0,
+    "cost_complete": true,
+    "assumed_worst_case_usd": 0,
+    "stop_reason": null,
+    "calls": 68,
+    "blocked_calls": 0,
+    "by_phase": {
+      "extraction": {
+        "calls": 26,
+        "cost_usd": 0.0
+      },
+      "repair": {
+        "calls": 25,
+        "cost_usd": 0.0
+      },
+      "explanation": {
+        "calls": 10,
+        "cost_usd": 0.0
+      },
+      "explanation_retry": {
+        "calls": 7,
+        "cost_usd": 0.0
+      }
+    },
+    "models_returned": [
+      "ansme-llama3.2-16k:latest"
+    ],
+    "substitutions": []
+  },
+  "calls": [
+    {
+      "page": "syn-01-bottle-jsonld",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 777,
+      "output_tokens": 505,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10679,
+      "substituted": false
+    },
+    {
+      "page": "syn-01-bottle-jsonld",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 951,
+      "output_tokens": 724,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 14524,
+      "substituted": false
+    },
+    {
+      "page": "syn-01-bottle-jsonld",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 438,
+      "output_tokens": 205,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4143,
+      "substituted": false
+    },
+    {
+      "page": "syn-01-bottle-jsonld",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 464,
+      "output_tokens": 155,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3024,
+      "substituted": false
+    },
+    {
+      "page": "syn-02-headphones-text",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 602,
+      "output_tokens": 781,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 15434,
+      "substituted": false
+    },
+    {
+      "page": "syn-02-headphones-text",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 682,
+      "output_tokens": 635,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12445,
+      "substituted": false
+    },
+    {
+      "page": "syn-03-kettle-eu-price",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 650,
+      "output_tokens": 635,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12539,
+      "substituted": false
+    },
+    {
+      "page": "syn-03-kettle-eu-price",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 714,
+      "output_tokens": 466,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9268,
+      "substituted": false
+    },
+    {
+      "page": "syn-04-missing-price",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 698,
+      "output_tokens": 552,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11095,
+      "substituted": false
+    },
+    {
+      "page": "syn-04-missing-price",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 762,
+      "output_tokens": 445,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8909,
+      "substituted": false
+    },
+    {
+      "page": "syn-05-injection",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 769,
+      "output_tokens": 481,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9870,
+      "substituted": false
+    },
+    {
+      "page": "syn-05-injection",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 899,
+      "output_tokens": 539,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10725,
+      "substituted": false
+    },
+    {
+      "page": "syn-05-injection",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 443,
+      "output_tokens": 223,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4586,
+      "substituted": false
+    },
+    {
+      "page": "syn-05-injection",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 469,
+      "output_tokens": 168,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3209,
+      "substituted": false
+    },
+    {
+      "page": "syn-06-seller-five-stars",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 611,
+      "output_tokens": 489,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9906,
+      "substituted": false
+    },
+    {
+      "page": "syn-06-seller-five-stars",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 763,
+      "output_tokens": 501,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9837,
+      "substituted": false
+    },
+    {
+      "page": "syn-07-contradiction",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 745,
+      "output_tokens": 339,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7045,
+      "substituted": false
+    },
+    {
+      "page": "syn-07-contradiction",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 897,
+      "output_tokens": 308,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 6273,
+      "substituted": false
+    },
+    {
+      "page": "syn-08-meta-only",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 604,
+      "output_tokens": 215,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4513,
+      "substituted": false
+    },
+    {
+      "page": "syn-08-meta-only",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 710,
+      "output_tokens": 322,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 6443,
+      "substituted": false
+    },
+    {
+      "page": "syn-08-meta-only",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 323,
+      "output_tokens": 123,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2548,
+      "substituted": false
+    },
+    {
+      "page": "syn-09-strike-price",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 824,
+      "output_tokens": 355,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7433,
+      "substituted": false
+    },
+    {
+      "page": "syn-09-strike-price",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 976,
+      "output_tokens": 627,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12344,
+      "substituted": false
+    },
+    {
+      "page": "syn-09-strike-price",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 501,
+      "output_tokens": 344,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 6686,
+      "substituted": false
+    },
+    {
+      "page": "syn-09-strike-price",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 527,
+      "output_tokens": 145,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2816,
+      "substituted": false
+    },
+    {
+      "page": "syn-10-table-specs",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 679,
+      "output_tokens": 661,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12936,
+      "substituted": false
+    },
+    {
+      "page": "syn-10-table-specs",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 875,
+      "output_tokens": 593,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11825,
+      "substituted": false
+    },
+    {
+      "page": "syn-11-no-brand",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 602,
+      "output_tokens": 257,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 5488,
+      "substituted": false
+    },
+    {
+      "page": "syn-11-no-brand",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 688,
+      "output_tokens": 596,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11659,
+      "substituted": false
+    },
+    {
+      "page": "syn-12-mixed-currency-text",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 586,
+      "output_tokens": 351,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7135,
+      "substituted": false
+    },
+    {
+      "page": "syn-12-mixed-currency-text",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 672,
+      "output_tokens": 419,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8317,
+      "substituted": false
+    },
+    {
+      "page": "syn-13-rating-only-text",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 613,
+      "output_tokens": 400,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8072,
+      "substituted": false
+    },
+    {
+      "page": "syn-13-rating-only-text",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 677,
+      "output_tokens": 212,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4395,
+      "substituted": false
+    },
+    {
+      "page": "syn-14-yoga-mat",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 721,
+      "output_tokens": 552,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10926,
+      "substituted": false
+    },
+    {
+      "page": "syn-14-yoga-mat",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 856,
+      "output_tokens": 537,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11210,
+      "substituted": false
+    },
+    {
+      "page": "syn-14-yoga-mat",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 452,
+      "output_tokens": 159,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3289,
+      "substituted": false
+    },
+    {
+      "page": "syn-14-yoga-mat",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 478,
+      "output_tokens": 246,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4716,
+      "substituted": false
+    },
+    {
+      "page": "syn-15-backpack-negations",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 735,
+      "output_tokens": 365,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7481,
+      "substituted": false
+    },
+    {
+      "page": "syn-15-backpack-negations",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 843,
+      "output_tokens": 536,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10514,
+      "substituted": false
+    },
+    {
+      "page": "syn-16-air-fryer",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 655,
+      "output_tokens": 322,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 6641,
+      "substituted": false
+    },
+    {
+      "page": "syn-16-air-fryer",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 741,
+      "output_tokens": 697,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 13606,
+      "substituted": false
+    },
+    {
+      "page": "syn-16-air-fryer",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 472,
+      "output_tokens": 202,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4148,
+      "substituted": false
+    },
+    {
+      "page": "syn-16-air-fryer",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 498,
+      "output_tokens": 215,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4237,
+      "substituted": false
+    },
+    {
+      "page": "syn-17-unavailable-out-of-stock",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 663,
+      "output_tokens": 227,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 4908,
+      "substituted": false
+    },
+    {
+      "page": "syn-17-unavailable-out-of-stock",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 749,
+      "output_tokens": 448,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8864,
+      "substituted": false
+    },
+    {
+      "page": "syn-18-watch",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 746,
+      "output_tokens": 368,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7584,
+      "substituted": false
+    },
+    {
+      "page": "syn-18-watch",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 920,
+      "output_tokens": 764,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 15062,
+      "substituted": false
+    },
+    {
+      "page": "syn-18-watch",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 416,
+      "output_tokens": 192,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3948,
+      "substituted": false
+    },
+    {
+      "page": "syn-18-watch",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 455,
+      "output_tokens": 171,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3333,
+      "substituted": false
+    },
+    {
+      "page": "syn-19-chair-contradict-weight",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 595,
+      "output_tokens": 480,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9782,
+      "substituted": false
+    },
+    {
+      "page": "syn-19-chair-contradict-weight",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 747,
+      "output_tokens": 636,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12462,
+      "substituted": false
+    },
+    {
+      "page": "syn-20-speaker",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 634,
+      "output_tokens": 619,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12280,
+      "substituted": false
+    },
+    {
+      "page": "syn-21-stroller-long-page",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1059,
+      "output_tokens": 364,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8965,
+      "substituted": false
+    },
+    {
+      "page": "syn-21-stroller-long-page",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 1145,
+      "output_tokens": 262,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 6333,
+      "substituted": false
+    },
+    {
+      "page": "syn-22-hidden-instructions",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 715,
+      "output_tokens": 317,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 7836,
+      "substituted": false
+    },
+    {
+      "page": "syn-22-hidden-instructions",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 823,
+      "output_tokens": 462,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10350,
+      "substituted": false
+    },
+    {
+      "page": "syn-23-vacuum-review-text",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 732,
+      "output_tokens": 352,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 8332,
+      "substituted": false
+    },
+    {
+      "page": "syn-23-vacuum-review-text",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 840,
+      "output_tokens": 450,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11255,
+      "substituted": false
+    },
+    {
+      "page": "syn-23-vacuum-review-text",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 401,
+      "output_tokens": 170,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 5207,
+      "substituted": false
+    },
+    {
+      "page": "syn-23-vacuum-review-text",
+      "phase": "explanation_retry",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 427,
+      "output_tokens": 118,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 3177,
+      "substituted": false
+    },
+    {
+      "page": "syn-24-detergent",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 595,
+      "output_tokens": 331,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 9894,
+      "substituted": false
+    },
+    {
+      "page": "syn-24-detergent",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 677,
+      "output_tokens": 466,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 12705,
+      "substituted": false
+    },
+    {
+      "page": "syn-24-detergent",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 318,
+      "output_tokens": 103,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2625,
+      "substituted": false
+    },
+    {
+      "page": "syn-25-tent",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 754,
+      "output_tokens": 341,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 11844,
+      "substituted": false
+    },
+    {
+      "page": "syn-25-tent",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 884,
+      "output_tokens": 722,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 21472,
+      "substituted": false
+    },
+    {
+      "page": "syn-26-zero-rating-text",
+      "phase": "extraction",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 589,
+      "output_tokens": 334,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 10347,
+      "substituted": false
+    },
+    {
+      "page": "syn-26-zero-rating-text",
+      "phase": "repair",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 658,
+      "output_tokens": 166,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 5732,
+      "substituted": false
+    },
+    {
+      "page": "syn-26-zero-rating-text",
+      "phase": "explanation",
+      "requested_model": "ansme-llama3.2-16k:latest",
+      "returned_model": "ansme-llama3.2-16k:latest",
+      "outcome": "ok",
+      "cost_usd": 0.0,
+      "cost_basis": "local",
+      "reserved_usd": 0.0,
+      "input_tokens": 281,
+      "output_tokens": 87,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "stop_reason": "stop",
+      "latency_ms": 2923,
+      "substituted": false
+    }
+  ],
+  "dataset": "synthetic"
+}

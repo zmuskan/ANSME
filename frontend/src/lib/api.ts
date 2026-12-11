@@ -1,5 +1,8 @@
 import { getAccessToken } from "@/lib/auth";
+import { buildCompareRequestBody, type ComparisonContext } from "@/lib/comparison-request";
 import { fetchAllHistoryPages } from "@/lib/history-actions";
+
+export type { ComparisonContext } from "@/lib/comparison-request";
 
 const API_BASE =
   import.meta.env["VITE_API_URL"] ??
@@ -33,9 +36,35 @@ async function getApiError(response: Response, fallback: string): Promise<Error>
   );
 }
 
+/** Review sentiment is only reported when real review text was analysed. */
+export interface ReviewSentiment {
+  status: "not_available" | "assessed";
+  score: number | null;
+  reason?: string;
+}
+
+export interface EvidenceCompleteness {
+  /** 0-1 share of key listing fields that were extracted. Not a merit score. */
+  score: number;
+  known: string[];
+  missing: string[];
+}
+
 export interface ProductAnalysis {
-  sentiment_score: number;
-  requirement_match: number;
+  /**
+   * 0-10: met / (met + not met) over the requirements that could be evaluated.
+   * null when none were given or none could be evaluated (see requirement_summary).
+   */
+  requirement_match: number | null;
+  /** Counts and status ("assessed" | "insufficient_evidence"); parsed by buildRequirementView. */
+  requirement_summary?: unknown;
+  /** One entry per requirement: status, sources, evidence excerpts. */
+  requirement_assessments?: unknown;
+  requirements_assessed?: boolean;
+  matched_requirements?: string[];
+  unmatched_requirements?: string[];
+  rating_assessment?: { rating: number | null; scale: number; tier: string };
+  review_sentiment?: ReviewSentiment;
   pros: string[];
   cons: string[];
   risk_flags: string[];
@@ -64,11 +93,12 @@ export interface SuccessfulProduct {
   description: string | null;
   overall_score: number;
   verdict: string;
-  metrics: Record<string, number>;
+  metrics: Record<string, number | null>;
   score_breakdown: Record<string, number>;
   processing_time_ms: number | null;
   sources_analyzed: number;
   evidence: EvidenceResponse[];
+  evidence_completeness?: EvidenceCompleteness;
   category: string;
   review_count: number | null;
   price_history?: {
@@ -92,6 +122,9 @@ export interface SuccessfulProduct {
   }>;
   analysis: ProductAnalysis;
   budget_status?: "not_provided" | "applied" | "unverified" | "legacy_numeric";
+  /** Optional AI evidence layer (absent when AI is off or in older responses). Parsed by `buildAiPanel`. */
+  ai_evidence?: unknown;
+  ai_explanation?: unknown;
   history_saved?: boolean;
   history_save_error?: string;
 }
@@ -113,12 +146,23 @@ export interface AnalyzeProductResponse {
 
 export interface ProductComparison {
   winning_key: "product_a" | "product_b" | "tie";
-  score_difference: number;
+  score_difference: number | null;
+  decision?: {
+    model: string;
+    rule: string;
+    reason: string;
+    close_call: boolean;
+    confidence: { score: number; label: "high" | "medium" | "low" };
+    warnings: string[];
+  };
+  /** Each product's AI evidence, schema-checked by the server (null when absent or rejected). */
+  ai_evidence?: { product_a?: unknown; product_b?: unknown } | null;
 }
 
 export async function compareProducts(
   productA: SuccessfulProduct,
   productB: SuccessfulProduct,
+  context?: ComparisonContext,
 ): Promise<ProductComparison> {
   const headers = await authenticatedHeaders();
   headers.set("Content-Type", "application/json");
@@ -126,10 +170,7 @@ export async function compareProducts(
   const response = await fetch(`${API_BASE}/analytics/compare`, {
     method: "POST",
     headers,
-    body: JSON.stringify({
-      product_a: productA,
-      product_b: productB,
-    }),
+    body: JSON.stringify(buildCompareRequestBody(productA, productB, context)),
   });
 
   if (!response.ok) {
@@ -165,6 +206,10 @@ export interface AnalyticsSummary {
 }
 
 export interface HistoryAnalysis extends HistoryRecord {
+  /** Stored AI evidence (with a nested `explanation`), or null/absent. */
+  ai_evidence?: unknown;
+  /** Stored per-requirement results ({ summary, assessments }); null for older analyses. */
+  requirement_results?: unknown;
   brand: string | null;
   price_raw?: string | null;
   price_currency?: string | null;
@@ -172,13 +217,14 @@ export interface HistoryAnalysis extends HistoryRecord {
   image_url: string | null;
   description: string | null;
   overall_score: number;
-  sentiment_score: number | null;
+  review_sentiment?: ReviewSentiment;
+  evidence_completeness?: EvidenceCompleteness;
   requirement_match: number | null;
   pros: string[] | null;
   cons: string[] | null;
   risk_flags: string[] | null;
   explanation: string | null;
-  metrics: Record<string, number>;
+  metrics: Record<string, number | null>;
   score_breakdown: Record<string, number>;
   processing_time_ms: number | null;
   sources_analyzed: number;
