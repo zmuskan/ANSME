@@ -1,0 +1,484 @@
+{
+  "generated": "2026-12-11",
+  "note": "Raw HTML deliberately not stored; sha256 recorded for reproducibility.",
+  "pages": [
+    {
+      "retailer": "Amazon India",
+      "category": "electronics",
+      "url": "https://www.amazon.in/Rockerz-450-Wireless-Bluetooth-Headphone/dp/B07PR1CL3S",
+      "fetched_at": "2026-12-11T16:07:10+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 8191,
+      "html_bytes": 2066833,
+      "html_sha256": "f7fd67d05e39ec811f150b88c761733151589be127698a430b4acb86760f016f",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "boAt Rockerz 450/450R, 15 HRS Battery, 40mm Drivers, Padded Ear Cushions, Integrated Controls, Dual Modes, Bluetooth Headphones, Wireless Headphone with Mic (Luscious Black)",
+        "brand": "boAt",
+        "price": null,
+        "price_raw": null,
+        "price_currency": null,
+        "rating": 4.0,
+        "review_count": 122303,
+        "image_url": "https://m.media-amazon.com/images/I/61ihz46SLOL._SL1500_.jpg"
+      },
+      "spec_count": 58,
+      "spec_names": [
+        "Brand",
+        "Colour",
+        "Ear Placement",
+        "Form Factor",
+        "Impedance",
+        "Brand Name",
+        "Model Number",
+        "Model Name",
+        "Box Contents",
+        "Age Range Description",
+        "Warranty Description",
+        "Number of Items",
+        "Generation",
+        "Number of Packs",
+        "Manufacturer",
+        "External Testing Certification",
+        "Importer Contact Information",
+        "Item Type Name",
+        "Manufacturer Contact Information",
+        "Packer Contact Information",
+        "Manufacturer Part Number",
+        "ASIN",
+        "Headphones Ear Placement",
+        "Headphone Form Factor",
+        "Earpiece Shape"
+      ],
+      "missing_fields": [
+        "price",
+        "price_currency"
+      ],
+      "verification": {
+        "verdict": "partial",
+        "incorrect": [],
+        "notes": "Price absent is correct: received HTML shows 'Currently unavailable' and no buy box; the only ₹ amounts on the page belong to carousel products and were (correctly) not used. Title/brand/rating 4.0/reviews 122,303 match #acrPopover/#acrCustomerReviewText.",
+        "cause": "page: no offer (item unavailable)",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Amazon India",
+      "category": "appliance",
+      "url": "https://www.amazon.in/Prestige-Electric-Kettle-PKOSS-1500watts/dp/B01MQZ7J8K",
+      "fetched_at": "2026-12-11T16:07:27+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 7268,
+      "html_bytes": 1792283,
+      "html_sha256": "e561b2bcea635f9a22b8179eba62451a0794ec40410b9f82bcb19ed394150cbc",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "Prestige 1.5L PKOSS Stainless Steel Electric Kettle | 1350 Watts| Elegant Design | Cool-touch Handle and Lid | Automatic Cut-Off and Single-Touch Lid Locking | Black | 1Y Warranty | ISI Certified",
+        "brand": "Prestige",
+        "price": null,
+        "price_raw": null,
+        "price_currency": null,
+        "rating": 3.9,
+        "review_count": 81027,
+        "image_url": "https://m.media-amazon.com/images/I/51Q11RNy8dL._SL1200_.jpg"
+      },
+      "spec_count": 34,
+      "spec_names": [
+        "Brand",
+        "Capacity",
+        "Material",
+        "Colour",
+        "Special Feature",
+        "Package Information",
+        "Voltage",
+        "Finish Type",
+        "Product Dimensions",
+        "Wattage",
+        "Brand Name",
+        "Included Components",
+        "Recommended Uses For Product",
+        "Country as Labeled",
+        "Model Name",
+        "Model Number",
+        "Warranty Description",
+        "Manufacture Year",
+        "Number of Items",
+        "Manufacturer",
+        "Importer Contact Information",
+        "Item Type Name",
+        "Manufacturer Contact Information",
+        "Packer Contact Information",
+        "Part Number"
+      ],
+      "missing_fields": [
+        "price",
+        "price_currency"
+      ],
+      "verification": {
+        "verdict": "partial",
+        "incorrect": [],
+        "notes": "Price absent is correct: buy box says 'See All Buying Options' / 'No featured offers'; no core price block. Carousel prices correctly ignored. Rating 3.9 / 81,027 reviews match the page.",
+        "cause": "page: no featured offer",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Amazon India",
+      "category": "footwear",
+      "url": "https://www.amazon.in/Puma-Argus-Black-Silver-Running/dp/B0BXCMG5CC",
+      "fetched_at": "2026-12-11T16:07:41+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 4606,
+      "html_bytes": 854769,
+      "html_sha256": "d12944c20a3bc09c83a3558fca7c1195e51dd42ac09342c2d0c77a8aeb329f53",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "Puma Men's Argus DP Puma Black, Puma Silver and High Risk Running Shoes",
+        "brand": "PUMA",
+        "price": null,
+        "price_raw": null,
+        "price_currency": null,
+        "rating": 5.0,
+        "review_count": null,
+        "image_url": "https://m.media-amazon.com/images/I/01RPy1SfeqL._QL70_ML2_.gif"
+      },
+      "spec_count": 4,
+      "spec_names": [
+        "Brand",
+        "ASIN",
+        "Date First Available ‏",
+        "ASIN ‏"
+      ],
+      "missing_fields": [
+        "price",
+        "price_currency",
+        "review_count"
+      ],
+      "verification": {
+        "verdict": "partial",
+        "incorrect": [
+          "rating",
+          "specification names"
+        ],
+        "notes": "Price absent is correct ('Currently unavailable'). rating=5.0 is WRONG: the page has no aggregate rating (#acrPopover absent); 5.0 came from a single customer review's star icon (class 'cr-lightbox-review-rating') matched by the generic [class*=rating] fallback. Spec names 'Date First Available' and 'ASIN' keep a trailing U+200F (RTL mark).",
+        "cause": "extractor: rating fallback matches an individual review; spec-name normalisation keeps U+200F",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Myntra",
+      "category": "clothing",
+      "url": "https://www.myntra.com/tshirts/roadster/the-roadster-lifestyle-co-men-white-solid-round-neck--cotton-t-shirt/10424638/buy",
+      "fetched_at": "2026-12-11T16:07:50+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 3988,
+      "html_bytes": 455802,
+      "html_sha256": "83b32fa7304c5264cf5910db76467f92ee85cf2c5a67c57adc7a2a433f3ad33f",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "The Roadster Lifestyle Co Men White Solid Round Neck Cotton T-shirt",
+        "brand": "Roadster",
+        "price": 293.0,
+        "price_raw": "293",
+        "price_currency": "INR",
+        "rating": null,
+        "review_count": null,
+        "image_url": "https://assets.myntassets.com/h_1440,q_100,w_1080/v1/assets/images/10424638/2019/9/4/4499ee8b-de4a-4713-b800-a2b3ced3f1741567584992257-Roadster-Men-Tshirts-5921567584990880-1.jpg"
+      },
+      "spec_count": 0,
+      "spec_names": [],
+      "missing_fields": [
+        "rating",
+        "review_count"
+      ],
+      "verification": {
+        "verdict": "success",
+        "incorrect": [],
+        "notes": "Title/brand/price 293 INR all from the page's Product JSON-LD (offers.price '293', priceCurrency INR). No rating, review or spec data in received HTML (client-rendered).",
+        "cause": "page: specs/ratings rendered client-side",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Myntra",
+      "category": "clothing",
+      "url": "https://www.myntra.com/tshirts/roadster/roadster-men-white-solid-round-neck-t-shirt/9793513/buy",
+      "fetched_at": "2026-12-11T16:08:01+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 3657,
+      "html_bytes": 458262,
+      "html_sha256": "13e74d5f7999013e90b736be5c9da1def8b822e791ee9330defcef308c036552",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "Roadster Men White Pure Cotton T-shirt",
+        "brand": "Roadster",
+        "price": 399.0,
+        "price_raw": "399",
+        "price_currency": "INR",
+        "rating": null,
+        "review_count": null,
+        "image_url": "https://assets.myntassets.com/h_1440,q_100,w_1080/v1/assets/images/9793513/2022/4/18/80ba23a6-226f-4f43-bb1a-a2a7d57ddcd71650284941307RoadsterMenWhitePureCottonT-shirt1.jpg"
+      },
+      "spec_count": 0,
+      "spec_names": [],
+      "missing_fields": [
+        "rating",
+        "review_count"
+      ],
+      "verification": {
+        "verdict": "success",
+        "incorrect": [],
+        "notes": "Title/brand/price 399 INR from Product JSON-LD. No rating/specs in received HTML.",
+        "cause": "page: specs/ratings rendered client-side",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Croma",
+      "category": "appliance",
+      "url": "https://www.croma.com/philips-2000-series-6-2l-1700-watt-digital-air-fryer-with-rapid-air-technology-black-/p/306892",
+      "fetched_at": "2026-12-11T16:08:09+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 2393,
+      "html_bytes": 515706,
+      "html_sha256": "b5502f63fe27b3551b85db3d316d523828fba5461d321fb0073a40db2b970b1c",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "Buy PHILIPS 2000 Series 6.2L 1700 Watt Digital Air Fryer with Rapid Air Technology (Black) Online - Croma",
+        "brand": null,
+        "price": null,
+        "price_raw": null,
+        "price_currency": null,
+        "rating": null,
+        "review_count": null,
+        "image_url": "https://media.tatacroma.com/Croma%20Assets/GIF/306892_0_1xB-OOyE1.gif?updatedAt=1762404997001"
+      },
+      "spec_count": 6,
+      "spec_names": [
+        "Power",
+        "Capacity",
+        "Functions",
+        "Controls",
+        "Display",
+        "Preset Menus"
+      ],
+      "missing_fields": [
+        "brand",
+        "price",
+        "price_currency",
+        "rating",
+        "review_count"
+      ],
+      "verification": {
+        "verdict": "partial",
+        "incorrect": [
+          "title"
+        ],
+        "notes": "Product JSON-LD is malformed (raw control characters, then extra data) so it fails to parse; that block declares name, price 9299.00 INR and brand. Extractor fell back to og:title, giving the retailer's 'Buy ... Online - Croma' wrapper. 6 genuine key specs extracted.",
+        "cause": "page: malformed JSON-LD; extractor: no lenient JSON-LD recovery, no retailer title-wrapper stripping",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Croma",
+      "category": "appliance",
+      "url": "https://www.croma.com/prestige-nutrifry-4-5l-1200-watt-digital-air-fryer-with-8-preset-menus-black-/p/307761",
+      "fetched_at": "2026-12-11T16:08:17+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 2571,
+      "html_bytes": 497635,
+      "html_sha256": "55b4ee2a2db02d5d7f1482dba4b8def925107184e6990cb82603b247bdb1cb6d",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "Buy Prestige Nutrifry 4.5L 1200 Watt Digital Air Fryer with 8 Preset Menus (Black) Online – Croma",
+        "brand": null,
+        "price": null,
+        "price_raw": null,
+        "price_currency": null,
+        "rating": null,
+        "review_count": null,
+        "image_url": "https://media.tatacroma.com/Croma%20Assets/Small%20Appliances/Fryers%20and%20Grills/Images/307761_0_onjcyg.png"
+      },
+      "spec_count": 6,
+      "spec_names": [
+        "Power",
+        "Capacity",
+        "Functions",
+        "Controls",
+        "Display",
+        "Preset Menus"
+      ],
+      "missing_fields": [
+        "brand",
+        "price",
+        "price_currency",
+        "rating",
+        "review_count"
+      ],
+      "verification": {
+        "verdict": "partial",
+        "incorrect": [
+          "title"
+        ],
+        "notes": "Same as the other Croma page: malformed Product JSON-LD declares price 4549.00 INR; extractor missed price/brand and used og:title wrapper.",
+        "cause": "page: malformed JSON-LD; extractor: no lenient JSON-LD recovery",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Campus Shoes",
+      "category": "footwear",
+      "url": "https://www.campusshoes.com/products/port-blk-d-gry-mens-running-shoes",
+      "fetched_at": "2026-12-11T16:08:23+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 2519,
+      "html_bytes": 455092,
+      "html_sha256": "1401fa075474b1b6789b00b7ba48c17e0c4f5c25afde523b5ebfdf3155ad96cd",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "PORT Black Men's Running Shoes",
+        "brand": "Campus Shoes",
+        "price": 889.0,
+        "price_raw": "Rs. 889.00",
+        "price_currency": "INR",
+        "rating": 4.5,
+        "review_count": 87,
+        "image_url": "https://www.campusshoes.com/cdn/shop/files/PORT_22G-1327_BLK_D.GRY_07_1024x.webp?v=1758176547"
+      },
+      "spec_count": 0,
+      "spec_names": [],
+      "missing_fields": [],
+      "verification": {
+        "verdict": "success",
+        "incorrect": [],
+        "notes": "Price 889 INR matches JSON-LD and visible 'Rs. 889.00' (MRP Rs. 1,119 shown separately; offer price Rs. 800.10 is a coupon). JSON-LD declares availability OutOfStock (not surfaced by extractor). Rating 4.5 / 87 is page-declared JSON-LD aggregateRating, but identical on both Campus products — likely a store-wide figure; flagged as suspicious source data, not an extractor error.",
+        "cause": "page: possibly store-wide aggregateRating",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Campus Shoes",
+      "category": "footwear",
+      "url": "https://www.campusshoes.com/products/north-plus-mens-blk-running-shoes",
+      "fetched_at": "2026-12-11T16:08:31+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 2422,
+      "html_bytes": 485162,
+      "html_sha256": "95a29b36db1c8bd26f55a441db72f5452ff22193d617c92bb9590597623d2cd7",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "NORTH PLUS Black Men's Running Shoes",
+        "brand": "Campus Shoes",
+        "price": 1199.0,
+        "price_raw": "1199.0",
+        "price_currency": "INR",
+        "rating": 4.5,
+        "review_count": 87,
+        "image_url": "https://www.campusshoes.com/cdn/shop/files/NORTHPLUS_11G-677_BLK_1024x.jpg?v=1757593914"
+      },
+      "spec_count": 0,
+      "spec_names": [],
+      "missing_fields": [],
+      "verification": {
+        "verdict": "success",
+        "incorrect": [],
+        "notes": "Price 1199 INR matches JSON-LD and visible 'Rs. 1,199.00'. Same suspicious 4.5 / 87 aggregateRating as the other Campus page.",
+        "cause": "page: possibly store-wide aggregateRating",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Snitch",
+      "category": "clothing",
+      "url": "https://www.snitch.com/men-shirts/textured-oversized-shirt-4mss3902-01/8714014687394/buy",
+      "fetched_at": "2026-12-11T16:08:38+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 1573,
+      "html_bytes": 54648,
+      "html_sha256": "df1d26ca259a38d433428914f2199d8f7c18b2b3998d7221a6c42cba5d28f182",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "Oversized Crushed Seersucker Shirt",
+        "brand": "SNITCH",
+        "price": 1219.0,
+        "price_raw": "1219",
+        "price_currency": "INR",
+        "rating": 4.6,
+        "review_count": 113,
+        "image_url": "https://cdn.shopify.com/s/files/1/0420/7073/7058/files/4MSS3902-01-M2.jpg?v=1751883286"
+      },
+      "spec_count": 3,
+      "spec_names": [
+        "Fit",
+        "Pattern",
+        "Sleeves"
+      ],
+      "missing_fields": [],
+      "verification": {
+        "verdict": "success",
+        "incorrect": [],
+        "notes": "Title 'Oversized Crushed Seersucker Shirt', price 1219 INR, rating 4.6 / 113 all come from the page's own Product JSON-LD; the URL slug ('textured-oversized-shirt') differs but the page itself names this product. Delivery/return fees (₹29/₹49/₹25) correctly not used as price.",
+        "cause": "",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    },
+    {
+      "retailer": "Snitch",
+      "category": "clothing",
+      "url": "https://www.snitch.co.in/products/textured-oversized-shirt-4mss3772-08",
+      "fetched_at": "2026-12-11T16:08:44+00:00",
+      "robots_allowed": true,
+      "http_status": 200,
+      "latency_ms": 2586,
+      "html_bytes": 310584,
+      "html_sha256": "877cc0e14d62a37d5ec65abadf1e030b06060338906277ddf17d80ceb5e9fd9f",
+      "block_page_detected": false,
+      "status": "success",
+      "fields": {
+        "title": "Knitted Oversized Shirt",
+        "brand": "SNITCH",
+        "price": null,
+        "price_raw": null,
+        "price_currency": null,
+        "rating": null,
+        "review_count": null,
+        "image_url": "http://www.snitch.co.in/cdn/shop/files/4MSS3772-08_3_42ccebbb-81f1-42df-8466-0692fc70ffa7.jpg?v=1754892871"
+      },
+      "spec_count": 0,
+      "spec_names": [],
+      "missing_fields": [
+        "price",
+        "price_currency",
+        "rating",
+        "review_count"
+      ],
+      "verification": {
+        "verdict": "partial",
+        "incorrect": [],
+        "notes": "No JSON-LD and no visible price in received HTML (page shows sold out). Price only exists in Shopify 'var meta' variants as 140900 (minor units, no currency) — not used; recovering it would require assuming currency/minor units.",
+        "cause": "page: price only in Shopify script data, item sold out",
+        "method": "Claude cross-checked against the received HTML (JSON-LD, meta, visible text); not a human review and not the JS-rendered page"
+      }
+    }
+  ]
+}

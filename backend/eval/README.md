@@ -25,6 +25,11 @@ They test behaviour on purpose-built cases. They do not measure accuracy on real
 
 **Label rules.** A field missing from `labels` is unlabelled and is not scored. A field set to `null` means "absent from the page", and the extractor is correct only if it also returns nothing.
 
+**Label corrections (2026-12-11, approved by the project owner).**
+- `syn-10-table-specs`, requirement "120 hz": `unknown` → `not_met`. The page states "Refresh rate 60 Hz". The keyword-only matcher could never output `not_met`, so the wrong label went unnoticed until numeric matching was added.
+- boAt gold rows keep the canonical brand `boAt` as the label. The page's raw declared value (`boAtlifestylein`, the Shopify vendor account) is recorded in `source_values`. An extractor that returns it is still scored **wrong**, but the report flags it as "the page's raw declared value".
+- `extra-adafruit-02` (gold), `specifications`: `{}` → `PCB Dimensions` and `Weight`. They are listed under the page's "Technical Details". The original label assumed specs only come from tables. The change is recorded in the row's `annotation_changes`. **Caveat:** these values were found by the new list extractor before the label was changed, so this row's spec precision is partly circular.
+
 **Live labels are unreviewed drafts** (`label_status: needs_human_review`). Known label noise:
 - Shopify `vendor` is sometimes an internal account name (`boAtlifestylein`) rather than the visible brand.
 - Some JSON titles include the colourway while the page heading does not (allbirds).
@@ -103,6 +108,8 @@ python -m eval.fetch_extra   # snapshot the non-Shopify pages (needs network)
 python -m eval.run_gold      # writes results/gold/deterministic.json and REPORT.md
 python -m eval.run_gold --ai --max-cost-usd 5   # billed: writes results/gold/ai/comparison.json and REPORT.md
 ```
+
+Deterministic requirement statuses in `run_gold` come from the production function `analysis_engine.assess_requirement`. It reads the title, the description and the extracted specifications (not the general page body, which also carries other products). `run_eval.py` keeps the original keyword-only baseline, so its committed reports remain comparable with each other. Since the requirement score changed to `met / (met + not_met)` (2026-12-11), the baseline decides "met" from the counts (`requirement_summary.met == total`), not from a score of 10, so it still means "every keyword found". Note that `run_eval.py` writes to `eval/results/` directly; the Phase 2 re-run was redirected to `results/phase2/final/keyword-baseline/` to keep the committed report.
 
 The gold scorer reports, per field:
 

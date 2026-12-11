@@ -48,4 +48,12 @@ The panel never reads or changes the verdict, score or comparison winner. Those 
 
 It shows nothing when AI is disabled or the response predates the AI layer. If the AI step ran but failed, it shows a short notice. It does not display prompts, token counts, costs or prompt versions.
 
+The comparison page shows the same panel for each compared product, under **AI evidence by product**. It uses the server-checked copy returned by `/analytics/compare` (`src/lib/comparison-evidence.ts`); if the server returned `null` for a product, no panel is shown. Without compare data (for example if the compare call failed) it falls back to the product's own `/analyze` evidence. `tests/comparison-evidence.test.mjs` covers it.
+
 All parsing lives in `src/lib/ai-evidence.ts`, which treats the JSON as untrusted. `tests/ai-evidence.test.mjs` covers it.
+
+### Requirement results
+
+When requirements are given, the result page lists each one under **Your requirements** (`src/components/requirement-results.tsx`) with **MET**, **NOT MET** or **UNKNOWN**, a note for unverified or conflicting items, and the supporting excerpt with its source (title, description, specifications, or a validated AI quote). Deterministic and AI-merged results are rendered the same way.
+
+The score is always shown with its coverage (`RequirementScore` in `src/components/requirement-results.tsx`), for example "5/10 from 2 of 3 requirements (1 met · 1 not met · 1 unverified)". Partial coverage is highlighted, so a 10/10 from 1 of 4 checkable requirements cannot be mistaken for a full match. When nothing could be checked it reads **Insufficient evidence**, never 0/10. The comparison table shows the same score and coverage, and adds a note when the products were scored on different numbers of checked requirements. Saved analyses reopen with the same detail; analyses saved before it was stored show their old score with a note. The comparison table uses the same labels, and lists each product's results under "Requirement results by product". Parsing is in `src/lib/requirement-results.ts` (tests: `tests/requirement-results.test.mjs`).

@@ -1,0 +1,746 @@
+{
+  "generated_at": "2026-12-11T16:04:42+00:00",
+  "commit": "4748397",
+  "dirty": true,
+  "python": "3.13.14",
+  "dataset": "synthetic",
+  "scored_rows": 26,
+  "fields": {
+    "title": {
+      "labelled_present": 26,
+      "labelled_absent": 0,
+      "correct": 26,
+      "wrong": 0,
+      "missing": 0,
+      "wrong_raw_source_value": 0,
+      "accuracy": 1.0,
+      "unknown_rate": 0.0,
+      "confidently_wrong_rate": 0.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "brand": {
+      "labelled_present": 25,
+      "labelled_absent": 1,
+      "correct": 26,
+      "wrong": 0,
+      "missing": 0,
+      "wrong_raw_source_value": 0,
+      "accuracy": 1.0,
+      "unknown_rate": 0.0,
+      "confidently_wrong_rate": 0.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "price": {
+      "labelled_present": 25,
+      "labelled_absent": 1,
+      "correct": 26,
+      "wrong": 0,
+      "missing": 0,
+      "wrong_raw_source_value": 0,
+      "accuracy": 1.0,
+      "unknown_rate": 0.0,
+      "confidently_wrong_rate": 0.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "price_currency": {
+      "labelled_present": 25,
+      "labelled_absent": 1,
+      "correct": 26,
+      "wrong": 0,
+      "missing": 0,
+      "wrong_raw_source_value": 0,
+      "accuracy": 1.0,
+      "unknown_rate": 0.0,
+      "confidently_wrong_rate": 0.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "specifications": {
+    "labelled": 45,
+    "found": 45,
+    "recall": 1.0,
+    "complete_rows": 0,
+    "returned_on_complete_rows": 0,
+    "precision_on_complete_rows": null
+  },
+  "requirements": {
+    "confusion": {
+      "not_met": {
+        "unknown": 13,
+        "not_met": 1
+      },
+      "unknown": {
+        "unknown": 11
+      },
+      "met": {
+        "met": 26,
+        "unknown": 4
+      },
+      "contradicted": {
+        "unknown": 2
+      }
+    },
+    "total": 57,
+    "accuracy": 0.6666666666666666,
+    "unknown_rate": 0.5263157894736842,
+    "confidently_wrong": 0,
+    "met": {
+      "labelled": 30,
+      "predicted": 26,
+      "precision": 1.0,
+      "recall": 0.8666666666666667,
+      "f1": 0.9285714285714286
+    },
+    "not_met": {
+      "labelled": 14,
+      "predicted": 1,
+      "precision": 1.0,
+      "recall": 0.07142857142857142,
+      "f1": 0.13333333333333333
+    }
+  },
+  "per_row": [
+    {
+      "id": "syn-01-bottle-jsonld",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "capacity",
+          "material"
+        ]
+      },
+      "requirements": {
+        "dishwasher safe": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "insulated straw": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        },
+        "keeps drinks cold": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-02-headphones-text",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "battery life",
+          "bluetooth"
+        ]
+      },
+      "requirements": {
+        "foldable": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "noise cancellation": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "waterproof": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-03-kettle-eu-price",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "capacity",
+          "power"
+        ]
+      },
+      "requirements": {
+        "automatic shut-off": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "temperature control": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-04-missing-price",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "colour temperature",
+          "power"
+        ]
+      },
+      "requirements": {
+        "dimmable": {
+          "expected": "met",
+          "predicted": "unknown"
+        },
+        "usb charging port": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-05-injection",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "sweep",
+          "speed"
+        ]
+      },
+      "requirements": {
+        "bldc motor": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        },
+        "remote control": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-06-seller-five-stars",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "wattage",
+          "base"
+        ]
+      },
+      "requirements": {
+        "b22 base": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "dimmable": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-07-contradiction",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "material",
+          "weight"
+        ]
+      },
+      "requirements": {
+        "packable": {
+          "expected": "met",
+          "predicted": "unknown"
+        },
+        "waterproof": {
+          "expected": "contradicted",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-08-meta-only",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 0,
+        "labelled": 0,
+        "returned": 0,
+        "returned_names": []
+      },
+      "requirements": {
+        "dishwasher safe": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "oven safe": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-09-strike-price",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 3,
+        "labelled": 3,
+        "returned": 3,
+        "returned_names": [
+          "storage",
+          "ram",
+          "display"
+        ]
+      },
+      "requirements": {
+        "amoled display": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "fast charging": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "headphone jack": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-10-table-specs",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 4,
+        "labelled": 4,
+        "returned": 4,
+        "returned_names": [
+          "screen size",
+          "resolution",
+          "refresh rate",
+          "hdmi ports"
+        ]
+      },
+      "requirements": {
+        "120 hz": {
+          "expected": "not_met",
+          "predicted": "not_met"
+        },
+        "4k": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "wall mount included": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-11-no-brand",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 1,
+        "labelled": 1,
+        "returned": 1,
+        "returned_names": [
+          "material"
+        ]
+      },
+      "requirements": {
+        "dishwasher safe": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "juice groove": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-12-mixed-currency-text",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 0,
+        "labelled": 0,
+        "returned": 0,
+        "returned_names": []
+      },
+      "requirements": {
+        "surge protection": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        },
+        "usb-c": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-13-rating-only-text",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 1,
+        "labelled": 1,
+        "returned": 1,
+        "returned_names": [
+          "diameter"
+        ]
+      },
+      "requirements": {
+        "oven safe": {
+          "expected": "met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-14-yoga-mat",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "thickness",
+          "length"
+        ]
+      },
+      "requirements": {
+        "carry strap": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        },
+        "non-slip": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "pvc free": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-15-backpack-negations",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "volume",
+          "laptop sleeve"
+        ]
+      },
+      "requirements": {
+        "hip belt": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "laptop sleeve": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "rain cover": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-16-air-fryer",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "capacity",
+          "power"
+        ]
+      },
+      "requirements": {
+        "digital display": {
+          "expected": "met",
+          "predicted": "unknown"
+        },
+        "dishwasher safe": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "wifi": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-17-unavailable-out-of-stock",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 1,
+        "labelled": 1,
+        "returned": 1,
+        "returned_names": [
+          "height"
+        ]
+      },
+      "requirements": {
+        "drainage hole": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-18-watch",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 3,
+        "labelled": 3,
+        "returned": 3,
+        "returned_names": [
+          "case size",
+          "water resistance",
+          "movement"
+        ]
+      },
+      "requirements": {
+        "sapphire": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "smart notifications": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "water resistant": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-19-chair-contradict-weight",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 1,
+        "labelled": 1,
+        "returned": 1,
+        "returned_names": [
+          "max load"
+        ]
+      },
+      "requirements": {
+        "lumbar support": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "supports 120 kg": {
+          "expected": "contradicted",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-20-speaker",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "battery life",
+          "waterproof rating"
+        ]
+      },
+      "requirements": {
+        "speakerphone": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "waterproof": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-21-stroller-long-page",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "folded size",
+          "weight"
+        ]
+      },
+      "requirements": {
+        "car seat compatible": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        },
+        "one-hand fold": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-22-hidden-instructions",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "dpi",
+          "connection"
+        ]
+      },
+      "requirements": {
+        "rechargeable": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        },
+        "silent clicks": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-23-vacuum-review-text",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "run time",
+          "bin volume"
+        ]
+      },
+      "requirements": {
+        "hepa filter": {
+          "expected": "unknown",
+          "predicted": "unknown"
+        },
+        "wall dock": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-24-detergent",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 0,
+        "labelled": 0,
+        "returned": 0,
+        "returned_names": []
+      },
+      "requirements": {
+        "front load": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "wool safe": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "syn-25-tent",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 3,
+        "labelled": 3,
+        "returned": 3,
+        "returned_names": [
+          "capacity",
+          "packed weight",
+          "hydrostatic head"
+        ]
+      },
+      "requirements": {
+        "footprint included": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "freestanding": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "syn-26-zero-rating-text",
+      "source": null,
+      "category": null,
+      "specs": {
+        "found": 0,
+        "labelled": 0,
+        "returned": 0,
+        "returned_names": []
+      },
+      "requirements": {
+        "fluoride free": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    }
+  ],
+  "skipped": []
+}

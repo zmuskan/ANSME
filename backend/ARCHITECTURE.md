@@ -20,7 +20,14 @@ URL ──► url_safety (syntax, DNS → public IP, pinned connection, re-check
 
 `POST /analytics/compare` and the MCP `compare_products` tool call
 `comparison_engine.compare_products`, which is deterministic and unchanged by
-the AI layer.
+the AI layer. `/analytics/compare` also returns `ai_evidence.product_a` /
+`product_b`: the AI evidence each product got from `/analyze`, passed back by
+the client and **rebuilt** by `app/ai/evidence_transport.py`. That module
+re-validates it against the strict `ProductEvidence` schema, keeps only the
+bounded fields the panel shows, and drops the whole summary if anything is
+malformed. Compare has no page text, so it cannot re-run quote validation; a
+client can only change what it is shown itself, and nothing is stored. The
+engine never sees these fields.
 
 ## Decision ownership
 
@@ -33,7 +40,7 @@ evidence, and nothing it proposes is used until it has been validated:
 | rating, review count | kept | AI value used **only if quoted from structured data** (JSON-LD). Page-text claims such as "rated 5 stars" are recorded as `not_used`, because seller copy and prompt injection both live there |
 | brand | kept | AI value used if grounded |
 | specifications | kept | AI specs added under names not already present |
-| requirement match | lexical keyword match | replaced by the AI assessment when at least one requirement is not `unknown` (`requirement_method: "ai_validated"`) |
+| requirement match | deterministic status per requirement (title, description, specifications) | merged **per requirement**: an AI `unknown` never overrides a deterministic status; a deterministic `unknown` takes the validated AI status; different definite statuses become `unknown` (conflict). Scored `met / (met + not_met)`, see [SCORING.md § Requirement score](SCORING.md#requirement-score) (`requirement_method: "ai_validated"`) |
 | verdict, scores, comparison winner | always deterministic | always deterministic |
 
 ## AI evidence layer (`app/ai/`)
@@ -58,6 +65,8 @@ evidence, and nothing it proposes is used until it has been validated:
 
 - With `AI_PROVIDER` unset (the default), no AI code runs and responses have exactly the previous shape. A test enforces this.
 - `analyses.ai_evidence` is a new nullable JSON column (migration `0002_ai_evidence`, idempotent), so existing rows read as `null`.
+- `analyses.requirement_results` (migration `0003_requirement_results`, idempotent, nullable) stores per-requirement statuses, sources and evidence excerpts. Rows saved earlier read as `null`; their `requirement_match` keeps the value computed at the time (the older `met / total` formula).
+- Additive response fields: `analysis.requirement_summary` and `analysis.requirement_assessments` (`/analyze`), `requirement_results` (`/history/{id}`), `ai_evidence` (`/analytics/compare`). `requirement_match` is now `met / (met + not_met) × 10` and is `null` when nothing could be evaluated.
 - `analyze_product` gained one optional keyword argument.
 - Raw page text (`cleaned_content`, `structured_data_text`, `spec_table_text`) is never returned or stored.
 

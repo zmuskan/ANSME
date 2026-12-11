@@ -27,7 +27,7 @@ The previous engine ranked lexicographically, with **price first**. A product on
 |---|---|---|
 | `value` | price in one shared, known currency | `relative = min(price)/price`. With a budget in that currency: `0.5·budget_fit + 0.5·relative`, where `budget_fit = 1` if within budget, otherwise `max(0, 1 − overrun/budget)`. Without a budget: `relative`, with the dimension weight × 0.6. |
 | `quality` | published rating in (0, 5] | `clamp((rating − 2.5)/2.5)`. If **both** review counts are known, the rating is first shrunk toward a prior: `(n·r + 20·3.5)/(n + 20)`. |
-| `requirements` | requirements actually assessed | share of stated requirements found in the listing text. Negated mentions ("not waterproof", "non-waterproof", "not suitable for gaming") do not count. |
+| `requirements` | at least one requirement evaluable for each product | `met / (met + not_met)` over the evaluable requirements (see [Requirement score](#requirement-score)). Unverified requirements are excluded; a product with none evaluable makes the dimension unavailable. Negated mentions ("not waterproof", "non-waterproof", "not suitable for gaming") never count as met. |
 | `review_sentiment` | real review-text sentiment | positive-review ratio. **Star ratings are never used.** |
 
 ### Weights by shared category
@@ -52,12 +52,12 @@ Specific cases:
 - A rating backed by fewer than 20 reviews (`LOW_REVIEW_COUNT`) always gets a warning in `decision.warnings`, even when the adjustment above cannot be applied.
 - Negation handling is a deterministic heuristic. A negator (not, no, non, without, isn't, …) up to three words before the match, in the same clause, cancels it, and so does a trailing denial within six words in the same clause ("is not supported", "not included", "not available"). A requirement whose words are both affirmed and denied in the listing does not count as matched. It does not understand language. A requirement can't be marked as must-have; requirements fit is a weighted factor, not a hard filter.
 - A requirement score of 5.0 stored by older analyses as a "neutral" placeholder is ignored.
-- When the AI evidence layer is enabled (`AI_PROVIDER`), the single-product `requirement_match` can come from validated AI assessments instead of keyword matching. This is marked `requirement_method: "ai_validated"`, and `"lexical"` otherwise.
-  - Score: `met / total × 10`.
+- When the AI evidence layer is enabled (`AI_PROVIDER`), validated AI assessments are merged with the deterministic ones **per requirement** (`merge_requirement_assessments`). The result is marked `requirement_method: "ai_validated"`, and `"lexical"` otherwise.
   - A requirement counts as `met` only with an affirming quote from the page.
   - `not_met` needs a denying quote, and `contradicted` needs two conflicting quotes.
   - Anything unproven is `unknown`. Absence of a mention is never `not_met`.
-  - If every requirement is `unknown`, the lexical result is kept.
+  - An AI `unknown` never overrides a deterministic `met`/`not_met`. A deterministic `unknown` takes the AI status. Two different definite statuses become `unknown` (a conflict).
+  - The score is computed exactly as below, after the merge.
   - Weights and the verdict rules are unchanged. See [ARCHITECTURE.md](ARCHITECTURE.md).
 - On the synthetic evaluation set, the lexical matcher first marked 1 `not_met` requirement (a trailing "is not supported") and 2 `contradicted` requirements as `met`. The trailing-denial and conflicting-text rules above fixed 2 of the 3. They were found on that same set, so treat the improvement as unconfirmed on new pages. The remaining case, a numeric conflict, is handled by numeric matching (below). That rule was also motivated by this case. See [eval/README.md § Results history](eval/README.md#results-history).
 - **Numeric requirements** ("minimum capacity 120 kg", "under 2 kg", "100-120 kg") are compared by value, not by keyword (`app/services/numeric_requirements.py`), in single-product analysis, comparison and AI validation.
@@ -68,6 +68,30 @@ Specific cases:
   - With AI enabled, the model's status for a numeric requirement must agree with this deterministic result, or it is reset to `unknown`.
   - Each numeric clause counts as one requirement item. Requirements without numbers are scored exactly as before.
 - Evidence completeness is reported, but it never breaks a tie. Using it would turn missing data into negative evidence.
+
+### Requirement score
+
+Each stated requirement item (a keyword, a phrase such as "in stock", or a numeric clause such as "minimum capacity 120 kg") gets one status:
+
+| Status | Meaning | Counted as |
+|---|---|---|
+| `met` | the title, description or specifications state it (numeric: every relevant stated value satisfies it) | satisfied |
+| `not_met` | a stated value contradicts it (numeric), or the validated AI evidence quotes a denial | unsatisfied |
+| `unknown` | not stated, negated or ambiguous, or conflicting values, or deterministic and AI evidence disagree | unverified |
+| `contradicted` | the page states both (AI evidence with two conflicting quotes) | unverified |
+
+```
+requirement_match = met / (met + not_met) × 10     (one decimal)
+```
+
+- Unverified requirements are **excluded**, not counted as failures. An unknown is not a NOT MET.
+- If no requirement can be evaluated (`met + not_met = 0`), `requirement_match` is `null` and `requirement_summary.status` is `insufficient_evidence`. The UI shows "Insufficient evidence", never 0/10.
+- `requirement_summary` reports `total`, `met`, `not_met`, `unverified`, `evaluated` and `score`.
+- **Coverage is always shown with the score.** One checkable requirement that is met scores 10/10 even if the other requirements could not be checked. Wherever the score appears (result page, "Your requirements", comparison table, comparison trade-off sentence) the frontend shows the coverage with it, for example "10/10 from 1 of 4 requirements (1 met · 3 unverified)". When coverage is partial it is highlighted, with a note that the other requirements are not reflected. When compared products were scored on different numbers of checked requirements, the comparison says so.
+- **Known limitation:** the head-to-head ranking uses the ratio only, so 10/10 from 1 of 4 checked can outrank 7.5/10 from 4 of 4. The UI flags this case but the ranking does not adjust for it.
+- `requirement_assessments` lists each item with its status, method, the sources that state it (`title`, `description`, `specifications`) and short evidence excerpts (the matching specification line or sentence; validated AI quotes when the AI status was used). They are saved in history as `requirement_results`.
+- `requirements_assessed` is `true` only when a score was computed.
+- **Change (2026-12-11):** before, the score was `met / total × 10`, so every unverified requirement counted as a failure (a requirement the listing never mentions scored 0/10). Analyses saved before this change keep the score they were given, and have no `requirement_results`. The UI labels them as older scores.
 
 ### Close calls
 

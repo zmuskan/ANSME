@@ -61,7 +61,11 @@ When enabled, `/analyze` results gain two fields:
 - `ai_evidence`: the outcome, the validated claims with quotes, the validation statistics, the per-field precedence decisions and provenance.
 - `ai_explanation`: sentences that each cite evidence.
 
-The same data is stored in the nullable `analyses.ai_evidence` column. The frontend shows it in an **AI evidence check** panel on the result page. Each claim appears with its source quote, and the AI-written explanation is labelled separately from the deterministic verdict. When AI is off, nothing is shown. See [frontend/README.md](frontend/README.md#ai-evidence-panel).
+The same data is stored in the nullable `analyses.ai_evidence` column. The frontend shows it in an **AI evidence check** panel on the result page, and per product on the comparison page (`/analytics/compare` returns a schema-checked copy). Each claim appears with its source quote, and the AI-written explanation is labelled separately from the deterministic verdict. When AI is off, nothing is shown. See [frontend/README.md](frontend/README.md#ai-evidence-panel).
+
+### Requirement results
+
+Each stated requirement is reported separately as met, not met or unknown, with the sources and excerpts that support it, and saved in history. The requirement score is `met / (met + not_met) × 10`: unknown requirements are excluded, not counted as failures, and when nothing can be checked the result is "Insufficient evidence" rather than 0/10. See [SCORING.md § Requirement score](backend/SCORING.md#requirement-score).
 
 ### MCP
 
@@ -80,3 +84,11 @@ A reviewed gold subset has 34 product pages from 11 stores, with labels checked 
 The AI-assisted path has been measured only with a free local model: llama3.2 3B Q4 via Ollama, on an RTX 3050 6 GB laptop GPU. It is too small for the strict evidence schema: 20 of 34 extractions failed validation. Its claims were 91.5% verbatim-quoted, and no requirement status was confidently wrong ([local report](backend/eval/results/gold/local/REPORT.md)).
 
 **The Anthropic (Claude) evaluation has not been run.** It needs credentials and an approved budget. The harness is ready, with a hard per-call cost cap: `python -m eval.run_gold --ai --max-cost-usd 5`.
+
+**Phase 2 verification (2026-12-11)** is in [backend/eval/results/phase2/](backend/eval/results/phase2/README.md). It has before/after reports on the gold and synthetic sets, a re-run of the local model with per-page schema diagnostics, and an 11-page real-retailer smoke test (Amazon India, Myntra, Croma, Campus Shoes, Snitch). All of these are small and developer-labelled: they show behaviour on specific pages and are not an independent benchmark.
+
+Known limitations:
+- The live browser walkthrough of the UI has not been done by the assistant (no browser access); a manual checklist is in [phase2/LIVE_UI_CHECKLIST.md](backend/eval/results/phase2/LIVE_UI_CHECKLIST.md).
+- Pages that render prices or specifications client-side (Myntra specs and ratings, Snitch.co.in) yield what the served HTML contains, and no more.
+- Requirement keywords are matched against the title, description and specifications only. A requirement such as "under 1500" is split into words and usually ends up unknown; budgets belong in the budget field.
+- A single verifiable requirement can produce 10/10; the label always shows how many were verifiable.
