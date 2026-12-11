@@ -2,8 +2,9 @@
 
 The fixtures are small hand-written pages that reproduce the *structure* of
 four real retailers seen in the evaluation snapshots (Adafruit, SparkFun,
-IKEA, books.toscrape). Live HTML is never committed, so these are minimal
-re-creations with placeholder text, not copies of the pages.
+IKEA, books.toscrape). No retailer HTML is committed, so these are minimal
+re-creations with placeholder text, not copies of the pages; the same holds
+for the synthetic pages in ``tests/fixtures/retail/``.
 """
 
 from __future__ import annotations

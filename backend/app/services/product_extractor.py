@@ -340,6 +340,10 @@ def _decode_body(body: bytes, header_charset: str | None) -> str:
 def _parse_product_page(html: str, base_url: str) -> dict[str, Any]:
     soup = BeautifulSoup(html, "lxml")
     product_nodes = _schema_product_nodes(soup)
+    if not product_nodes:
+        recovered = _recovered_schema_product(soup, base_url)
+        if recovered is not None:
+            product_nodes = [recovered]
     product = _choose_schema_product(soup, product_nodes)
     cleaned_content = _extract_cleaned_content(html, base_url)
     if not cleaned_content:
@@ -450,6 +454,110 @@ def _schema_product_nodes(soup: BeautifulSoup) -> list[dict]:
             continue
         candidates.extend(node for node in _iter_nodes(data) if _is_product_node(node))
     return candidates
+
+
+#: What may follow a complete JSON-LD object in the one malformation we repair:
+#: whitespace and at most two surplus closing braces/brackets (Croma emits
+#: ``{...}\n }``).
+_SURPLUS_CLOSERS_RE = re.compile(r"\s*(?:[}\]]\s*){0,2}")
+
+
+def _recover_jsonld(raw: str) -> Any:
+    """
+    Parse a JSON-LD block that strict parsing rejected, for exactly two faults
+    seen on real retailer pages: raw control characters (e.g. newlines) inside
+    string values, and surplus closing braces after the complete object.
+
+    Anything else (missing commas, single quotes, truncated objects, trailing
+    content other than closers) is not repaired and returns ``None``.
+    """
+    text = raw.strip()
+    try:
+        data, end = json.JSONDecoder(strict=False).raw_decode(text)
+    except (json.JSONDecodeError, ValueError):
+        return None
+    if not isinstance(data, (dict, list)) or not _SURPLUS_CLOSERS_RE.fullmatch(text[end:]):
+        return None
+    return data
+
+
+def _normalized_words(value: Any) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^\w.]+", " ", str(value or "").casefold())).strip()
+
+
+def _recovered_schema_product(soup: BeautifulSoup, base_url: str) -> dict | None:
+    """
+    A Product node from a malformed JSON-LD block, accepted only when it is
+    demonstrably about this page; its brand and offers are kept only when they
+    pass their own checks. Used only when no well-formed Product node exists.
+    """
+    page_titles = [
+        _normalized_words(tag.get("content"))
+        for tag in soup.select('meta[property="og:title"], meta[name="twitter:title"]')
+    ]
+    if soup.title:
+        page_titles.append(_normalized_words(soup.title.get_text(" ")))
+    page_titles.extend(_normalized_words(h1.get_text(" ")) for h1 in soup.find_all("h1")[:3])
+    page_titles = [title for title in page_titles if title]
+
+    for script in soup.find_all("script", type="application/ld+json"):
+        raw = script.string or script.get_text()
+        if not raw or not raw.strip():
+            continue
+        try:
+            json.loads(raw)
+            continue  # well-formed blocks were already considered
+        except (json.JSONDecodeError, ValueError):
+            pass
+        data = _recover_jsonld(raw)
+        if data is None:
+            continue
+        for node in _iter_nodes(data):
+            if not _is_product_node(node):
+                continue
+            name = _normalized_words(node.get("name"))
+            # Identity: the recovered product's name must be the page's title
+            # (or contained in it, as in "Buy <name> Online - Croma").
+            if len(name) < 8 or not any(name in title for title in page_titles):
+                continue
+            return _validated_recovered_product(node, base_url)
+    return None
+
+
+def _validated_recovered_product(node: dict, base_url: str) -> dict:
+    product = dict(node)
+    description = product.get("description")
+    if isinstance(description, str) and "<" in description:
+        product["description"] = BeautifulSoup(description, "lxml").get_text(" ")
+
+    brand = _schema_brand(product)
+    if brand is not None and (
+        not _plausible_brand(brand) or _normalized_words(brand) not in _normalized_words(product.get("name"))
+    ):
+        product.pop("brand", None)
+        product.pop("manufacturer", None)
+
+    if not _recovered_offers_valid(product.get("offers"), base_url):
+        product.pop("offers", None)
+    return product
+
+
+def _recovered_offers_valid(offers: Any, base_url: str) -> bool:
+    """Every offer must point at this page (when it names a URL) and carry a
+    positive price in an ISO 4217 currency."""
+    offer_list = offers if isinstance(offers, list) else [offers]
+    if not offer_list or not all(isinstance(offer, dict) for offer in offer_list):
+        return False
+    page_path = urlparse(base_url).path.rstrip("/")
+    for offer in offer_list:
+        url = offer.get("url")
+        if url and urlparse(urljoin(base_url, str(url))).path.rstrip("/") != page_path:
+            return False
+        currency = str(offer.get("priceCurrency") or "")
+        amount = _to_price(offer.get("price"))
+        if not re.fullmatch(r"[A-Z]{3}", currency) or amount is None or amount <= 0:
+            return False
+    return True
 
 
 def _find_schema_product(soup: BeautifulSoup) -> dict | None:
@@ -587,9 +695,20 @@ _SPEC_NAME_TRAILER_RE = re.compile(r"[\s:：\-–—]+$")
 _SPEC_NAME_LEADER_RE = re.compile(r"^[\s•·*\-–—]+")
 
 
+#: Invisible formatting characters that pages leave around labels (Amazon
+#: writes "ASIN \u200f : \u200eB0..."): bidi marks and embeddings/isolates,
+#: zero-width space, word joiner, BOM and soft hyphen. ZWJ/ZWNJ (U+200C/D)
+#: are kept: they change how Indic and Persian words are spelled.
+_INVISIBLE_FORMAT_RE = re.compile("[\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]")
+
+
+def _strip_invisible(text: str) -> str:
+    return _INVISIBLE_FORMAT_RE.sub("", text)
+
+
 def _normalize_spec_name(name: str) -> str:
-    """'Põhiosa:' -> 'Põhiosa'; '• Material -' -> 'Material'."""
-    return _SPEC_NAME_LEADER_RE.sub("", _SPEC_NAME_TRAILER_RE.sub("", _clean_text(name)))
+    """'Põhiosa:' -> 'Põhiosa'; '• Material -' -> 'Material'; 'ASIN \u200f' -> 'ASIN'."""
+    return _SPEC_NAME_LEADER_RE.sub("", _SPEC_NAME_TRAILER_RE.sub("", _clean_text(_strip_invisible(name))))
 
 
 def _is_chrome(element: Any) -> bool:
@@ -670,7 +789,10 @@ def _collect_specifications(
     seen: set[str] = set()
     for raw_name, value in [*_schema_specifications(product), *table_pairs, *(list_pairs or [])]:
         name = _normalize_spec_name(raw_name)
-        if not _usable_spec(name, value) or name.casefold() in seen:
+        # The dict is cleaned; spec_table_text keeps the page's exact characters
+        # for quote validation.
+        value = _clean_text(_strip_invisible(value))
+        if not value or not _usable_spec(name, value) or name.casefold() in seen:
             continue
         specs[name] = value
         seen.add(name.casefold())
@@ -1214,16 +1336,79 @@ def _extract_rating(soup: BeautifulSoup, product: dict | None) -> float | None:
             return rating
 
     for node in soup.select('[itemprop="ratingValue"]')[:10]:
+        if _rating_scope(node) != "aggregate":
+            continue
         rating = _to_rating(node.get("content") or node.get_text(" "))
         if rating is not None:
             return rating
 
     for node in soup.select('[class*="rating" i], [id*="rating" i]')[:20]:
+        # A "4 out of 5" inside one customer's review is that customer's
+        # score, not the product's: only accept text marked as an aggregate.
+        if _rating_scope(node) != "aggregate" or _contains_review(node):
+            continue
         match = re.search(r"(\d+(?:\.\d+)?)\s*(?:out of|/)\s*5", node.get_text(" "), re.I)
         if match:
             rating = _to_rating(match.group(1))
             if rating is not None:
                 return rating
+    return None
+
+
+#: Markup naming a product-level summary of ratings.
+_AGGREGATE_RATING_RE = re.compile(r"aggregate|average|overall|summary|\bavg", re.IGNORECASE)
+#: Markup naming one customer's review (Amazon ``cr-``/``data-hook=review``,
+#: Judge.me ``jdgm-rev__``, schema.org ``Review``, generic review cards).
+_INDIVIDUAL_REVIEW_RE = re.compile(
+    r"schema\.org/review\b|(?:^|\s)review(?:\s|$)|review[-_]?(?:rating|star|item|body|card|content|text|header)"
+    r"|cr-lightbox|jdgm-rev__|(?:^|\s)comment",
+    re.IGNORECASE,
+)
+_RATING_SCOPE_DEPTH = 6
+
+
+def _is_review_element(element: Any) -> bool:
+    itemtype = str(element.get("itemtype") or "").rstrip("/").rsplit("/", 1)[-1].lower()
+    if itemtype == "review" or str(element.get("itemprop") or "").lower() in {"review", "reviews"}:
+        return True
+    marker = " ".join([*(element.get("class") or []), element.get("id") or "", element.get("data-hook") or ""])
+    return bool(marker.strip()) and bool(_INDIVIDUAL_REVIEW_RE.search(marker))
+
+
+def _contains_review(node: Any) -> bool:
+    """A summary block that wraps individual reviews cannot be read as one
+    aggregate figure: its text mixes in each customer's score."""
+    return any(_is_review_element(child) for child in node.find_all(True, limit=500))
+
+
+def _rating_scope(node: Any) -> str | None:
+    """``"aggregate"`` when the nearest marked ancestor (or the node itself)
+    describes a product-level rating summary, ``"review"`` when it is one
+    customer's review, otherwise ``None`` (no evidence either way)."""
+    for depth, element in enumerate([node, *node.parents]):
+        if depth > _RATING_SCOPE_DEPTH or getattr(element, "name", None) in (None, "[document]", "body"):
+            break
+        itemtype = str(element.get("itemtype") or "")
+        if itemtype:
+            kind = itemtype.rstrip("/").rsplit("/", 1)[-1].lower()
+            if kind == "aggregaterating":
+                return "aggregate"
+            if kind == "review":
+                return "review"
+        itemprop = str(element.get("itemprop") or "").lower()
+        if itemprop == "aggregaterating":
+            return "aggregate"
+        if itemprop in {"review", "reviews"}:
+            return "review"
+        marker = " ".join(
+            [*(element.get("class") or []), element.get("id") or "", element.get("data-hook") or ""]
+        ).strip()
+        if not marker:
+            continue
+        if _INDIVIDUAL_REVIEW_RE.search(marker):
+            return "review"
+        if _AGGREGATE_RATING_RE.search(marker):
+            return "aggregate"
     return None
 
 
