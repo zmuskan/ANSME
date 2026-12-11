@@ -7,6 +7,8 @@ import { createContext, type Dispatch, type FormEvent, type ReactNode, type SetS
 import { analyzeProduct, compareProducts as compareProductsApi, deleteHistoryItem, getAllHistory, getAnalytics, getHistoryItem, getLeaderboard, getLeaderboardParticipation, setLeaderboardParticipation, type AnalyticsSummary, type FailedProduct, type HistoryRecord, type LeaderboardItem, type ProductComparison, type SuccessfulProduct } from "@/lib/api";
 import { deleteHistoryRecords } from "@/lib/history-actions";
 import { AiEvidencePanel } from "@/components/ai-evidence-panel";
+import { buildAiPanel } from "@/lib/ai-evidence";
+import { comparisonEvidenceFor } from "@/lib/comparison-evidence";
 import { signInAsGuest, signInWithGoogle, useAuth } from "@/lib/auth";
 import authAsset from "@/assets/01_auth_background.mp4";
 import authWebmAsset from "@/assets/01_auth_background.webm";
@@ -707,6 +709,7 @@ export function ComparisonScreen() {
             ? `The alternative's available product details mention: ${runnerUp.analysis.pros[0]}.`
             : null
     : null;
+  const aiEvidence = products.map((product, index) => comparisonEvidenceFor(index, product, comparison.pairwiseComparisons));
   const selectedEvidence = selected?.evidence.find((item) => item.source.toLowerCase() === "strength");
   const selectedConcerns = selected?.evidence.find((item) => item.source.toLowerCase() === "concern");
 
@@ -806,6 +809,16 @@ export function ComparisonScreen() {
                 : <strong>{leader.title || leader.url} has the highest score, but its available confidence data is too limited to recommend it.</strong>}
         </div>
       </section>
+      {aiEvidence.some((evidence) => buildAiPanel(evidence).kind !== "absent") && <section className="comparison-details comparison-ai" aria-label="AI evidence by product">
+        <h2>AI evidence by product</h2>
+        <p className="empty-state">Quote-checked AI evidence for each listing. The ranking above comes from ANSME's deterministic engine only.</p>
+        {products.map((product, index) => <section className="comparison-ai-product" key={`${product.url}-ai-${index}`} aria-label={`AI evidence for ${product.title || product.url}`}>
+          <h3>{product.title || product.url}</h3>
+          {buildAiPanel(aiEvidence[index]).kind === "absent"
+            ? <p className="empty-state">No AI evidence is available for this product.</p>
+            : <AiEvidencePanel product={aiEvidence[index]!} />}
+        </section>)}
+      </section>}
       <Link className="action-button primary-action" to="/workspace">Analyze another</Link>
     </section>
   </Screen>;

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from typing import Any, Optional
 
@@ -10,6 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.core.config import get_settings
 
 _MAX_BUDGET = 1e12
+#: A full /analyze evidence summary is ~10-40 KB of JSON.
+MAX_AI_PAYLOAD_CHARS = 200_000
 _settings = get_settings()
 
 
@@ -99,6 +102,18 @@ class ComparisonProductInput(BaseModel):
     specifications: Optional[dict[str, str | int | float]] = None
     positive_review_ratio: Optional[float] = Field(default=None, ge=0, le=1)
     analysis: Optional[ComparisonAnalysisInput] = None
+    # The AI evidence summary /analyze returned for this product. It is
+    # re-checked by app.ai.evidence_transport before being sent back, and is
+    # never passed to the comparison engine.
+    ai_evidence: Optional[dict[str, Any]] = None
+    ai_explanation: Optional[dict[str, Any]] = None
+
+    @field_validator("ai_evidence", "ai_explanation")
+    @classmethod
+    def _bound_ai_payload(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
+        if value is not None and len(json.dumps(value, default=str)) > MAX_AI_PAYLOAD_CHARS:
+            raise ValueError(f"AI evidence must be at most {MAX_AI_PAYLOAD_CHARS} characters of JSON.")
+        return value
 
     @field_validator("specifications")
     @classmethod

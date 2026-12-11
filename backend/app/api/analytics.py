@@ -19,6 +19,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from app.ai.evidence_transport import sanitize_ai_evidence
 from app.auth import get_current_user_id
 from app.core.rate_limit import limiters
 from app.db.database import get_db
@@ -48,11 +49,23 @@ def compare(
     request: CompareRequest,
     user_id: UUID = Depends(get_current_user_id),
 ) -> dict[str, Any]:
-    """Compare two analyzed products with the multi-factor comparison engine."""
+    """Compare two analyzed products with the multi-factor comparison engine.
+
+    The response also carries ``ai_evidence`` for ``product_a`` and
+    ``product_b`` (see ``app.ai.evidence_transport``).
+    """
     limiters.compare_requests.hit(str(user_id))
     context = request.context.model_dump(exclude_none=True) if request.context else None
-    return compare_products(
-        request.product_a.model_dump(exclude_none=True),
-        request.product_b.model_dump(exclude_none=True),
+    ai_fields = {"ai_evidence", "ai_explanation"}
+    result = compare_products(
+        request.product_a.model_dump(exclude_none=True, exclude=ai_fields),
+        request.product_b.model_dump(exclude_none=True, exclude=ai_fields),
         context,
     )
+    # Additive: each product's AI evidence from /analyze, schema-checked and
+    # bounded (never echoed as sent); None when absent or malformed.
+    result["ai_evidence"] = {
+        key: sanitize_ai_evidence(product.ai_evidence, product.ai_explanation)
+        for key, product in (("product_a", request.product_a), ("product_b", request.product_b))
+    }
+    return result

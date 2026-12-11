@@ -148,6 +148,8 @@ export interface ProductComparison {
     confidence: { score: number; label: "high" | "medium" | "low" };
     warnings: string[];
   };
+  /** Each product's AI evidence, schema-checked by the server (null when absent or rejected). */
+  ai_evidence?: { product_a?: unknown; product_b?: unknown } | null;
 }
 
 export async function compareProducts(

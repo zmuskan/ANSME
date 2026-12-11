@@ -590,3 +590,6 @@
 .ai-explanation p, .ai-explanation li { font-size: .75rem; line-height: 1.5; }
 .ai-quotes { margin: .4rem 0 0; padding-left: 1rem; font-size: .72rem; line-height: 1.45; }
 .ai-quotes small { color: oklch(.82 .02 250); }
+.comparison-ai { margin-top: 1.2rem; }
+.comparison-ai-product { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid oklch(1 0 0 / 12%); }
+.comparison-ai-product > h3 { margin: 0 0 .4rem; font-size: .9rem; }
