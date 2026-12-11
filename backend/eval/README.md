@@ -71,6 +71,17 @@ A fresh fetch produces new SHA-256s. Pages change, so live numbers are only comp
 | latency | deterministic: parse time only, with no network. AI: the full workflow, including repairs |
 | cost | AI only: estimated from token usage and the price table in `app/ai/providers.py` |
 
+## Results history
+
+All runs use the same 54 pages. Improvements below were found and checked on this set, so they are not independent validation.
+
+| File | Code | Deterministic requirement confusion (synthetic) |
+|---|---|---|
+| [results/REPORT.md](results/REPORT.md), [latest.json](results/latest.json) (baseline) | commit `3518cba` (price-threshold and negation fixes already applied) | contradicted → met 1, → unknown 1 |
+| [results/after-numeric-fix.md](results/after-numeric-fix.md), [.json](results/after-numeric-fix.json) | numeric requirement matching on top of `5407942` | contradicted → unknown 2 |
+
+The numeric change alters no extraction field metric. The keyword baseline only outputs `met`/`unknown`, so the number of correct `not_met` results it produces is not visible in this table.
+
 ## Not measured
 
 - **Review sentiment.** ANSME collects no review text, so no sentiment claim is evaluated or made.

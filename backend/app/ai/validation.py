@@ -39,6 +39,7 @@ from app.services.normalization import (
     contains_unnegated,
     currency_from_text,
 )
+from app.services.numeric_requirements import evaluate_requirement as evaluate_numeric_requirement
 
 __all__ = ["SourceDocument", "normalize_for_match", "sanitize_evidence", "validate_evidence"]
 
@@ -205,6 +206,7 @@ class _Tally:
 
 class _Checker:
     def __init__(self, source: SourceDocument) -> None:
+        self.raw_text = source.full_text
         self.source = source.normalized()
         self.issues: list[ValidationIssue] = []
         self.tally = _Tally()
@@ -327,6 +329,15 @@ def validate_evidence(evidence: ProductEvidence, source: SourceDocument) -> Vali
                         severity="warning")
             continue
         valid = c.valid_quotes(path, req.quotes)
+        numeric = evaluate_numeric_requirement(req.requirement, c.raw_text)
+        if numeric is not None:
+            # Numeric requirements are decided deterministically from the values in the
+            # content sent to the model; the model's status must agree with that.
+            needed = {"met": {"met"}, "not_met": {"not_met"}, "contradicted": {"unknown", "not_met"}}
+            ok = numeric in needed[req.status] and len(valid) >= (2 if req.status == "contradicted" else 1)
+            c.claim(path, ok, f"Numeric check of the listing values gives '{numeric}', "
+                              f"which does not support '{req.status}'.")
+            continue
         if req.status == "met":
             denial = _page_denial(c.source.all_text, req.requirement)
             ok = denial is None and any(_affirms(q.text, req.requirement) for q in valid)

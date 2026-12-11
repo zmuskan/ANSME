@@ -50,7 +50,7 @@ A dimension is used only when it can be assessed for **both** products. Missing 
 Specific cases:
 - If either review count is unknown, raw ratings are compared for both products. An unknown count is not penalised, and a known count is not rewarded.
 - A rating backed by fewer than 20 reviews (`LOW_REVIEW_COUNT`) always gets a warning in `decision.warnings`, even when the adjustment above cannot be applied.
-- Negation handling is a deterministic heuristic. A negator (not, no, non, without, isn't, …) up to three words before the match, in the same clause, cancels it, and so does a trailing denial within six words in the same clause ("is not supported", "not included", "not available"). A requirement whose words are both affirmed and denied in the listing does not count as matched. It does not understand language: numeric conflicts ("supports 120 kg" vs "maximum 100 kg") are not detected. A requirement can't be marked as must-have; requirements fit is a weighted factor, not a hard filter.
+- Negation handling is a deterministic heuristic. A negator (not, no, non, without, isn't, …) up to three words before the match, in the same clause, cancels it, and so does a trailing denial within six words in the same clause ("is not supported", "not included", "not available"). A requirement whose words are both affirmed and denied in the listing does not count as matched. It does not understand language. A requirement can't be marked as must-have; requirements fit is a weighted factor, not a hard filter.
 - A requirement score of 5.0 stored by older analyses as a "neutral" placeholder is ignored.
 - When the AI evidence layer is enabled (`AI_PROVIDER`), the single-product `requirement_match` can come from validated AI assessments instead of keyword matching. This is marked `requirement_method: "ai_validated"`, and `"lexical"` otherwise.
   - Score: `met / total × 10`.
@@ -59,7 +59,14 @@ Specific cases:
   - Anything unproven is `unknown`. Absence of a mention is never `not_met`.
   - If every requirement is `unknown`, the lexical result is kept.
   - Weights and the verdict rules are unchanged. See [ARCHITECTURE.md](ARCHITECTURE.md).
-- On the synthetic evaluation set, the lexical matcher first marked 1 `not_met` requirement (a trailing "is not supported") and 2 `contradicted` requirements as `met`. The trailing-denial and conflicting-text rules above fixed 2 of the 3. They were found on that same set, so treat the improvement as unconfirmed on new pages. The remaining case is a numeric conflict. See [eval/results/REPORT.md](eval/results/REPORT.md).
+- On the synthetic evaluation set, the lexical matcher first marked 1 `not_met` requirement (a trailing "is not supported") and 2 `contradicted` requirements as `met`. The trailing-denial and conflicting-text rules above fixed 2 of the 3. They were found on that same set, so treat the improvement as unconfirmed on new pages. The remaining case, a numeric conflict, is handled by numeric matching (below). That rule was also motivated by this case. See [eval/README.md § Results history](eval/README.md#results-history).
+- **Numeric requirements** ("minimum capacity 120 kg", "under 2 kg", "100-120 kg") are compared by value, not by keyword (`app/services/numeric_requirements.py`), in single-product analysis, comparison and AI validation.
+  - Units are converted within one dimension only.
+  - A requirement is matched only when every relevant stated value satisfies it.
+  - Missing, incompatible, ambiguous or conflicting values leave it unmatched (`unknown`). A value that contradicts it is `not_met`.
+  - When the requirement names a subject ("capacity"), only values in clauses mentioning that subject are used.
+  - With AI enabled, the model's status for a numeric requirement must agree with this deterministic result, or it is reset to `unknown`.
+  - Each numeric clause counts as one requirement item. Requirements without numbers are scored exactly as before.
 - Evidence completeness is reported, but it never breaks a tie. Using it would turn missing data into negative evidence.
 
 ### Close calls

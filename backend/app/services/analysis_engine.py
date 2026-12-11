@@ -42,6 +42,11 @@ from app.services.normalization import (
     normalize_currency,
     to_finite_float,
 )
+from app.services.numeric_requirements import (
+    evaluate_requirement as evaluate_numeric_requirement,
+    parse_constraints as parse_numeric_constraints,
+    requirement_clauses,
+)
 
 # --------------------------------------------------------------------------- #
 # Tunable constants
@@ -395,6 +400,9 @@ def _compute_requirement_match(
         rounded to one decimal place. When no usable requirement keywords are
         given, the score is ``None`` (not assessed) and both lists are empty.
     """
+    if parse_numeric_constraints(requirements or ""):
+        return _compute_mixed_requirement_match(title, description, requirements or "")
+
     keywords = _parse_requirements(requirements)
     if not keywords:
         return RequirementMatch(score=None, matched=[], unmatched=[])
@@ -411,6 +419,38 @@ def _compute_requirement_match(
 
     score = _round_score(len(matched) / len(keywords) * 10.0)
     return RequirementMatch(score=score, matched=matched, unmatched=unmatched)
+
+
+def _compute_mixed_requirement_match(
+    title: str | None, description: str | None, requirements: str
+) -> RequirementMatch:
+    """
+    Requirements containing numeric constraints ("minimum capacity 120 kg").
+
+    Each clause with a number and unit is one requirement item, compared by
+    value (``numeric_requirements``): it is matched only when the listing
+    states a satisfying, non-conflicting value. Missing, incompatible or
+    conflicting values leave it unmatched, exactly like a missing keyword.
+    Other clauses are tokenised into keywords as before.
+    """
+    numeric_text = "\n".join(part for part in (title, description) if isinstance(part, str))
+    corpus = _build_corpus(title, description)
+    items: list[tuple[str, bool]] = []
+    for clause in requirement_clauses(requirements):
+        status = evaluate_numeric_requirement(clause, numeric_text)
+        if status is not None:
+            if clause not in (label for label, _ in items):
+                items.append((clause, status == "met"))
+            continue
+        for keyword in _parse_requirements(clause):
+            if keyword not in (label for label, _ in items):
+                items.append((keyword, bool(corpus) and _keyword_in_text(keyword, corpus)))
+    if not items:
+        return RequirementMatch(score=None, matched=[], unmatched=[])
+    matched = [label for label, ok in items if ok]
+    unmatched = [label for label, ok in items if not ok]
+    return RequirementMatch(score=_round_score(len(matched) / len(items) * 10.0),
+                            matched=matched, unmatched=unmatched)
 
 
 def _build_explanation(

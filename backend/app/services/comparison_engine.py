@@ -79,6 +79,7 @@ from app.services.normalization import (
     to_finite_float,
     to_positive_float,
 )
+from app.services.numeric_requirements import evaluate_requirement as evaluate_numeric_requirement
 
 MODEL_NAME = "weighted_multi_factor_v1"
 
@@ -737,13 +738,14 @@ def _requirement_match(product: Mapping[str, Any]) -> dict[str, Any]:
 
     requirements = _as_text_list(product.get("requirements") or product.get("user_requirements"))
     product_text = _product_search_text(product)
+    numeric_text = "\n".join(_product_text_parts(product))
     if not requirements or not product_text:
         return {"score": None, "method": "unavailable", "matched": None,
                 "total": len(requirements) if requirements else None}
 
     matched_count = sum(
         1 for requirement in requirements
-        if _requirement_lexically_matches(requirement, product_text)
+        if _requirement_lexically_matches(requirement, product_text, numeric_text)
     )
     return {
         "score": matched_count / len(requirements),
@@ -753,10 +755,15 @@ def _requirement_match(product: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _requirement_lexically_matches(requirement: str, text: str) -> bool:
+def _requirement_lexically_matches(requirement: str, text: str, numeric_text: str | None = None) -> bool:
     normalized_requirement = _normalize_text(requirement)
     if not normalized_requirement:
         return False
+    # Numeric requirements ("minimum capacity 120 kg") are compared by value, not by
+    # keyword: only an explicit, non-conflicting satisfying value counts.
+    numeric_status = evaluate_numeric_requirement(requirement, numeric_text if numeric_text is not None else text)
+    if numeric_status is not None:
+        return numeric_status == "met"
     # Negated mentions ("not waterproof") are not evidence of a match.
     if contains_affirmed_only(re.escape(normalized_requirement), text):
         return True
@@ -767,6 +774,10 @@ def _requirement_lexically_matches(requirement: str, text: str) -> bool:
 
 
 def _product_search_text(product: Mapping[str, Any]) -> str:
+    return _normalize_text(" ".join(_product_text_parts(product)))
+
+
+def _product_text_parts(product: Mapping[str, Any]) -> list[str]:
     parts: list[str] = []
     for key in ("title", "description", "features", "attributes", "specifications",
                 "category", "brand"):
@@ -780,7 +791,7 @@ def _product_search_text(product: Mapping[str, Any]) -> str:
             )
         elif isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
             parts.extend(str(item) for item in value if isinstance(item, (str, int, float)))
-    return _normalize_text(" ".join(parts))
+    return parts
 
 
 def _as_text_list(value: Any) -> list[str]:
