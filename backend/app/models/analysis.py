@@ -124,6 +124,14 @@ class Analysis(Base):
         nullable=True,
     )
 
+    # Per-requirement results: {"summary": ..., "assessments": [...]} with
+    # each requirement's status, sources and evidence excerpts. NULL when no
+    # requirements were given and for rows saved before revision 0003.
+    requirement_results: Mapped[dict | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
     # Validated AI evidence, provenance and grounded explanation (no page
     # text). NULL for deterministic-only analyses and all pre-AI rows.
     ai_evidence: Mapped[dict | None] = mapped_column(

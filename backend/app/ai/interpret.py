@@ -20,6 +20,7 @@ from typing import Any
 
 from app.ai.schemas import EvidenceRecord, Quote
 from app.ai.validation import SourceDocument, normalize_for_match
+from app.services.analysis_engine import summarize_requirement_statuses
 from app.services.normalization import to_positive_float
 
 __all__ = ["apply_evidence", "evidence_summary", "requirement_analysis"]
@@ -37,9 +38,9 @@ def requirement_analysis(record: EvidenceRecord) -> dict[str, Any] | None:
     """
     Requirement fields in the analysis-engine format, from AI assessments.
 
-    ``requirement_match`` = met / total * 10. Requirements the listing does not
-    address count as not matched (as in the lexical matcher), and are listed
-    separately as ``unknown_requirements``. ``None`` when nothing was assessed.
+    ``requirement_match`` is scored like the deterministic matcher:
+    ``met / (met + not_met) * 10``; unknown and contradicted requirements are
+    excluded and listed separately. ``None`` when nothing was assessed.
 
     ``analyze_product`` does not take these totals as final: it merges
     ``ai_assessments`` with the deterministic statuses per requirement, so an AI
@@ -50,7 +51,7 @@ def requirement_analysis(record: EvidenceRecord) -> dict[str, Any] | None:
         return None
     met = [a.requirement for a in assessments if a.status == "met"]
     return {
-        "requirement_match": round(len(met) / len(assessments) * 10.0, 1),
+        "requirement_match": summarize_requirement_statuses([a.status for a in assessments])["score"],
         "requirements_assessed": True,
         "requirement_method": "ai_validated",
         "matched_requirements": met,
@@ -61,7 +62,13 @@ def requirement_analysis(record: EvidenceRecord) -> dict[str, Any] | None:
         "unknown_requirements": [a.requirement for a in assessments if a.status == "unknown"],
         # Per-requirement validated statuses, merged with the deterministic ones
         # by ``analysis_engine.merge_requirement_assessments``.
-        "ai_assessments": [{"requirement": a.requirement, "status": a.status} for a in assessments],
+        # The quotes have passed quote validation (they are in the cleaned
+        # record); they are shown as the AI's evidence for that requirement.
+        "ai_assessments": [
+            {"requirement": a.requirement, "status": a.status,
+             "quotes": [{"text": q.text, "location": q.location} for q in a.quotes]}
+            for a in assessments
+        ],
     }
 
 

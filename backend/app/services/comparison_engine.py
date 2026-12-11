@@ -513,8 +513,9 @@ def _score_dimensions(
             requirement_b,
             weight,
             weight,
-            "Share of stated requirements found in listing text (not verified "
-            "specification compliance).",
+            "Share of the evaluable stated requirements the listing meets; "
+            "unverified requirements are excluded (not verified specification "
+            "compliance).",
         )
     else:
         dims["requirements"] = _unavailable(
@@ -719,6 +720,13 @@ def _requirement_match(product: Mapping[str, Any]) -> dict[str, Any]:
                         "matched": None, "total": None}
 
     analysis = _nested_analysis(product)
+    summary = analysis.get("requirement_summary")
+    if isinstance(summary, Mapping) and summary.get("status") == "insufficient_evidence":
+        # The analysis looked and could not verify any requirement: unknown,
+        # which must not fall through to a count that scores it as unmet.
+        total = summary.get("total")
+        return {"score": None, "method": "insufficient_evidence", "matched": None,
+                "total": total if isinstance(total, int) else None}
     if analysis.get("requirements_assessed") is True:
         raw = to_finite_float(analysis.get("requirement_match"))
         if raw is not None and 0.0 <= raw <= 10.0:
@@ -729,6 +737,8 @@ def _requirement_match(product: Mapping[str, Any]) -> dict[str, Any]:
                 if isinstance(matched, list) and isinstance(unmatched, list)
                 else None
             )
+            if isinstance(summary, Mapping) and isinstance(summary.get("evaluated"), int):
+                total = summary["evaluated"]  # the score's denominator
             return {
                 "score": round(raw / 10.0, 4),
                 "method": "analysis_engine_lexical",

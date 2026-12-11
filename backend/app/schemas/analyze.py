@@ -75,6 +75,7 @@ class ComparisonAnalysisInput(BaseModel):
     matched_requirements: Optional[list[str]] = Field(default=None, max_length=50)
     unmatched_requirements: Optional[list[str]] = Field(default=None, max_length=50)
     review_sentiment: Optional[dict[str, Any]] = None
+    requirement_summary: Optional[dict[str, Any]] = None
 
 
 class ComparisonProductInput(BaseModel):

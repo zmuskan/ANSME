@@ -63,7 +63,10 @@ def lexical_requirement_status(title: str | None, description: str | None, requi
     """The lexical matcher scores keywords; it can only say "met" (every keyword
     found) or nothing. It never concludes not_met or contradicted."""
     result = analyze_product(title, description, None, None, requirements=requirement)
-    return "met" if result.get("requirement_match") == 10 else "unknown"
+    # "Every keyword found", from the counts: a score of 10 alone no longer
+    # implies it, because unverified keywords are excluded from the score.
+    summary = result.get("requirement_summary") or {}
+    return "met" if summary.get("total") and summary.get("met") == summary.get("total") else "unknown"
 
 
 def run_deterministic(row: dict) -> dict:

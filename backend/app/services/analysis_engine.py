@@ -215,9 +215,57 @@ class RequirementMatch(NamedTuple):
     score: float | None
     matched: list[str]
     unmatched: list[str]
-    #: Per item: requirement, method (numeric/keyword/phrase), status and the
-    #: sources that state it. Empty when supplied by ``requirement_override``.
+    #: Per item: requirement, method (numeric/keyword/phrase), status, the
+    #: sources that state it and short evidence excerpts from those sources.
     items: tuple[dict[str, Any], ...] = ()
+    #: Counts behind ``score`` (see ``summarize_requirement_statuses``).
+    summary: dict[str, Any] | None = None
+
+
+#: Requirement scoring (documented in SCORING.md):
+#:   satisfied   = items with status ``met``
+#:   unsatisfied = items with status ``not_met``
+#:   unverified  = everything else (``unknown``, ``contradicted``)
+#:   score       = satisfied / (satisfied + unsatisfied) * 10, one decimal
+#: Unverified items are excluded from the score instead of counting as
+#: failures; when nothing could be evaluated the score is ``None`` and the
+#: status is ``insufficient_evidence`` (never 0/10).
+REQUIREMENT_SCORE_FORMULA = "met / (met + not_met) * 10; unknown and contradicted excluded"
+
+
+def summarize_requirement_statuses(statuses: Sequence[str]) -> dict[str, Any]:
+    """Counts, score and status for a list of per-requirement statuses."""
+    total = len(statuses)
+    met = sum(1 for status in statuses if status == "met")
+    not_met = sum(1 for status in statuses if status == "not_met")
+    evaluated = met + not_met
+    if total == 0:
+        state = "not_requested"
+    elif evaluated == 0:
+        state = "insufficient_evidence"
+    else:
+        state = "assessed"
+    return {
+        "status": state,
+        "total": total,
+        "met": met,
+        "not_met": not_met,
+        "unverified": total - evaluated,
+        "evaluated": evaluated,
+        "score": _round_score(met / evaluated * 10.0) if evaluated else None,
+        "formula": REQUIREMENT_SCORE_FORMULA,
+    }
+
+
+def _scored_match(items: Sequence[dict[str, Any]]) -> RequirementMatch:
+    summary = summarize_requirement_statuses([item["status"] for item in items])
+    return RequirementMatch(
+        score=summary["score"],
+        matched=[item["requirement"] for item in items if item["status"] == "met"],
+        unmatched=[item["requirement"] for item in items if item["status"] != "met"],
+        items=tuple(items),
+        summary=summary,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -262,11 +310,18 @@ def analyze_product(
     Returns:
         A dictionary with the following keys:
 
-        * ``requirement_match`` (``float | None``): 0-10 share of the user's
-          requirement keywords found in the listing text, or ``None`` when no
-          requirements were given (unknown, not neutral).
-        * ``requirements_assessed`` (``bool``), ``matched_requirements`` and
-          ``unmatched_requirements`` (``list[str]``).
+        * ``requirement_match`` (``float | None``): ``met / (met + not_met)
+          * 10`` over the requirement items that could be evaluated. ``None``
+          when no requirements were given, or when none of them could be
+          evaluated (see ``requirement_summary["status"]``).
+        * ``requirement_summary`` (``dict``, when requirements were given):
+          status (``assessed`` / ``insufficient_evidence``), counts of met,
+          not_met and unverified items, and the score.
+        * ``requirement_assessments`` (``list``): one entry per requirement
+          item with its status, method, sources and evidence excerpts.
+        * ``requirements_assessed`` (``bool``: a score was computed),
+          ``matched_requirements`` and ``unmatched_requirements`` (``list[str]``;
+          "unmatched" includes unverified items).
         * ``rating_assessment`` (``dict``): the published rating and its tier.
         * ``review_sentiment`` (``dict``): always ``status="not_available"``
           because review text is not collected.
@@ -309,6 +364,8 @@ def analyze_product(
         extra["requirement_method"] = "lexical"
     if requirement_result.items:
         extra["requirement_assessments"] = [dict(item) for item in requirement_result.items]
+    if requirement_result.summary is not None and requirement_result.summary["total"]:
+        extra["requirement_summary"] = dict(requirement_result.summary)
     return {
         **extra,
         "requirement_match": requirement_result.score,
@@ -381,10 +438,13 @@ def merge_requirement_assessments(
     * both definite and equal: that status;
     * both definite and different: ``unknown``, recorded as a conflict.
 
-    Returns the requirement match (score = met / requirements * 10) and the
-    extra analysis keys: status lists and per-requirement provenance.
+    Returns the requirement match (scored like the deterministic matcher:
+    ``met / (met + not_met) * 10``, unverified excluded) and the extra
+    analysis keys: status lists and per-requirement provenance and evidence.
+    AI evidence is shown only for an AI status that was used or agreed with.
     """
     rows: list[dict[str, Any]] = []
+    ai_quotes = _ai_quotes(override)
     for requirement, ai_status in _ai_statuses(override):
         deterministic = assess_requirement(requirement, title=title, description=description,
                                            specifications=specifications)
@@ -397,16 +457,21 @@ def merge_requirement_assessments(
             status, decided_by = det_status, "both"
         else:
             status, decided_by = "unknown", "conflict"
+        evidence = [dict(item, origin="deterministic") for item in deterministic["evidence"]]
+        if decided_by in ("ai", "both", "conflict"):
+            evidence += [dict(quote, origin="ai") for quote in ai_quotes.get(requirement, [])]
         rows.append({
             "requirement": requirement, "status": status, "decided_by": decided_by,
+            "method": deterministic["method"] if decided_by in ("deterministic", "none") else "ai_validated",
+            "sources": deterministic["sources"],
+            "evidence": evidence,
             "deterministic": {"status": det_status, "method": deterministic["method"],
                               "sources": deterministic["sources"]},
             "ai": {"status": ai_status},
         })
     if not rows:
         return RequirementMatch(score=None, matched=[], unmatched=[]), {}
-    matched = [row["requirement"] for row in rows if row["status"] == "met"]
-    unmatched = [row["requirement"] for row in rows if row["status"] != "met"]
+    result = _scored_match(rows)
 
     def having(st: str) -> list[str]:
         return [row["requirement"] for row in rows if row["status"] == st]
@@ -418,8 +483,21 @@ def merge_requirement_assessments(
         "conflicting_requirements": [row["requirement"] for row in rows if row["decided_by"] == "conflict"],
         "requirement_assessments": rows,
     }
-    score = _round_score(len(matched) / len(rows) * 10.0)
-    return RequirementMatch(score=score, matched=matched, unmatched=unmatched), extra
+    return result, extra
+
+
+def _ai_quotes(override: Mapping[str, Any]) -> dict[str, list[dict[str, str]]]:
+    """Validated AI quotes per requirement, as {source, text} excerpts."""
+    quotes: dict[str, list[dict[str, str]]] = {}
+    for item in override.get("ai_assessments") or []:
+        if not isinstance(item, Mapping) or not item.get("requirement"):
+            continue
+        for quote in item.get("quotes") or []:
+            if isinstance(quote, Mapping) and isinstance(quote.get("text"), str) and quote["text"].strip():
+                quotes.setdefault(str(item["requirement"]), []).append(
+                    {"source": str(quote.get("location") or "page_text"),
+                     "text": _clip(quote["text"])})
+    return quotes
 
 
 def assess_requirement(
@@ -449,8 +527,14 @@ def assess_requirement(
     sources = [name for name in REQUIREMENT_SOURCES
                if any(name in item["sources"] for item in match.items)]
     methods = sorted({item["method"] for item in match.items})
+    evidence: list[dict[str, str]] = []
+    for item in match.items:
+        for excerpt in item.get("evidence", []):
+            if excerpt not in evidence:
+                evidence.append(excerpt)
     return {"requirement": requirement, "status": status, "method": "+".join(methods) or None,
-            "sources": sources, "items": [dict(item) for item in match.items]}
+            "sources": sources, "evidence": evidence[:MAX_EVIDENCE_EXCERPTS],
+            "items": [dict(item) for item in match.items]}
 
 
 # --------------------------------------------------------------------------- #
@@ -568,9 +652,12 @@ def _compute_requirement_match(
         requirements: Free-text user requirements, if any.
 
     Returns:
-        A ``RequirementMatch`` whose ``score`` is ``matched / total * 10``
-        rounded to one decimal place. When no usable requirement keywords are
-        given, the score is ``None`` (not assessed) and both lists are empty.
+        A ``RequirementMatch`` scored by ``summarize_requirement_statuses``:
+        ``met / (met + not_met) * 10`` over the items that could be evaluated.
+        When no usable requirement keywords are given, the score is ``None``
+        (not assessed) and both lists are empty; when none could be
+        evaluated, the score is ``None`` and the summary says
+        ``insufficient_evidence``.
     """
     if parse_numeric_constraints(requirements or ""):
         return _compute_mixed_requirement_match(title, description, requirements or "", specifications)
@@ -581,11 +668,7 @@ def _compute_requirement_match(
 
     sources = _requirement_sources(title, description, specifications)
     corpus = _build_corpus(title, description, specifications)
-    items = tuple(_keyword_item(keyword, corpus, sources) for keyword in keywords)
-    matched = [item["requirement"] for item in items if item["status"] == "met"]
-    unmatched = [item["requirement"] for item in items if item["status"] != "met"]
-    score = _round_score(len(matched) / len(keywords) * 10.0)
-    return RequirementMatch(score=score, matched=matched, unmatched=unmatched, items=items)
+    return _scored_match([_keyword_item(keyword, corpus, sources) for keyword in keywords])
 
 
 def _requirement_sources(
@@ -614,23 +697,53 @@ def _keyword_item(keyword: str, corpus: str, sources: list[tuple[str, str]]) -> 
     """A keyword or phrase item. Its status comes from all sources together, so
     a denial in any source cancels it; ``sources`` lists where it is stated."""
     met = bool(corpus) and _keyword_in_text(keyword, corpus)
+    stating = [(name, text) for name, text in sources if met and _keyword_in_text(keyword, _normalise_text(text))]
     return {
         "requirement": keyword,
         "method": "phrase" if keyword in _PHRASE_BY_LABEL else "keyword",
         "status": "met" if met else "unknown",
-        "sources": [name for name, text in sources if met and _keyword_in_text(keyword, _normalise_text(text))],
+        "sources": [name for name, _ in stating],
+        "evidence": _excerpts(stating, lambda segment: _keyword_in_text(keyword, _normalise_text(segment))),
     }
 
 
 def _numeric_item(clause: str, status: str, sources: list[tuple[str, str]]) -> dict[str, Any]:
     """A numeric item. ``sources`` lists every source with a comparable value,
     including conflicting ones, so an "unknown" can be traced to its cause."""
+    stating = [(name, text) for name, text in sources if states_comparable_value(clause, text)]
     return {
         "requirement": clause,
         "method": "numeric",
         "status": status,
-        "sources": [name for name, text in sources if states_comparable_value(clause, text)],
+        "sources": [name for name, _ in stating],
+        "evidence": _excerpts(stating, lambda segment: states_comparable_value(clause, segment)),
     }
+
+
+MAX_EVIDENCE_EXCERPTS = 3
+MAX_EXCERPT_CHARS = 200
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def _clip(text: str) -> str:
+    text = re.sub(r"\s+", " ", text).strip()
+    return text if len(text) <= MAX_EXCERPT_CHARS else text[: MAX_EXCERPT_CHARS - 1].rstrip() + "…"
+
+
+def _excerpts(stating: Sequence[tuple[str, str]], states: Any) -> list[dict[str, str]]:
+    """The first segment of each stating source (a specification line, a
+    description sentence, the title) for which ``states(segment)`` holds."""
+    found: list[dict[str, str]] = []
+    for name, text in stating:
+        segments = text.split("\n") if name == "specifications" else (
+            _SENTENCE_SPLIT_RE.split(text) if name == "description" else [text])
+        for segment in segments:
+            if segment.strip() and states(segment):
+                found.append({"source": name, "text": _clip(segment)})
+                break
+        if len(found) >= MAX_EVIDENCE_EXCERPTS:
+            break
+    return found
 
 
 def _compute_mixed_requirement_match(
@@ -642,8 +755,9 @@ def _compute_mixed_requirement_match(
 
     Each clause with a number and unit is one requirement item, compared by
     value (``numeric_requirements``): it is matched only when the listing
-    states a satisfying, non-conflicting value. Missing, incompatible or
-    conflicting values leave it unmatched, exactly like a missing keyword.
+    states a satisfying, non-conflicting value, ``not_met`` when every stated
+    value contradicts it, and unverified (excluded from the score) when values
+    are missing, incompatible or conflicting.
     Other clauses are tokenised into keywords as before.
     """
     sources = _requirement_sources(title, description, specifications)
@@ -661,10 +775,7 @@ def _compute_mixed_requirement_match(
                 items.append(_keyword_item(keyword, corpus, sources))
     if not items:
         return RequirementMatch(score=None, matched=[], unmatched=[])
-    matched = [item["requirement"] for item in items if item["status"] == "met"]
-    unmatched = [item["requirement"] for item in items if item["status"] != "met"]
-    return RequirementMatch(score=_round_score(len(matched) / len(items) * 10.0),
-                            matched=matched, unmatched=unmatched, items=tuple(items))
+    return _scored_match(items)
 
 
 def _build_explanation(
@@ -695,7 +806,10 @@ def _build_explanation(
     # 1. Requirement suitability.
     matched = requirement_result.matched
     unmatched = requirement_result.unmatched
-    if matched:
+    summary = requirement_result.summary
+    if summary is not None and summary["total"]:
+        sentences.extend(_requirement_sentences(requirement_result.items, summary))
+    elif matched:
         sentences.append(
             f"This product appears suitable for users prioritizing {_join_natural(matched)}."
         )
@@ -745,6 +859,23 @@ def _build_explanation(
 # --------------------------------------------------------------------------- #
 # Internal utilities
 # --------------------------------------------------------------------------- #
+
+
+def _requirement_sentences(items: Sequence[dict[str, Any]], summary: Mapping[str, Any]) -> list[str]:
+    met = [item["requirement"] for item in items if item["status"] == "met"]
+    not_met = [item["requirement"] for item in items if item["status"] == "not_met"]
+    unverified = [item["requirement"] for item in items if item["status"] not in ("met", "not_met")]
+    sentences: list[str] = []
+    if met:
+        sentences.append(f"This product appears suitable for users prioritizing {_join_natural(met)}.")
+    if not_met:
+        sentences.append(f"The listing states values that do not meet {_join_natural(not_met)}.")
+    if unverified:
+        sentences.append(f"The listing does not clearly confirm {_join_natural(unverified)}, "
+                         "so these were not counted for or against it.")
+    if summary["status"] == "insufficient_evidence":
+        sentences.append("There is not enough evidence in the listing to score the stated requirements.")
+    return sentences
 
 
 def _describe_rating(rating: float | None) -> str:

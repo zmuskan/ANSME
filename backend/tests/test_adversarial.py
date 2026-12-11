@@ -256,7 +256,10 @@ class NegationTests(unittest.TestCase):
             price=10000, rating=4.2, requirements="waterproof gaming", price_currency="INR",
         )
         self.assertEqual(positive["requirement_match"], 10.0)
-        self.assertEqual(negated["requirement_match"], 0.0)
+        # A denial never satisfies a requirement; with nothing verifiable the
+        # score is "insufficient evidence", not 0/10.
+        self.assertIsNone(negated["requirement_match"])
+        self.assertEqual(negated["requirement_summary"]["unverified"], 2)
         self.assertEqual(negated["matched_requirements"], [])
 
     def test_product_denying_a_feature_does_not_beat_one_that_has_it(self) -> None:
@@ -412,7 +415,11 @@ class ConflictingRequirementTextTests(unittest.TestCase):
     def test_lexical_single_product_match_ignores_conflicting_text(self):
         text = "Sturdy shell for hikers. The shell is breathable. Note: not breathable in humid weather."
         result = analyze_product("Trail shell", text, None, None, requirements="breathable")
-        self.assertEqual(result["requirement_match"], 0.0)
+        # Affirmed and denied: unverified, so not scored (was 0.0 before
+        # unverified items were excluded from the score).
+        self.assertEqual(result["matched_requirements"], [])
+        self.assertIsNone(result["requirement_match"])
+        self.assertEqual(result["requirement_summary"]["status"], "insufficient_evidence")
 
     def test_comparison_requirement_ignores_conflicting_text(self):
         from app.services.comparison_engine import _requirement_lexically_matches

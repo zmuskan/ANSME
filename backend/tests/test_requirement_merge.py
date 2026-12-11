@@ -65,7 +65,8 @@ class MergeRuleTests(unittest.TestCase):
 
     def test_both_unknown_stays_unknown(self) -> None:
         match, extra = merged(("massage function", "unknown"))
-        self.assertEqual(match.score, 0.0)
+        self.assertIsNone(match.score)  # nothing evaluable (was 0.0)
+        self.assertEqual(match.summary["status"], "insufficient_evidence")
         self.assertEqual(extra["unknown_requirements"], ["massage function"])
         self.assertEqual(row(extra, "massage function")["decided_by"], "none")
 
@@ -100,7 +101,9 @@ class AnalyzeProductMergeTests(unittest.TestCase):
         override["requirement_match"] = 3.3  # the AI-only total is not used
         result = analyze_product(TITLE, DESCRIPTION, None, None, requirements="ignored here",
                                  requirement_override=override, specifications=SPECS)
-        self.assertEqual(result["requirement_match"], 6.7)
+        # 2 met, headrest unverified: 2 of 2 evaluated (was 6.7).
+        self.assertEqual(result["requirement_match"], 10.0)
+        self.assertEqual(result["requirement_summary"]["unverified"], 1)
         self.assertEqual(result["matched_requirements"], ["supports at least 100 kg", "lumbar support"])
         self.assertEqual(result["unmatched_requirements"], ["headrest"])
         self.assertEqual(result["requirement_method"], "ai_validated")
@@ -125,10 +128,17 @@ class ValidatorsStillApplyTests(unittest.TestCase):
         class Record:  # minimal stand-in: only ``evidence`` is read
             evidence = ProductEvidence.model_validate(valid_payload())
         analysis = requirement_analysis(Record())
-        self.assertEqual(analysis["ai_assessments"],
+        self.assertEqual([{k: a[k] for k in ("requirement", "status")} for a in analysis["ai_assessments"]],
                          [{"requirement": "keeps drinks cold", "status": "met"},
                           {"requirement": "dishwasher safe", "status": "not_met"},
                           {"requirement": "insulated straw", "status": "unknown"}])
+        # The validated quotes travel with each assessment (shown as AI evidence).
+        expected = {a.requirement: [{"text": q.text, "location": q.location} for q in a.quotes]
+                    for a in Record.evidence.requirements}
+        for item in analysis["ai_assessments"]:
+            self.assertEqual(item["quotes"], expected[item["requirement"]])
+        # 1 met, 1 not met, 1 unknown: 5.0 (unknown excluded).
+        self.assertEqual(analysis["requirement_match"], 5.0)
 
 
 if __name__ == "__main__":

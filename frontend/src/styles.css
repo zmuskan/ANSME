@@ -593,3 +593,21 @@
 .comparison-ai { margin-top: 1.2rem; }
 .comparison-ai-product { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid oklch(1 0 0 / 12%); }
 .comparison-ai-product > h3 { margin: 0 0 .4rem; font-size: .9rem; }
+/* Per-requirement results (MET / NOT MET / UNKNOWN). */
+.requirement-results h2 { display: flex; align-items: center; gap: .4rem; }
+.requirement-results h2 svg { width: 1rem; height: 1rem; }
+.requirement-list { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .6rem; }
+.requirement-row { padding: .6rem .7rem; border: 1px solid oklch(1 0 0 / 12%); border-radius: 6px; }
+.requirement-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.requirement-status { font-size: .68rem; font-weight: 700; letter-spacing: .04em; padding: .1rem .45rem; border-radius: 4px; border: 1px solid currentColor; }
+.requirement-status.status-met { color: var(--neon-lime); }
+.requirement-status.status-not_met { color: oklch(.72 .19 15); }
+.requirement-status.status-unknown { color: oklch(.82 .02 250); }
+.requirement-note { margin: .3rem 0 0; font-size: .72rem; color: oklch(.82 .02 250); }
+.requirement-evidence { margin: .35rem 0 0; padding-left: 1rem; font-size: .72rem; line-height: 1.45; }
+.requirement-evidence small { color: oklch(.82 .02 250); }
+.comparison-requirements h3 { margin: .8rem 0 0; font-size: .9rem; }
+.requirement-score-value { display: inline-flex; flex-direction: column; gap: .1rem; }
+.requirement-coverage { font-size: .74rem; color: oklch(.86 .02 250); }
+.requirement-coverage.limited { color: oklch(.85 .15 80); font-weight: 600; }
+.requirement-coverage-note { margin: .4rem 0; padding: .45rem .6rem; border-left: 3px solid oklch(.85 .15 80); font-size: .74rem; line-height: 1.45; }

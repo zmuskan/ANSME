@@ -51,8 +51,15 @@ export interface EvidenceCompleteness {
 }
 
 export interface ProductAnalysis {
-  /** 0-10 lexical coverage of stated requirements; null when none were given. */
+  /**
+   * 0-10: met / (met + not met) over the requirements that could be evaluated.
+   * null when none were given or none could be evaluated (see requirement_summary).
+   */
   requirement_match: number | null;
+  /** Counts and status ("assessed" | "insufficient_evidence"); parsed by buildRequirementView. */
+  requirement_summary?: unknown;
+  /** One entry per requirement: status, sources, evidence excerpts. */
+  requirement_assessments?: unknown;
   requirements_assessed?: boolean;
   matched_requirements?: string[];
   unmatched_requirements?: string[];
@@ -201,6 +208,8 @@ export interface AnalyticsSummary {
 export interface HistoryAnalysis extends HistoryRecord {
   /** Stored AI evidence (with a nested `explanation`), or null/absent. */
   ai_evidence?: unknown;
+  /** Stored per-requirement results ({ summary, assessments }); null for older analyses. */
+  requirement_results?: unknown;
   brand: string | null;
   price_raw?: string | null;
   price_currency?: string | null;

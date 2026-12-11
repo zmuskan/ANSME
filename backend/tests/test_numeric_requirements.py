@@ -154,11 +154,16 @@ class SingleProductWorkflowTests(unittest.TestCase):
 
     def test_conflicting_listing_is_not_met(self):
         result = self.analyse("capacity 120 kg", "Capacity 120 kg. Capacity 100 kg when reclined.")
-        self.assertEqual(result["requirement_match"], 0.0)
+        # Conflicting values: never met, and not scored as a failure either.
+        self.assertEqual(result["matched_requirements"], [])
+        self.assertIsNone(result["requirement_match"])
+        self.assertEqual(result["requirement_summary"]["status"], "insufficient_evidence")
 
     def test_response_shape_and_non_numeric_scores_unchanged(self):
         result = self.analyse("gaming camera battery", "Gaming phone with camera")
-        self.assertEqual(result["requirement_match"], 6.7)
+        # "battery" is unverified, so it is excluded: 2 of 2 evaluated (was 6.7).
+        self.assertEqual(result["requirement_match"], 10.0)
+        self.assertEqual(result["requirement_summary"]["unverified"], 1)
         self.assertEqual(result["matched_requirements"], ["gaming", "camera"])
         self.assertEqual(result["requirement_method"], "lexical")
 

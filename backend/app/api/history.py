@@ -130,6 +130,10 @@ def get_history_item(
         "evidence_completeness": _completeness(analysis),
         # NULL for deterministic-only and all pre-AI analyses.
         "ai_evidence": analysis.ai_evidence,
+        # NULL when no requirements were given and for analyses saved before
+        # per-requirement results were stored (requirement_match still holds
+        # the score those rows were given at the time).
+        "requirement_results": analysis.requirement_results,
         "score_breakdown": analysis.score_breakdown or {},
         "processing_time_ms": analysis.processing_time_ms,
         "sources_analyzed": analysis.sources_analyzed,

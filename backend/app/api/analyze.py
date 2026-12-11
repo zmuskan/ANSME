@@ -244,7 +244,18 @@ def _build_analysis_data(
         "review_count": product.get("review_count"),
         "category": product.get("category", "Other"),
         "ai_evidence": _ai_evidence_for_storage(product),
+        "requirement_results": _requirement_results_for_storage(analysis_details),
     }
+
+
+def _requirement_results_for_storage(analysis: dict[str, Any]) -> dict[str, Any] | None:
+    """Per-requirement statuses, sources and evidence excerpts, or None when
+    no requirements were given."""
+    summary = analysis.get("requirement_summary")
+    assessments = analysis.get("requirement_assessments")
+    if not summary and not assessments:
+        return None
+    return {"summary": summary, "assessments": assessments or []}
 
 
 def _ai_evidence_for_storage(product: dict[str, Any]) -> dict[str, Any] | None:

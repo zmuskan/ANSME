@@ -86,7 +86,10 @@ class AnalyzeWithAITests(unittest.TestCase):
         result, provider = self.analyze(extracted(), [valid_payload(), EXPLANATION])
         analysis = result["analysis"]
         self.assertEqual(analysis["requirement_method"], "ai_validated")
-        self.assertEqual(analysis["requirement_match"], 3.3)  # 1 met of 3
+        # 1 met, 1 not met, 1 unknown: met / (met + not_met) = 5.0 (was 3.3,
+        # when the unknown counted as a failure).
+        self.assertEqual(analysis["requirement_match"], 5.0)
+        self.assertEqual(analysis["requirement_summary"]["unverified"], 1)
         self.assertEqual(analysis["denied_requirements"], ["dishwasher safe"])
         self.assertEqual(analysis["unknown_requirements"], ["insulated straw"])
         self.assertEqual(result["ai_evidence"]["outcome"], "validated")

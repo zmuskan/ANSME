@@ -54,7 +54,9 @@ class SpecificationSourceTests(unittest.TestCase):
         self.assertEqual(result["requirement_match"], 10.0)
         self.assertEqual(result["requirement_assessments"],
                          [{"requirement": "in stock", "method": "phrase", "status": "met",
-                           "sources": ["specifications"]}])
+                           "sources": ["specifications"],
+                           "evidence": [{"source": "specifications",
+                                         "text": "Availability: In stock (22 available)"}]}])
 
 
 class UnitTests(unittest.TestCase):

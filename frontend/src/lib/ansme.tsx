@@ -9,6 +9,8 @@ import { deleteHistoryRecords } from "@/lib/history-actions";
 import { AiEvidencePanel } from "@/components/ai-evidence-panel";
 import { buildAiPanel } from "@/lib/ai-evidence";
 import { comparisonEvidenceFor } from "@/lib/comparison-evidence";
+import { RequirementResults, RequirementScore } from "@/components/requirement-results";
+import { buildRequirementView, requirementCoverageDiffers, requirementFieldsFromHistory, requirementScore, requirementScoreLabel } from "@/lib/requirement-results";
 import { signInAsGuest, signInWithGoogle, useAuth } from "@/lib/auth";
 import authAsset from "@/assets/01_auth_background.mp4";
 import authWebmAsset from "@/assets/01_auth_background.webm";
@@ -489,6 +491,8 @@ export function ResultScreen() {
         <Info title="The catches" items={result.analysis.cons} />
       </div>
 
+      <RequirementResults analysis={result.analysis} />
+
       <AiEvidencePanel product={result} />
 
       <section className="result-section score-breakdown">
@@ -545,7 +549,7 @@ export function ResultScreen() {
           <p><span>Rating</span>{result.rating === null ? "Unavailable" : `${result.rating}/5`}</p>
           <p><span>Review count</span>{result.review_count === null ? "Unavailable" : result.review_count.toLocaleString()}</p>
           <p><span>Sources analyzed</span>{result.sources_analyzed}</p>
-          <p><span>Requirements match</span>{result.analysis.requirement_match === null ? "Not assessed (no requirements given)" : `${result.analysis.requirement_match}/10`}</p>
+          <p><span>Requirements match</span>{buildRequirementView(result.analysis).kind === "not_requested" ? "Not assessed (no requirements given)" : <RequirementScore view={buildRequirementView(result.analysis)} />}</p>
           <p><span>Review sentiment</span>{result.analysis.review_sentiment?.status === "assessed" && result.analysis.review_sentiment.score !== null ? `${Math.round(result.analysis.review_sentiment.score * 100)}% positive` : "Not assessed — review text is not collected"}</p>
           {result.evidence_completeness && <p><span>Listing data completeness</span>{Math.round(result.evidence_completeness.score * 100)}%{result.evidence_completeness.missing.length > 0 ? ` · missing: ${result.evidence_completeness.missing.join(", ").replaceAll("_", " ")}` : ""}</p>}
           {result.analysis.risk_flags.length > 0 && <p><span>Risk flags</span>{result.analysis.risk_flags.join(", ")}</p>}
@@ -685,8 +689,10 @@ export function ComparisonScreen() {
   const sharedCurrency = pricesComparable ? products[0]?.price_currency : null;
   const hasRequirements = request.requirements.trim().length > 0;
   const hasRatings = products.some((product) => product.rating !== null);
-  const hasRequirementMatch = hasRequirements && products.some((product) => typeof product.analysis.requirement_match === "number");
-  const requirementText = (product: SuccessfulProduct) => product.analysis.requirement_match === null ? "Not assessed" : `${product.analysis.requirement_match}/10`;
+  const requirementViews = products.map((product) => buildRequirementView(product.analysis));
+  const hasRequirementMatch = hasRequirements && requirementViews.some((view) => view.kind !== "not_requested");
+  const requirementText = (product: SuccessfulProduct) => requirementScoreLabel(buildRequirementView(product.analysis));
+  const selectedRequirementScore = (product: SuccessfulProduct) => requirementScore(buildRequirementView(product.analysis));
 
   const breakdownAdvantage = selected
     ? Object.entries(selected.score_breakdown).map(([label, value]) => ({
@@ -703,8 +709,8 @@ export function ComparisonScreen() {
       ? `The alternative has the higher published rating (${runnerUp.rating}/5 vs ${selected.rating}/5).`
       : pricesComparable && cheapest === runnerUp
         ? `The alternative costs less (${formatPrice(runnerUp.price, runnerUp.price_currency)}).`
-        : hasRequirementMatch && runnerUp.analysis.requirement_match !== null && selected.analysis.requirement_match !== null && runnerUp.analysis.requirement_match > selected.analysis.requirement_match
-          ? `The alternative matches your stated requirements better (${runnerUp.analysis.requirement_match}/10 vs ${selected.analysis.requirement_match}/10).`
+        : hasRequirementMatch && selectedRequirementScore(runnerUp) !== null && selectedRequirementScore(selected) !== null && selectedRequirementScore(runnerUp)! > selectedRequirementScore(selected)!
+          ? `The alternative meets a higher share of the requirements that could be checked (${requirementText(runnerUp)} vs ${requirementText(selected)}).`
           : runnerUp.analysis.pros[0]
             ? `The alternative's available product details mention: ${runnerUp.analysis.pros[0]}.`
             : null
@@ -726,7 +732,7 @@ export function ComparisonScreen() {
       <div className={`comparison-verdict${undecided ? " undecided" : ""}`}>
         <div><span>{tied ? pairwiseComplete ? "No clear pairwise leader" : "The scores are tied" : budgetUnverified ? "The budget currency could not be matched to every price" : insufficientData ? "The scoring data is incomplete" : "Deterministic ANSME recommendation"}</span><h1>{banner}</h1></div>
         {selected && <p>{selected.title} · {selected.verdict} · {selected.overall_score.toFixed(1)}/10</p>}
-        {hasRequirements && <p>Requirements match is measured from listing text. It is one factor in the head-to-head ranking, but it does not change each product's overall score.</p>}
+        {hasRequirements && <p>Requirements are checked against each listing's title, description and specifications. Unverified requirements are not counted for or against a product. The match is one factor in the head-to-head ranking, but it does not change each product's overall score.</p>}
         {tied
           ? <p>There is no unique leader from the available score, rating, and comparable-price data. Review the trade-offs below before choosing.</p>
           : budgetUnverified
@@ -778,14 +784,22 @@ export function ComparisonScreen() {
                   ? `${Math.round(completeness.score * 100)}%${completeness.missing.length ? ` · missing: ${completeness.missing.join(", ").replaceAll("_", " ")}` : ""}`
                   : "Unavailable"}</td>;
               })}</tr>
-              {hasRequirementMatch && <tr><th scope="row">Requirements match</th>{products.map((product, index) => <td key={`${product.url}-requirements-${index}`}>{requirementText(product)}</td>)}</tr>}
+              {hasRequirementMatch && <tr><th scope="row">Requirements match</th>{products.map((product, index) => <td key={`${product.url}-requirements-${index}`}><RequirementScore view={buildRequirementView(product.analysis)} /></td>)}</tr>}
             </tbody>
           </table>
         </div>
         {products.some((product) => product.price !== null) && (pricesComparable && cheapest && priciest && priceSpread !== null
           ? <p className="price-difference">Price spread: <strong>{formatPrice(priceSpread, sharedCurrency)}</strong>{priceSpread > 0 && priciest.price! > 0 && ` (${(priceSpread / priciest.price! * 100).toFixed(1)}% of the higher price)`}. Lowest listed: {cheapest.title || cheapest.url}.</p>
           : <p className="empty-state">Price differences are omitted because both prices and their currencies are not verified as comparable.</p>)}
-          {hasRequirementMatch && <p className="empty-state">Requirements match is a lexical comparison against the available product listing text, not verified specification compliance. It is weighed in the head-to-head ranking, not in the overall score.</p>}
+          {hasRequirementMatch && <p className="empty-state">Requirements match = met ÷ (met + not met) over the requirements each listing confirms or rules out; it is not verified specification compliance. It is weighed in the head-to-head ranking, not in the overall score.</p>}
+          {hasRequirementMatch && requirementCoverageDiffers(requirementViews) && <p className="requirement-coverage-note" role="note">These requirement scores rest on different numbers of checked requirements, so they are not like for like: {products.map((product) => `${product.title || product.url} ${requirementText(product)}`).join("; ")}.</p>}
+          {hasRequirementMatch && <details className="secondary-metadata comparison-requirements">
+            <summary>Requirement results by product</summary>
+            {products.map((product, index) => <div key={`${product.url}-req-${index}`}>
+              <h3>{product.title || product.url}</h3>
+              <RequirementResults analysis={product.analysis} />
+            </div>)}
+          </details>}
         </section>
 
       <section className="winner">
@@ -921,6 +935,7 @@ export function HistoryScreen() {
         analysis: {
           ...(analysis.review_sentiment ? { review_sentiment: analysis.review_sentiment } : {}),
           requirement_match: analysis.requirement_match ?? null,
+          ...requirementFieldsFromHistory(analysis),
           pros: analysis.pros ?? [],
           cons: analysis.cons ?? [],
           risk_flags: analysis.risk_flags ?? [],
