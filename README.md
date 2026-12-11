@@ -42,6 +42,18 @@ AI_PROVIDER=anthropic     # default model claude-opus-5-5 (AI_MODEL), AI_EFFORT=
 
 For a local or self-hosted model, set `AI_PROVIDER=openai_compatible` together with
 `OPENAI_COMPAT_BASE_URL`, `OPENAI_COMPAT_MODEL` and, if needed, `OPENAI_COMPAT_API_KEY`.
+
+A local model served by [Ollama](https://ollama.com) works through the same provider, with no API cost:
+
+```sh
+# Ollama's default context is 4096 tokens, too small for the extraction prompt.
+# Create a 16k-context alias of an installed model (no download):
+printf 'FROM llama3.2:latest\nPARAMETER num_ctx 16384\n' > Modelfile && ollama create ansme-llama3.2-16k -f Modelfile
+AI_PROVIDER=openai_compatible
+OPENAI_COMPAT_BASE_URL=http://127.0.0.1:11434/v1
+OPENAI_COMPAT_MODEL=ansme-llama3.2-16k:latest
+AI_MAX_CONTENT_CHARS=24000 AI_MAX_OUTPUT_TOKENS=4096 AI_TIMEOUT_SECONDS=300
+```
 For tracing, set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`. Traces carry metadata only, never page text.
 All the settings are listed in [`backend/.env.example`](backend/.env.example).
 
@@ -49,7 +61,7 @@ When enabled, `/analyze` results gain two fields:
 - `ai_evidence`: the outcome, the validated claims with quotes, the validation statistics, the per-field precedence decisions and provenance.
 - `ai_explanation`: sentences that each cite evidence.
 
-The same data is stored in the nullable `analyses.ai_evidence` column.
+The same data is stored in the nullable `analyses.ai_evidence` column. The frontend shows it in an **AI evidence check** panel on the result page. Each claim appears with its source quote, and the AI-written explanation is labelled separately from the deterministic verdict. When AI is off, nothing is shown. See [frontend/README.md](frontend/README.md#ai-evidence-panel).
 
 ### MCP
 
@@ -61,4 +73,10 @@ cd backend && python -m app.mcp_server     # stdio; tools: analyze_product_url, 
 
 The dataset has 54 labelled pages: 26 synthetic adversarial fixtures and 28 live Shopify product pages. Live HTML is git-ignored; only URLs, hashes and labels are committed.
 
-The deterministic extractor has been measured. The AI-assisted extractor has **not been run yet**, because it needs credentials and an approved budget. Current numbers and caveats are in [backend/eval/results/REPORT.md](backend/eval/results/REPORT.md).
+The deterministic extractor has been measured. Current numbers and caveats are in [backend/eval/results/REPORT.md](backend/eval/results/REPORT.md).
+
+A reviewed gold subset has 34 product pages from 11 stores, with labels checked by the assistant but not yet by a human. Both extractors are scored on it with the same metrics; see [backend/eval/results/gold/](backend/eval/results/gold/).
+
+The AI-assisted path has been measured only with a free local model: llama3.2 3B Q4 via Ollama, on an RTX 3050 6 GB laptop GPU. It is too small for the strict evidence schema: 20 of 34 extractions failed validation. Its claims were 91.5% verbatim-quoted, and no requirement status was confidently wrong ([local report](backend/eval/results/gold/local/REPORT.md)).
+
+**The Anthropic (Claude) evaluation has not been run.** It needs credentials and an approved budget. The harness is ready, with a hard per-call cost cap: `python -m eval.run_gold --ai --max-cost-usd 5`.

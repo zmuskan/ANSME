@@ -27,3 +27,25 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+## ANSME frontend notes
+
+- The backend URL comes from `VITE_API_URL`. Sign-in uses Supabase (see `src/lib/supabase.ts`).
+- Checks: `npm test` (Node test runner over `tests/*.test.mjs`), `npm run typecheck`, `npm run build`.
+
+### AI evidence panel
+
+When the backend runs with AI enabled, an analysis may include `ai_evidence` and `ai_explanation`. A saved analysis keeps the explanation inside `ai_evidence`.
+
+The result page then shows an **AI evidence check** section (`src/components/ai-evidence-panel.tsx`):
+
+- the validation status: validated, validated after a correction, or unsupported claims removed;
+- the extracted facts, features and requirement assessments, each with its verbatim source quote;
+- any contradictions found on the page, and any value where the AI disagreed with the extracted one;
+- the AI-written explanation. It is labelled as AI-written and separate from the verdict, and each sentence can be expanded to show the evidence it cites.
+
+The panel never reads or changes the verdict, score or comparison winner. Those always come from the backend's deterministic engine.
+
+It shows nothing when AI is disabled or the response predates the AI layer. If the AI step ran but failed, it shows a short notice. It does not display prompts, token counts, costs or prompt versions.
+
+All parsing lives in `src/lib/ai-evidence.ts`, which treats the JSON as untrusted. `tests/ai-evidence.test.mjs` covers it.
