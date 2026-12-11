@@ -575,3 +575,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Optional AI evidence panel (shown only when the backend returned AI evidence). */
+.ai-panel h2 { display: flex; align-items: center; gap: .4rem; }
+.ai-panel h2 svg { width: 1rem; height: 1rem; }
+.ai-disclaimer { margin: .25rem 0 .6rem; color: oklch(.82 .02 250); font-size: .75rem; line-height: 1.5; }
+.ai-validation { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; font-size: .75rem; }
+.ai-validation svg { width: .95rem; height: .95rem; }
+.ai-validation.passed svg { color: var(--neon-lime); }
+.ai-validation.partial svg { color: oklch(.8 .15 80); }
+.ai-explanation { margin: .8rem 0; padding: .8rem; border: 1px dashed oklch(1 0 0 / 22%); border-radius: 6px; }
+.ai-explanation h3 { margin: 0 0 .4rem; font-size: .82rem; }
+.ai-explanation h3 small { font-weight: 400; color: oklch(.82 .02 250); }
+.ai-explanation p, .ai-explanation li { font-size: .75rem; line-height: 1.5; }
+.ai-quotes { margin: .4rem 0 0; padding-left: 1rem; font-size: .72rem; line-height: 1.45; }
+.ai-quotes small { color: oklch(.82 .02 250); }

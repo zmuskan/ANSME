@@ -115,6 +115,9 @@ export interface SuccessfulProduct {
   }>;
   analysis: ProductAnalysis;
   budget_status?: "not_provided" | "applied" | "unverified" | "legacy_numeric";
+  /** Optional AI evidence layer (absent when AI is off or in older responses). Parsed by `buildAiPanel`. */
+  ai_evidence?: unknown;
+  ai_explanation?: unknown;
   history_saved?: boolean;
   history_save_error?: string;
 }
@@ -194,6 +197,8 @@ export interface AnalyticsSummary {
 }
 
 export interface HistoryAnalysis extends HistoryRecord {
+  /** Stored AI evidence (with a nested `explanation`), or null/absent. */
+  ai_evidence?: unknown;
   brand: string | null;
   price_raw?: string | null;
   price_currency?: string | null;

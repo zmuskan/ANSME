@@ -6,6 +6,7 @@ import { Bell, Check, ChevronRight, Clock3, Download, Headphones, History, Home,
 import { createContext, type Dispatch, type FormEvent, type ReactNode, type SetStateAction, useContext, useEffect, useMemo, useState } from "react";
 import { analyzeProduct, compareProducts as compareProductsApi, deleteHistoryItem, getAllHistory, getAnalytics, getHistoryItem, getLeaderboard, getLeaderboardParticipation, setLeaderboardParticipation, type AnalyticsSummary, type FailedProduct, type HistoryRecord, type LeaderboardItem, type ProductComparison, type SuccessfulProduct } from "@/lib/api";
 import { deleteHistoryRecords } from "@/lib/history-actions";
+import { AiEvidencePanel } from "@/components/ai-evidence-panel";
 import { signInAsGuest, signInWithGoogle, useAuth } from "@/lib/auth";
 import authAsset from "@/assets/01_auth_background.mp4";
 import authWebmAsset from "@/assets/01_auth_background.webm";
@@ -486,6 +487,8 @@ export function ResultScreen() {
         <Info title="The catches" items={result.analysis.cons} />
       </div>
 
+      <AiEvidencePanel product={result} />
+
       <section className="result-section score-breakdown">
         <h2>What shaped the score</h2>
         <ScoreBreakdown result={result} />
@@ -901,6 +904,7 @@ export function HistoryScreen() {
         review_count: analysis.review_count,
         price_history: analysis.price_history,
         similar_products: analysis.similar_products,
+        ...(analysis.ai_evidence ? { ai_evidence: analysis.ai_evidence } : {}),
         analysis: {
           ...(analysis.review_sentiment ? { review_sentiment: analysis.review_sentiment } : {}),
           requirement_match: analysis.requirement_match ?? null,
