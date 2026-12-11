@@ -235,3 +235,38 @@ class InjectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DiagnosticsTests(unittest.TestCase):
+    """Schema and validation failures are recorded per attempt (paths and
+    messages only), so failed model runs can be diagnosed afterwards."""
+
+    def test_schema_errors_are_recorded_for_every_failed_attempt(self) -> None:
+        from eval.run_eval import workflow_diagnostics
+
+        tracer = RecordingTracer()
+        bad = valid_payload()
+        bad["price"]["currency"] = "RUPEES"      # longer than an ISO code
+        bad["specifications"][0]["quotes"] = []  # a spec needs a quote
+        record, outcome, _ = evidence_run([{"garbage": True}, bad], tracer=tracer)
+        self.assertIsNone(record)
+        self.assertEqual(outcome, "failed")
+        diagnostics = workflow_diagnostics(tracer)
+        self.assertEqual([a["attempt"] for a in diagnostics["attempts"]], [0, 1])
+        self.assertTrue(all(a["schema_valid"] is False for a in diagnostics["attempts"]))
+        self.assertIn("title: Field required", diagnostics["attempts"][0]["schema_errors"])
+        second = diagnostics["attempts"][1]["schema_errors"]
+        self.assertTrue(any(e.startswith("price.currency:") for e in second), second)
+        self.assertTrue(any(e.startswith("specifications.0.quotes:") for e in second), second)
+        self.assertNotIn(PAGE_TEXT[:30], json.dumps(diagnostics))
+
+    def test_validation_issue_codes_are_recorded(self) -> None:
+        from eval.run_eval import workflow_diagnostics
+
+        tracer = RecordingTracer()
+        evidence_run([bad_price_payload(), valid_payload()], tracer=tracer)
+        attempts = workflow_diagnostics(tracer)["attempts"]
+        self.assertEqual(attempts[0]["schema_valid"], True)
+        self.assertFalse(attempts[0]["evidence_valid"])
+        self.assertTrue(attempts[0]["issue_codes"])
+        self.assertTrue(attempts[1]["evidence_valid"])

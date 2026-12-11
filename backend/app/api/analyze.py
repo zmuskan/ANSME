@@ -307,6 +307,7 @@ async def _process_url(
             requirements=requirements,
             price_currency=product.get("price_currency"),
             requirement_override=enrichment.requirements if enrichment else None,
+            specifications=product.get("specifications"),
         )
         effective_budget = budget
         budget_status = (

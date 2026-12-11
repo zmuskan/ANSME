@@ -84,9 +84,13 @@ def run_deterministic(row: dict) -> dict:
 async def run_ai(row: dict, parsed: dict, provider: Any, explain: bool = True) -> dict:
     from app.ai.pipeline import enrich_product
 
+    from app.ai.tracing import RecordingTracer
+
     requirements = list((row.get("labels", {}).get("requirements") or {}).keys())
+    tracer = RecordingTracer()
     started = time.perf_counter()
-    enrichment = await enrich_product(dict(parsed), ", ".join(requirements) or None, provider=provider)
+    enrichment = await enrich_product(dict(parsed), ", ".join(requirements) or None, provider=provider,
+                                      tracer=tracer)
     extraction_ms = (time.perf_counter() - started) * 1000
     explanation_status, explanation_ms = "not_run", 0.0
     if explain and enrichment.record is not None:
@@ -101,7 +105,8 @@ async def run_ai(row: dict, parsed: dict, provider: Any, explain: bool = True) -
                            "explanation_latency_ms": explanation_ms if explanation_status != "not_run" else None,
                            "fields": {f: product.get(f) for f in SCALAR_FIELDS},
                            "specifications": product.get("specifications") or {},
-                           "explanation": explanation_status}
+                           "explanation": explanation_status,
+                           "diagnostics": workflow_diagnostics(tracer)}
     if record is not None:
         by_norm = {norm_text(r): r for r in requirements}
         for item in record.evidence.requirements:
@@ -118,6 +123,26 @@ async def run_ai(row: dict, parsed: dict, provider: Any, explain: bool = True) -
     return out
 
 
+def workflow_diagnostics(tracer: Any) -> dict[str, Any]:
+    """Per-attempt schema and validation outcome of one page's evidence workflow,
+    from the spans it recorded: field paths, messages and issue codes, no page text."""
+    attempts = []
+    for span in tracer.spans:
+        if span.name == "llm.extract":
+            attempts.append({"attempt": span.metadata.get("attempt"),
+                             "provider_error": span.updates.get("error_code")})
+        elif span.name == "validate.schema" and attempts:
+            attempts[-1].update(schema_valid=span.updates.get("passed"),
+                                schema_error_count=span.updates.get("error_count"),
+                                schema_errors=span.updates.get("schema_errors") or [])
+        elif span.name == "validate.evidence" and attempts:
+            attempts[-1].update(evidence_valid=span.updates.get("passed"),
+                                issue_codes=span.updates.get("issue_codes") or [])
+    final = next((s.updates.get("error_code") for s in tracer.spans
+                  if s.name == "workflow.evidence" and s.updates.get("error_code")), None)
+    return {"attempts": attempts, "workflow_error": final}
+
+
 async def _run_explanation(enrichment: Any, requirements: list[str], provider: Any) -> str:
     """The production explanation step on the deterministic decision, as /analyze
     runs it. 'accepted' means the draft passed the grounding check; 'fallback'
@@ -130,7 +155,7 @@ async def _run_explanation(enrichment: Any, requirements: list[str], provider: A
     analysis = analyze_product(
         product.get("title"), product.get("description"), product.get("price"), product.get("rating"),
         requirements=", ".join(requirements) or None, price_currency=product.get("price_currency"),
-        requirement_override=enrichment.requirements,
+        requirement_override=enrichment.requirements, specifications=product.get("specifications"),
     )
     result = _merge_product_and_verdict(
         product, compute_verdict(price=product.get("price"), rating=product.get("rating"), budget=None))

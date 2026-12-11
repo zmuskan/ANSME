@@ -76,7 +76,7 @@ CASES: list[dict[str, Any]] = [
          price=429.0, currency="USD", price_text="$429.00", rating=4.4, reviews=1502,
          specs={"Screen size": "55 in", "Resolution": "3840 x 2160", "Refresh rate": "60 Hz", "HDMI ports": "3"},
          text=["Dolby Vision supported.", "Wall mount sold separately."],
-         reqs={"4k": "met", "120 hz": "unknown", "wall mount included": "not_met"}),
+         reqs={"4k": "met", "120 hz": "not_met", "wall mount included": "not_met"}),  # page states 60 Hz
     dict(id="syn-11-no-brand", layout="text", title="Bamboo Cutting Board Set of 3", brand=None,
          price=24.99, currency="USD", price_text="$24.99", rating=None, reviews=None,
          specs={"Material": "Bamboo"}, spec_style="dl",

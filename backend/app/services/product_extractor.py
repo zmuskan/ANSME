@@ -339,7 +339,8 @@ def _decode_body(body: bytes, header_charset: str | None) -> str:
 
 def _parse_product_page(html: str, base_url: str) -> dict[str, Any]:
     soup = BeautifulSoup(html, "lxml")
-    product = _find_schema_product(soup)
+    product_nodes = _schema_product_nodes(soup)
+    product = _choose_schema_product(soup, product_nodes)
     cleaned_content = _extract_cleaned_content(html, base_url)
     if not cleaned_content:
         cleaned_content = _fallback_text(html)
@@ -348,19 +349,23 @@ def _parse_product_page(html: str, base_url: str) -> dict[str, Any]:
     title = _extract_title(soup, product, base_url)
     price = _extract_price_details(soup, product, cleaned_content, base_url)
     table_pairs = _table_specifications(soup)
+    list_pairs = _list_specifications(soup)
+    specifications = _collect_specifications(product, table_pairs, list_pairs)
+    description = _extract_description(soup, product, cleaned_content)
     return {
-        "specifications": _collect_specifications(product, table_pairs),
+        "specifications": specifications,
         "structured_data_text": _structured_data_text(product),
-        "spec_table_text": "\n".join(f"{n}: {v}" for n, v in table_pairs)[:20000],
+        "spec_table_text": _spec_source_text(table_pairs, list_pairs),
         "title": title,
-        "brand": _extract_brand(soup, product),
+        "brand": _extract_brand(soup, product, product_nodes=product_nodes, specifications=specifications,
+                                title=title, description=description),
         "price": price["amount"],
         "price_raw": price["raw"],
         "price_currency": price["currency"],
         "rating": _extract_rating(soup, product),
         "review_count": _extract_review_count(soup, product),
         "image_url": _extract_image(soup, product, base_url),
-        "description": _extract_description(soup, product, cleaned_content),
+        "description": description,
         "cleaned_content": cleaned_content,
         "schema_product_found": product is not None,
         "is_blocked_page": blocked,
@@ -432,7 +437,8 @@ def _is_product_node(node: dict) -> bool:
     )
 
 
-def _find_schema_product(soup: BeautifulSoup) -> dict | None:
+def _schema_product_nodes(soup: BeautifulSoup) -> list[dict]:
+    """Every Product node in the page's JSON-LD, in document order."""
     candidates: list[dict] = []
     for script in soup.find_all("script", type="application/ld+json"):
         raw = script.string or script.get_text()
@@ -443,7 +449,14 @@ def _find_schema_product(soup: BeautifulSoup) -> dict | None:
         except (json.JSONDecodeError, ValueError):
             continue
         candidates.extend(node for node in _iter_nodes(data) if _is_product_node(node))
+    return candidates
 
+
+def _find_schema_product(soup: BeautifulSoup) -> dict | None:
+    return _choose_schema_product(soup, _schema_product_nodes(soup))
+
+
+def _choose_schema_product(soup: BeautifulSoup, candidates: list[dict]) -> dict | None:
     if not candidates:
         return None
 
@@ -461,6 +474,7 @@ MAX_SPECIFICATIONS = 60
 MAX_SPEC_NAME_CHARS = 80
 MAX_SPEC_VALUE_CHARS = 200
 MAX_STRUCTURED_TEXT_CHARS = 8000
+MAX_LIST_SPEC_VALUE_CHARS = 100
 _STRUCTURED_SKIP_KEYS = {"@context", "@id", "image", "url", "sameAs", "logo", "thumbnailUrl"}
 
 
@@ -516,7 +530,13 @@ def _schema_specifications(product: dict | None) -> list[tuple[str, str]]:
 
 
 def _table_specifications(soup: BeautifulSoup) -> list[tuple[str, str]]:
-    """Two-column table rows and definition-list pairs (name, value)."""
+    """
+    Every two-column table row and definition-list pair (name, value), unfiltered.
+
+    These raw pairs are the ``spec_table_text`` that AI quotes are validated
+    against, so they are kept verbatim. Which of them are product
+    specifications is decided later, by ``_collect_specifications``.
+    """
     pairs: list[tuple[str, str]] = []
     for row in soup.find_all("tr"):
         cells = row.find_all(["th", "td"], recursive=False)
@@ -539,23 +559,121 @@ def _table_specifications(soup: BeautifulSoup) -> list[tuple[str, str]]:
     return pairs
 
 
+#: "Name: value" in one list item. A space after the colon is required, so
+#: "micro:bit" or "12:30" is not split.
+_LIST_SPEC_RE = re.compile(r"^([^:：]{1,60}?)\s*[:：]\s+(\S.*)$")
+#: Ancestors whose lists are not the product's own specifications: site chrome
+#: (navigation, menus, headers, footers) and package/shipping measurements
+#: (a "Width: 41 cm" carton is not a 40 cm wide table).
+_CHROME_RE = re.compile(
+    r"(?:^|[\s_-])(?:nav|navbar|navigation|menu|megamenu|footer|header|breadcrumbs?"
+    r"|package|packages|packaging|parcel|shipping)(?:$|[\s_-])",
+    re.IGNORECASE,
+)
+#: Spec names that are commercial metadata (price, tax, shipping, discounts,
+#: reviews), not product properties. "IP rating" or "shipping weight" remain specs.
+_COMMERCIAL_SPEC_NAME_RE = re.compile(
+    r"\b(?:price|prices|pricing|mrp|msrp|tax|taxes|vat|gst|discounts?|coupons?|offers?|savings?|you\s+save"
+    r"|emi|sold\s+by|seller|best\s+sellers?\s+rank|sales\s+rank|(?:number\s+of\s+|customer\s+)?reviews?)\b"
+    r"|\b(?:shipping|delivery|postage)\b(?!\s+(?:weight|dimensions?|size))"
+    r"|^(?:qty\.?|quantity|(?:customer\s+|average\s+|star\s+|overall\s+)?ratings?)$",
+    re.IGNORECASE,
+)
+#: A value that is only a money amount ("£0.00", "$12.50", "12,50 €").
+_MONEY_ONLY_RE = re.compile(
+    r"^(?:(?:₹|rs\.?|inr|us\$|usd|\$|€|eur|£|gbp)\s*[\d][\d.,]*|[\d][\d.,]*\s*(?:€|eur))$", re.IGNORECASE
+)
+_SPEC_NAME_TRAILER_RE = re.compile(r"[\s:：\-–—]+$")
+_SPEC_NAME_LEADER_RE = re.compile(r"^[\s•·*\-–—]+")
+
+
+def _normalize_spec_name(name: str) -> str:
+    """'Põhiosa:' -> 'Põhiosa'; '• Material -' -> 'Material'."""
+    return _SPEC_NAME_LEADER_RE.sub("", _SPEC_NAME_TRAILER_RE.sub("", _clean_text(name)))
+
+
+def _is_chrome(element: Any) -> bool:
+    for parent in element.parents:
+        if parent.name in {"nav", "header", "footer", "aside"}:
+            return True
+        marker = " ".join([*(parent.get("class") or []), parent.get("id") or "", parent.get("role") or ""])
+        if marker and _CHROME_RE.search(marker):
+            return True
+    return False
+
+
+def _list_specifications(soup: BeautifulSoup) -> list[tuple[str, str]]:
+    """
+    ``<li>Name: value</li>`` pairs from lists that look like specification lists.
+
+    A list counts only when at least two of its own items have that shape, so a
+    stray "Call us: ..." line is not a specification. Lists inside navigation,
+    headers and footers, and items with nested lists, are ignored.
+    """
+    pairs: list[tuple[str, str]] = []
+    for listing in soup.find_all(["ul", "ol"]):
+        items: list[tuple[str, str]] = []
+        for item in listing.find_all("li", recursive=False):
+            if item.find(["ul", "ol"]):
+                continue
+            match = _LIST_SPEC_RE.match(_clean_text(item.get_text(" ")))
+            if not match:
+                continue
+            name, value = match.group(1).strip(), match.group(2).strip()
+            # Specs are short values; long sentences are marketing feature bullets
+            # ("Wall Mountable: Optimise your space with ...").
+            if len(name.split()) > 6 or len(value) > MAX_LIST_SPEC_VALUE_CHARS or "http" in value.casefold():
+                continue
+            items.append((name, value))
+        if len(items) >= 2 and not _is_chrome(listing):
+            pairs.extend(items)
+        if len(pairs) >= MAX_SPECIFICATIONS:
+            break
+    return pairs[:MAX_SPECIFICATIONS]
+
+
+def _spec_source_text(table_pairs: list[tuple[str, str]], list_pairs: list[tuple[str, str]]) -> str:
+    """
+    Source text for AI quotes located in "specification_table".
+
+    The table part is exactly what it was before list items were supported, so
+    quote validation is unchanged for it; list items are appended as written on
+    the page ("Base Material: Iron").
+    """
+    lines = [f"{n}: {v}" for n, v in table_pairs] + [f"{n}: {v}" for n, v in list_pairs]
+    return "\n".join(lines)[:20000]
+
+
 def _usable_spec(name: str, value: str) -> bool:
     return (
-        len(name) <= MAX_SPEC_NAME_CHARS
+        bool(name)
+        and len(name) <= MAX_SPEC_NAME_CHARS
         and len(value) <= MAX_SPEC_VALUE_CHARS
-        and not name.isdigit()
+        # "1-4", "10+" (quantity-discount tiers) and bare numbers are not names.
+        and re.search(r"[^\W\d_]", name) is not None
+        and not _COMMERCIAL_SPEC_NAME_RE.search(name)
+        and not _MONEY_ONLY_RE.match(value)
     )
 
 
 def _collect_specifications(
-    product: dict | None, table_pairs: list[tuple[str, str]]
+    product: dict | None,
+    table_pairs: list[tuple[str, str]],
+    list_pairs: list[tuple[str, str]] | None = None,
 ) -> dict[str, str]:
-    """JSON-LD properties first, then table rows; first value per name wins."""
+    """
+    JSON-LD properties first, then table rows, then specification list items;
+    first value per (normalised) name wins. Commercial metadata (price, tax,
+    shipping, quantity discounts, review counts) is excluded.
+    """
     specs: dict[str, str] = {}
-    for name, value in [*_schema_specifications(product), *table_pairs]:
-        if not _usable_spec(name, value) or name.casefold() in (k.casefold() for k in specs):
+    seen: set[str] = set()
+    for raw_name, value in [*_schema_specifications(product), *table_pairs, *(list_pairs or [])]:
+        name = _normalize_spec_name(raw_name)
+        if not _usable_spec(name, value) or name.casefold() in seen:
             continue
         specs[name] = value
+        seen.add(name.casefold())
         if len(specs) >= MAX_SPECIFICATIONS:
             break
     return specs
@@ -719,9 +837,137 @@ def _extract_title(
     return ""
 
 
-def _extract_brand(soup: BeautifulSoup, product: dict | None) -> str | None:
+_BRAND_SPEC_NAMES = {"brand", "brand name", "brandname"}
+_BRAND_LABEL_RE = re.compile(r"^brand(?:\s+name)?\s*[:：]\s*(\S.{0,59})$", re.IGNORECASE)
+MAX_BRAND_WORDS = 5
+
+
+def _identity(node: dict) -> set[str]:
+    """Keys that identify a JSON-LD product: name, URL path, SKU, product id, GTIN."""
+    keys: set[str] = set()
+    name = _clean_text(str(node.get("name") or "")).casefold()
+    if name:
+        keys.add(f"name:{name}")
+    url = node.get("url") or node.get("@id")
+    if isinstance(url, str) and url.strip():
+        path = urlparse(url.strip()).path.rstrip("/").casefold()
+        if path:
+            keys.add(f"path:{path}")
+    for key in ("sku", "productID", "mpn", "gtin", "gtin8", "gtin12", "gtin13", "gtin14"):
+        value = node.get(key)
+        if isinstance(value, (str, int)) and str(value).strip():
+            keys.add(f"{key}:{str(value).strip().casefold()}")
+    return keys
+
+
+def _same_product_brand(product: dict, nodes: list[dict]) -> str | None:
+    """
+    The brand from another JSON-LD node describing the *same* product (shared
+    name, URL path or identifier), e.g. a theme and an app each emitting one
+    Product block. Recommended products never share these, so their brands
+    are never borrowed.
+    """
+    identity = _identity(product)
+    if not identity:
+        return None
+    for node in nodes:
+        if node is product or not (identity & _identity(node)):
+            continue
+        brand = _schema_brand(node)
+        if brand:
+            return brand
+    return None
+
+
+def _visible_labelled_brand(soup: BeautifulSoup, specifications: dict[str, str] | None) -> str | None:
+    """A brand the page labels as such: a "Brand" specification row, else a
+    short "Brand: X" element outside navigation, headers and footers."""
+    for name, value in (specifications or {}).items():
+        if name.casefold() in _BRAND_SPEC_NAMES and _plausible_brand(value):
+            return _clean_text(value)
+    for element in soup.find_all(["p", "li", "div", "span", "dd", "td"]):
+        text = _clean_text(element.get_text(" "))
+        if not text or len(text) > 80:
+            continue
+        match = _BRAND_LABEL_RE.match(text)
+        if match and _plausible_brand(match.group(1)) and not _is_chrome(element):
+            return _clean_text(match.group(1)).rstrip(".,;")
+    return None
+
+
+def _plausible_brand(value: Any) -> bool:
+    text = _clean_text(str(value or ""))
+    return bool(text) and len(text.split()) <= MAX_BRAND_WORDS and not re.search(r"https?://|[{}<>]", text)
+
+
+def _shopify_vendor(soup: BeautifulSoup) -> str | None:
+    """
+    The Shopify ``vendor`` of the page's own product, from the storefront's
+    ``var meta = {"product": {...}}`` block (scoped to this product, unlike the
+    many ``"vendor"`` keys in recommendation widgets).
+    """
+    for script in soup.find_all("script"):
+        raw = script.string or ""
+        start = raw.find("var meta = ")
+        if start < 0:
+            continue
+        try:
+            meta, _ = json.JSONDecoder().raw_decode(raw[start + len("var meta = "):])
+        except (json.JSONDecodeError, ValueError):
+            continue
+        vendor = (meta.get("product") or {}).get("vendor") if isinstance(meta, dict) else None
+        return _clean_text(vendor) or None if isinstance(vendor, str) else None
+    return None
+
+
+def _vendor_confirmed(vendor: str, soup: BeautifulSoup, title: str, description: str | None) -> bool:
+    """
+    A Shopify vendor is often the merchant's internal account name
+    ("boAtlifestylein"), so it is only trusted when the page itself shows it:
+    it equals the store's ``og:site_name`` or appears in the title/description.
+    ``og:site_name`` is never used as a brand on its own (on a multi-brand
+    marketplace it names the marketplace, not the product's brand).
+    """
+    site_name = _meta_content(soup, "og:site_name") or ""
+    if site_name and site_name.casefold() == vendor.casefold():
+        return True
+    pattern = rf"(?<![\w]){re.escape(vendor)}(?![\w])"
+    return any(re.search(pattern, text or "", re.IGNORECASE) for text in (title, description))
+
+
+def _extract_brand(
+    soup: BeautifulSoup,
+    product: dict | None,
+    *,
+    product_nodes: list[dict] | None = None,
+    specifications: dict[str, str] | None = None,
+    title: str = "",
+    description: str | None = None,
+) -> str | None:
+    brand = _extract_declared_brand(soup, product, product_nodes or [])
+    vendor = _shopify_vendor(soup)
+    visible = _visible_labelled_brand(soup, specifications)
+    vendor_ok = bool(vendor) and _vendor_confirmed(vendor, soup, title, description)
+    if brand:
+        # Shopify themes often fill JSON-LD "brand" from the vendor field. When
+        # that vendor is unconfirmed and the page visibly labels another brand
+        # ("Brand: boAt" next to vendor "boAtlifestylein"), the visible label wins.
+        if (vendor and not vendor_ok and brand.casefold() == vendor.casefold()
+                and visible and visible.casefold() != brand.casefold()):
+            return visible
+        return brand
+    if visible:
+        return visible
+    if vendor and vendor_ok:
+        return vendor
+    return None
+
+
+def _extract_declared_brand(soup: BeautifulSoup, product: dict | None, product_nodes: list[dict]) -> str | None:
+    """Brand from structured sources: JSON-LD (all nodes of the same product),
+    Amazon's byline, brand meta tags, then microdata."""
     if product:
-        brand = _schema_brand(product)
+        brand = _schema_brand(product) or _same_product_brand(product, product_nodes)
         if brand:
             return brand
 

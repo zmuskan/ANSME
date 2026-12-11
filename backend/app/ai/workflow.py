@@ -118,16 +118,24 @@ async def _extract(state: EvidenceState) -> dict[str, Any]:
             cost_details={"total": result.cost_usd} if result.cost_usd is not None else None,
         )
     results = [*state.get("results", []), result]
-    try:
-        evidence = ProductEvidence.model_validate(result.data)
-        schema_errors: list[str] = []
-    except ValidationError as error:
-        # Keep an earlier schema-valid answer: a malformed repair must not
-        # discard evidence that can still be sanitized.
-        evidence = state.get("evidence")
-        schema_errors = [
-            f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in error.errors()
-        ][:MAX_REPAIR_ISSUES]
+    with state["tracer"].span("validate.schema", kind="evaluator",
+                              metadata={"attempt": attempt}) as schema_span:
+        try:
+            evidence = ProductEvidence.model_validate(result.data)
+            schema_errors: list[str] = []
+            error_count = 0
+        except ValidationError as error:
+            # Keep an earlier schema-valid answer: a malformed repair must not
+            # discard evidence that can still be sanitized.
+            evidence = state.get("evidence")
+            error_count = error.error_count()
+            schema_errors = [
+                f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in error.errors()
+            ][:MAX_REPAIR_ISSUES]
+        # Field paths and Pydantic messages only (never page text), so a failed
+        # model run can be diagnosed afterwards.
+        schema_span.update(passed=not schema_errors, error_count=error_count,
+                           schema_errors=schema_errors)
     return {"results": results, "evidence": evidence, "schema_errors": schema_errors,
             "report": None, "attempt": attempt + 1, "error_code": None}
 
@@ -140,7 +148,9 @@ def _check(state: EvidenceState) -> dict[str, Any]:
         report = validate_evidence(evidence, state["content"].source)
         span.update(passed=report.passed, quotes_total=report.quotes_total,
                     quotes_valid=report.quotes_valid, claims_total=report.claims_total,
-                    claims_unsupported=report.claims_unsupported)
+                    claims_unsupported=report.claims_unsupported,
+                    # Paths and issue codes only; messages may quote model output.
+                    issue_codes=[f"{i.path}: {i.code}" for i in report.errors()][:MAX_REPAIR_ISSUES])
     return {"report": report}
 
 

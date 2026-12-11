@@ -96,6 +96,21 @@ class AnalyzeWithAITests(unittest.TestCase):
         for key in ("cleaned_content", "structured_data_text", "spec_table_text"):
             self.assertNotIn(key, result)
 
+    def test_ai_unknown_does_not_erase_deterministic_numeric_evidence(self) -> None:
+        # The AI leaves the third requirement unknown; the specifications state
+        # 750 ml, so the merged result keeps it met (before: 1 of 3 = 3.3).
+        result, _ = self.analyze(extracted(), [valid_payload(), EXPLANATION],
+                                 requirements="keeps drinks cold, dishwasher safe, capacity at least 700 ml")
+        analysis = result["analysis"]
+        self.assertEqual(analysis["requirement_match"], 6.7)
+        self.assertEqual(analysis["matched_requirements"], ["keeps drinks cold", "capacity at least 700 ml"])
+        self.assertEqual(analysis["denied_requirements"], ["dishwasher safe"])
+        capacity = next(r for r in analysis["requirement_assessments"]
+                        if r["requirement"] == "capacity at least 700 ml")
+        self.assertEqual((capacity["status"], capacity["decided_by"]), ("met", "deterministic"))
+        self.assertEqual(capacity["deterministic"]["sources"], ["specifications"])
+        self.assertEqual(capacity["ai"]["status"], "unknown")
+
     def test_deterministic_price_wins_and_conflict_is_reported(self) -> None:
         payload = valid_payload()
         payload["price"] = {"amount": 1299.0, "currency": "INR", "status": "stated",

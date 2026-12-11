@@ -74,6 +74,14 @@ _add("voltage", 1.0, "v", "volt", "volts")
 _add("time", 1.0, "s", "sec", "secs", "second", "seconds")
 _add("time", 60.0, "min", "mins", "minute", "minutes")
 _add("time", 3600.0, "h", "hr", "hrs", "hour", "hours")
+# Days and weeks are fixed lengths. Months and years are not, and a bare "d" is
+# usually "3D", so neither is a unit here.
+_add("time", 86400.0, "day", "days")
+_add("time", 604800.0, "week", "weeks", "wk", "wks")
+# Electric current. A bare "a" only counts when written against the number
+# ("2.1A"); "2 a day" is not 2 amperes (see ``_unit_ok``).
+_add("current", 0.001, "ma", "milliamp", "milliamps", "milliampere", "milliamperes")
+_add("current", 1.0, "a", "amp", "amps", "ampere", "amperes")
 
 _UNIT_ALT = "|".join(sorted((re.escape(u) for u in _UNITS), key=len, reverse=True))
 _NUMBER = r"\d+(?:[.,]\d+)*"
@@ -187,9 +195,15 @@ def _to_float(raw: str) -> float | None:
     return parsed[0] if parsed else None
 
 
-def _unit_ok(number_text: str, unit: str, raw_span: str) -> bool:
+def _unit_ok(number_text: str, unit: str, raw_span: str, following: str = "") -> bool:
     # "5G"/"4g" without a space is a network generation, not grams.
-    return not (unit == "g" and " " not in raw_span and number_text in {"2", "3", "4", "5", "6"})
+    if unit == "g" and " " not in raw_span and number_text in {"2", "3", "4", "5", "6"}:
+        return False
+    # A lone "a" is amperes when written against the number ("2.1A") or when no
+    # word follows it ("output 2.1 a"); "2 a day" is an article.
+    if unit == "a" and not re.fullmatch(r"[\d.,]+a", raw_span) and re.match(r"\s*[a-z]", following):
+        return False
+    return True
 
 
 #: Words that name the same quantity, per dimension. If a requirement uses one,
@@ -279,7 +293,7 @@ def _quantities(clause: str, skip: list[tuple[int, int]], dimension: str | None 
         number_text, unit = match.groups()
         parsed = _parse_number(number_text)
         dim, factor = _UNITS[unit]
-        if parsed is None or not _unit_ok(number_text, unit, match.group(0)):
+        if parsed is None or not _unit_ok(number_text, unit, match.group(0), clause[match.end():]):
             continue
         if dimension and dim != dimension:
             continue
@@ -346,6 +360,25 @@ def _stated_values(text: str, dimension: str) -> list[StatedValue]:
     return values
 
 
+def _relevant_values(constraint: NumericConstraint, product_text: str) -> list[StatedValue]:
+    """Stated values of the constraint's dimension, limited to clauses that
+    mention its subject when it has one."""
+    values = _stated_values(product_text, constraint.dimension)
+    subject = _expanded_subject(constraint)
+    if subject:
+        clauses = _clauses(product_text)
+        relevant = {i for i, c in enumerate(clauses)
+                    if any(re.search(rf"\b{re.escape(term)}", c) for term in subject)}
+        values = [v for v in values if v.clause in relevant]
+    return values
+
+
+def states_comparable_value(requirement: str, product_text: str) -> bool:
+    """True when ``product_text`` states at least one value relevant to a numeric
+    constraint of ``requirement`` (whether it satisfies, contradicts or conflicts)."""
+    return any(_relevant_values(c, product_text) for c in parse_constraints(requirement))
+
+
 def evaluate_constraint(constraint: NumericConstraint, product_text: str) -> NumericStatus:
     """
     'met' only if every relevant stated value satisfies the constraint, 'not_met'
@@ -354,13 +387,7 @@ def evaluate_constraint(constraint: NumericConstraint, product_text: str) -> Num
     such clause has a comparable value the result is 'unknown', never a match on
     an unrelated number elsewhere on the page.
     """
-    values = _stated_values(product_text, constraint.dimension)
-    subject = _expanded_subject(constraint)
-    if subject:
-        clauses = _clauses(product_text)
-        relevant = {i for i, c in enumerate(clauses)
-                    if any(re.search(rf"\b{re.escape(term)}", c) for term in subject)}
-        values = [v for v in values if v.clause in relevant]
+    values = _relevant_values(constraint, product_text)
     if not values:
         return "unknown"
     verdicts = {constraint.accepts(v) for v in values}

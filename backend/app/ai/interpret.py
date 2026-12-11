@@ -40,6 +40,10 @@ def requirement_analysis(record: EvidenceRecord) -> dict[str, Any] | None:
     ``requirement_match`` = met / total * 10. Requirements the listing does not
     address count as not matched (as in the lexical matcher), and are listed
     separately as ``unknown_requirements``. ``None`` when nothing was assessed.
+
+    ``analyze_product`` does not take these totals as final: it merges
+    ``ai_assessments`` with the deterministic statuses per requirement, so an AI
+    ``unknown`` never erases deterministic evidence.
     """
     assessments = record.evidence.requirements
     if not assessments or all(a.status == "unknown" for a in assessments):
@@ -55,6 +59,9 @@ def requirement_analysis(record: EvidenceRecord) -> dict[str, Any] | None:
         "contradicted_requirements": [a.requirement for a in assessments
                                       if a.status == "contradicted"],
         "unknown_requirements": [a.requirement for a in assessments if a.status == "unknown"],
+        # Per-requirement validated statuses, merged with the deterministic ones
+        # by ``analysis_engine.merge_requirement_assessments``.
+        "ai_assessments": [{"requirement": a.requirement, "status": a.status} for a in assessments],
     }
 
 

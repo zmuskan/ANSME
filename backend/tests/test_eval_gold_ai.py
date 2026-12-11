@@ -215,3 +215,27 @@ class LocalProviderTests(unittest.TestCase):
         self.assertEqual(ledger.stop_reason, "model_substitution")
         self.assertEqual(results["ai"]["scored_rows"], 0)
         self.assertEqual(len(results["ai_not_run"]), 2)
+
+
+class RawSourceValueTests(unittest.TestCase):
+    """A value equal to the page's raw declared value is flagged, but still wrong."""
+
+    def scored(self, brand, source_values):
+        row = gold_row("g1")
+        row["det"]["fields"]["brand"] = brand
+        if source_values is not None:
+            row["source_values"] = source_values
+        return score_gold([row], "det")
+
+    def test_raw_source_value_is_flagged_and_still_counted_wrong(self) -> None:
+        result = self.scored("AquaMaxStoreIN", {"brand": "AquaMaxStoreIN"})
+        self.assertEqual(result["fields"]["brand"]["wrong"], 1)
+        self.assertEqual(result["fields"]["brand"]["correct"], 0)
+        self.assertEqual(result["fields"]["brand"]["wrong_raw_source_value"], 1)
+        self.assertTrue(result["per_row"][0]["errors"]["brand"]["matches_raw_source_value"])
+
+    def test_other_wrong_values_are_not_flagged(self) -> None:
+        result = self.scored("SomethingElse", {"brand": "AquaMaxStoreIN"})
+        self.assertEqual(result["fields"]["brand"]["wrong_raw_source_value"], 0)
+        self.assertNotIn("matches_raw_source_value", result["per_row"][0]["errors"]["brand"])
+        self.assertEqual(self.scored("AquaMax", None)["fields"]["brand"]["correct"], 1)
