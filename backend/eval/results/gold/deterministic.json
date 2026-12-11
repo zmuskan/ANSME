@@ -1,0 +1,600 @@
+{
+  "generated_at": "2026-12-11T00:59:39+00:00",
+  "commit": "3649278",
+  "python": "3.13.14",
+  "scored_rows": 34,
+  "fields": {
+    "title": {
+      "labelled_present": 34,
+      "labelled_absent": 0,
+      "correct": 34,
+      "wrong": 0,
+      "missing": 0,
+      "accuracy": 1.0,
+      "unknown_rate": 0.0,
+      "confidently_wrong_rate": 0.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "brand": {
+      "labelled_present": 26,
+      "labelled_absent": 2,
+      "correct": 16,
+      "wrong": 2,
+      "missing": 10,
+      "accuracy": 0.5714285714285714,
+      "unknown_rate": 0.38461538461538464,
+      "confidently_wrong_rate": 0.07142857142857142,
+      "precision": 0.875,
+      "recall": 0.5384615384615384,
+      "f1": 0.6666666666666667
+    },
+    "price": {
+      "labelled_present": 31,
+      "labelled_absent": 0,
+      "correct": 29,
+      "wrong": 0,
+      "missing": 2,
+      "accuracy": 0.9354838709677419,
+      "unknown_rate": 0.06451612903225806,
+      "confidently_wrong_rate": 0.0,
+      "precision": 1.0,
+      "recall": 0.9354838709677419,
+      "f1": 0.9666666666666666
+    },
+    "price_currency": {
+      "labelled_present": 31,
+      "labelled_absent": 0,
+      "correct": 29,
+      "wrong": 0,
+      "missing": 2,
+      "accuracy": 0.9354838709677419,
+      "unknown_rate": 0.06451612903225806,
+      "confidently_wrong_rate": 0.0,
+      "precision": 1.0,
+      "recall": 0.9354838709677419,
+      "f1": 0.9666666666666666
+    }
+  },
+  "specifications": {
+    "labelled": 11,
+    "found": 9,
+    "recall": 0.8181818181818182,
+    "complete_rows": 4,
+    "returned_on_complete_rows": 14,
+    "precision_on_complete_rows": 0.14285714285714285
+  },
+  "requirements": {
+    "confusion": {
+      "met": {
+        "met": 11,
+        "unknown": 6
+      },
+      "not_met": {
+        "unknown": 1
+      }
+    },
+    "total": 18,
+    "accuracy": 0.6111111111111112,
+    "unknown_rate": 0.3888888888888889,
+    "confidently_wrong": 0,
+    "met": {
+      "labelled": 17,
+      "predicted": 11,
+      "precision": 1.0,
+      "recall": 0.6470588235294118,
+      "f1": 0.7857142857142858
+    },
+    "not_met": {
+      "labelled": 1,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+    }
+  },
+  "per_row": [
+    {
+      "id": "live-allbirds-01",
+      "source": "live",
+      "category": "footwear",
+      "requirements": {
+        "wool": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "live-allbirds-02",
+      "source": "live",
+      "category": "footwear"
+    },
+    {
+      "id": "live-allbirds-03",
+      "source": "live",
+      "category": "footwear"
+    },
+    {
+      "id": "live-allbirds-04",
+      "source": "live",
+      "category": "footwear"
+    },
+    {
+      "id": "live-boat-01",
+      "source": "live",
+      "category": "electronics",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "boAt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-boat-02",
+      "source": "live",
+      "category": "electronics",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "boAt"
+          ]
+        }
+      },
+      "requirements": {
+        "at least 20 w": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "at least 4 hours playback": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "live-boat-03",
+      "source": "live",
+      "category": "electronics",
+      "errors": {
+        "brand": {
+          "outcome": "wrong",
+          "predicted": "boAtlifestylein",
+          "expected": [
+            "boAt"
+          ]
+        }
+      },
+      "requirements": {
+        "battery at least 30 days": {
+          "expected": "met",
+          "predicted": "unknown"
+        },
+        "display at least 1.8 inch": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "live-boat-04",
+      "source": "live",
+      "category": "electronics",
+      "errors": {
+        "brand": {
+          "outcome": "wrong",
+          "predicted": "boAtlifestylein",
+          "expected": [
+            "boAt"
+          ]
+        }
+      },
+      "requirements": {
+        "at least 400 w": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "wall mountable": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "live-deathwish-01",
+      "source": "live",
+      "category": "food",
+      "requirements": {
+        "keurig compatible": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "live-deathwish-02",
+      "source": "live",
+      "category": "food"
+    },
+    {
+      "id": "live-deathwish-03",
+      "source": "live",
+      "category": "food"
+    },
+    {
+      "id": "live-deathwish-04",
+      "source": "live",
+      "category": "merchandise"
+    },
+    {
+      "id": "live-beardbrand-02",
+      "source": "live",
+      "category": "grooming"
+    },
+    {
+      "id": "live-beardbrand-03",
+      "source": "live",
+      "category": "grooming"
+    },
+    {
+      "id": "live-beardbrand-04",
+      "source": "live",
+      "category": "grooming"
+    },
+    {
+      "id": "live-tentree-04",
+      "source": "live",
+      "category": "apparel",
+      "errors": {
+        "price": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": 46.8
+        },
+        "price_currency": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": "USD"
+        }
+      }
+    },
+    {
+      "id": "live-colourpop-01",
+      "source": "live",
+      "category": "beauty",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "ColourPop"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-colourpop-02",
+      "source": "live",
+      "category": "beauty",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "ColourPop"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-colourpop-03",
+      "source": "live",
+      "category": "beauty",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "ColourPop"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-colourpop-04",
+      "source": "live",
+      "category": "beauty",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "ColourPop"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-brooklinen-01",
+      "source": "live",
+      "category": "home",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "Brooklinen"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-brooklinen-02",
+      "source": "live",
+      "category": "home",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "Brooklinen"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-brooklinen-03",
+      "source": "live",
+      "category": "home",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "Brooklinen"
+          ]
+        }
+      }
+    },
+    {
+      "id": "live-brooklinen-04",
+      "source": "live",
+      "category": "home",
+      "errors": {
+        "brand": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": [
+            "Brooklinen"
+          ]
+        },
+        "price": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": 89.0
+        },
+        "price_currency": {
+          "outcome": "missing",
+          "predicted": null,
+          "expected": "USD"
+        }
+      }
+    },
+    {
+      "id": "extra-adafruit-01",
+      "source": "extra",
+      "category": "electronics",
+      "specs": {
+        "found": 0,
+        "labelled": 0,
+        "returned": 4,
+        "returned_names": [
+          "qty",
+          "1 4",
+          "5 9",
+          "10"
+        ]
+      }
+    },
+    {
+      "id": "extra-adafruit-02",
+      "source": "extra",
+      "category": "electronics",
+      "specs": {
+        "found": 0,
+        "labelled": 0,
+        "returned": 4,
+        "returned_names": [
+          "qty",
+          "1 9",
+          "10 99",
+          "100"
+        ]
+      },
+      "requirements": {
+        "5 v output": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "extra-adafruit-03",
+      "source": "extra",
+      "category": "electronics",
+      "specs": {
+        "found": 0,
+        "labelled": 0,
+        "returned": 4,
+        "returned_names": [
+          "qty",
+          "1 9",
+          "10 99",
+          "100"
+        ]
+      },
+      "requirements": {
+        "10000 mah": {
+          "expected": "not_met",
+          "predicted": "unknown"
+        },
+        "at least 5000 mah": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "two usb outputs": {
+          "expected": "met",
+          "predicted": "met"
+        }
+      }
+    },
+    {
+      "id": "extra-sparkfun-02",
+      "source": "extra",
+      "category": "tools",
+      "specs": {
+        "found": 0,
+        "labelled": 2,
+        "returned": 0,
+        "returned_names": []
+      },
+      "requirements": {
+        "iron base": {
+          "expected": "met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "extra-sparkfun-03",
+      "source": "extra",
+      "category": "electronics",
+      "requirements": {
+        "6 coin types": {
+          "expected": "met",
+          "predicted": "met"
+        },
+        "standby current under 100 ma": {
+          "expected": "met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "extra-ikea-01",
+      "source": "extra",
+      "category": "home",
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "põhiosa",
+          "köis"
+        ]
+      }
+    },
+    {
+      "id": "extra-ikea-02",
+      "source": "extra",
+      "category": "home"
+    },
+    {
+      "id": "extra-ikea-03",
+      "source": "extra",
+      "category": "furniture",
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 2,
+        "returned_names": [
+          "lauaplaat riiul jalg",
+          "põõn"
+        ]
+      },
+      "requirements": {
+        "max load at least 10 kg": {
+          "expected": "met",
+          "predicted": "unknown"
+        },
+        "width 40 cm": {
+          "expected": "met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "extra-toscrape-01",
+      "source": "extra",
+      "category": "books",
+      "specs": {
+        "found": 3,
+        "labelled": 3,
+        "returned": 7,
+        "returned_names": [
+          "upc",
+          "product type",
+          "price excl tax",
+          "price incl tax",
+          "tax",
+          "availability",
+          "number of reviews"
+        ]
+      },
+      "requirements": {
+        "in stock": {
+          "expected": "met",
+          "predicted": "unknown"
+        }
+      }
+    },
+    {
+      "id": "extra-toscrape-02",
+      "source": "extra",
+      "category": "books",
+      "specs": {
+        "found": 2,
+        "labelled": 2,
+        "returned": 7,
+        "returned_names": [
+          "upc",
+          "product type",
+          "price excl tax",
+          "price incl tax",
+          "tax",
+          "availability",
+          "number of reviews"
+        ]
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "id": "live-beardbrand-01",
+      "reason": "non-physical: membership"
+    },
+    {
+      "id": "live-tentree-01",
+      "reason": "non-physical: e-gift code"
+    },
+    {
+      "id": "live-tentree-02",
+      "reason": "non-physical: tree-planting package"
+    },
+    {
+      "id": "live-tentree-03",
+      "reason": "non-physical: tree-planting package"
+    },
+    {
+      "id": "extra-sparkfun-01",
+      "reason": "category listing page, not a product page"
+    }
+  ]
+}
