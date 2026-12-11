@@ -6,12 +6,14 @@ Score ANSME's extractors against the labelled evaluation set.
 
 The deterministic run re-parses stored HTML with the production parser
 (``_parse_product_page``) and the production lexical requirement matcher.
-The AI run calls the production ``enrich_product`` path with the configured
-provider (``AI_PROVIDER``); it refuses to start without one and stops when
-the running cost estimate reaches ``--max-cost-usd``. Rows the AI run did not
-reach are reported as not run, never estimated.
+The AI run calls the production ``enrich_product`` and explanation paths with
+the Anthropic provider through a metered client (``eval.budget``): every call,
+including repairs, explanations, refusals and failures, is charged against
+``--max-cost-usd``, and the cap is checked before each call. Rows the AI run
+did not reach are reported as not run, never estimated.
 
-Outputs ``eval/results/latest.json`` and ``eval/results/REPORT.md``.
+Outputs ``eval/results/latest.json`` and ``REPORT.md`` (deterministic only), or
+``eval/results/ai/latest.json`` and ``REPORT.md`` for an ``--ai`` run.
 """
 
 from __future__ import annotations
@@ -79,18 +81,27 @@ def run_deterministic(row: dict) -> dict:
     }
 
 
-async def run_ai(row: dict, parsed: dict, provider: Any) -> dict:
+async def run_ai(row: dict, parsed: dict, provider: Any, explain: bool = True) -> dict:
     from app.ai.pipeline import enrich_product
 
     requirements = list((row.get("labels", {}).get("requirements") or {}).keys())
     started = time.perf_counter()
     enrichment = await enrich_product(dict(parsed), ", ".join(requirements) or None, provider=provider)
-    latency_ms = (time.perf_counter() - started) * 1000
+    extraction_ms = (time.perf_counter() - started) * 1000
+    explanation_status, explanation_ms = "not_run", 0.0
+    if explain and enrichment.record is not None:
+        started = time.perf_counter()
+        explanation_status = await _run_explanation(enrichment, requirements, provider)
+        explanation_ms = (time.perf_counter() - started) * 1000
+    latency_ms = extraction_ms + explanation_ms
     product, record = enrichment.product, enrichment.record
     statuses = {r: "unknown" for r in requirements}
     out: dict[str, Any] = {"outcome": enrichment.outcome, "latency_ms": latency_ms,
+                           "extraction_latency_ms": extraction_ms,
+                           "explanation_latency_ms": explanation_ms if explanation_status != "not_run" else None,
                            "fields": {f: product.get(f) for f in SCALAR_FIELDS},
-                           "specifications": product.get("specifications") or {}}
+                           "specifications": product.get("specifications") or {},
+                           "explanation": explanation_status}
     if record is not None:
         by_norm = {norm_text(r): r for r in requirements}
         for item in record.evidence.requirements:
@@ -105,6 +116,29 @@ async def run_ai(row: dict, parsed: dict, provider: Any) -> dict:
                    attempts=record.provenance.attempts, model=record.provenance.model)
     out["requirements"] = statuses
     return out
+
+
+async def _run_explanation(enrichment: Any, requirements: list[str], provider: Any) -> str:
+    """The production explanation step on the deterministic decision, as /analyze
+    runs it. 'accepted' means the draft passed the grounding check; 'fallback'
+    means it failed it (or the call failed) and the deterministic text is kept."""
+    from app.ai.pipeline import explain_decision
+    from app.api.analyze import _merge_product_and_verdict
+    from app.services.verdict_engine import compute_verdict
+
+    product = enrichment.product
+    analysis = analyze_product(
+        product.get("title"), product.get("description"), product.get("price"), product.get("rating"),
+        requirements=", ".join(requirements) or None, price_currency=product.get("price_currency"),
+        requirement_override=enrichment.requirements,
+    )
+    result = _merge_product_and_verdict(
+        product, compute_verdict(price=product.get("price"), rating=product.get("rating"), budget=None))
+    result["analysis"] = analysis
+    explanation = await explain_decision(record=enrichment.record, product=result, provider=provider)
+    if explanation:
+        return "accepted" if explanation.get("attempts", 1) == 1 else "accepted_after_retry"
+    return "fallback"
 
 
 # --------------------------------------------------------------------------- scoring
@@ -181,6 +215,14 @@ def score(rows: list[dict], key: str) -> dict:
             cost_usd_total=round(sum(costs), 4) if costs else None,
             cost_usd_per_page_mean=round(sum(costs) / len(costs), 5) if costs else None,
             models=sorted({r["model"] for r in ai_rows if r.get("model")}),
+            models_returned=sorted({m for r in ai_rows for m in r.get("models_returned", [])}),
+            pages_with_model_substitution=sum(bool(r.get("substituted")) for r in ai_rows),
+            explanation=dict(Counter(r.get("explanation", "not_run") for r in ai_rows)),
+            explanation_latency_ms={
+                "p50": _r(percentile([r["explanation_latency_ms"] for r in ai_rows
+                                      if r.get("explanation_latency_ms") is not None], 50)),
+                "p95": _r(percentile([r["explanation_latency_ms"] for r in ai_rows
+                                      if r.get("explanation_latency_ms") is not None], 95))},
         )
     return result
 
@@ -249,6 +291,27 @@ def render_report(results: dict) -> str:
                     f"{f} expected {json.dumps(v['expected'], ensure_ascii=False)}, got "
                     f"{json.dumps(v['got'], ensure_ascii=False)}" for f, v in err["wrong"].items()))
             lines += ["", "</details>", ""]
+    budget = results["ai"].get("budget")
+    if budget:
+        lines += ["## AI spend", "",
+                  f"- Cap ${budget['cap_usd']:.2f}; estimated spend ${budget['spent_usd']:.4f}"
+                  + ("" if budget["cost_complete"] else " (**lower bound**: some calls used an unpriced model)")
+                  + f"; of which ${budget['assumed_worst_case_usd']:.4f} is worst-case for calls that failed without usage.",
+                  f"- Calls sent: {budget['calls']}; refused by the cap or pricing check: {budget['blocked_calls']}; "
+                  f"stop reason: {budget['stop_reason'] or 'none'}.",
+                  "- By phase: " + "; ".join(f"{p} {v['calls']} calls ${v['cost_usd']:.4f}"
+                                             for p, v in budget["by_phase"].items()),
+                  f"- Models returned: {', '.join(budget['models_returned']) or 'none'}; "
+                  f"substitutions: {len(budget['substitutions'])}.",
+                  f"- Pages not run: {len(results['ai'].get('not_run', []))}.", ""]
+        for split in ("synthetic", "live"):
+            a = results["ai"].get(split) or {}
+            if a.get("explanation"):
+                lines.append(f"- {split} explanation outcomes (accepted = passed the grounding check; "
+                             f"grounding_failed = returned but failed it; provider_error = call failed): "
+                             f"{a['explanation']}; explanation latency p50/p95 "
+                             f"{a['explanation_latency_ms']['p50']} / {a['explanation_latency_ms']['p95']} ms")
+        lines.append("")
     lines += ["## Not measured", "",
               "- Review sentiment: ANSME does not collect review text, so nothing about sentiment is evaluated.",
               "- Rating, review count, specifications and requirements on live pages (unlabelled).", ""]
@@ -271,24 +334,20 @@ async def main_async(args: argparse.Namespace) -> None:
             row["det"] = run_deterministic(row)
 
     ai_status = "not run (no --ai flag)"
+    ledger = None
     if args.ai:
-        from app.ai.pipeline import get_provider
+        from app.ai.providers import ProviderError
+        from app.core.config import get_settings
+        from eval.budget import BudgetLedger, build_eval_provider
 
-        provider = get_provider()
-        if provider is None:
-            sys.exit("--ai needs AI_PROVIDER configured with working credentials.")
-        spent, ran = 0.0, 0
-        for row in rows:
-            if "det" not in row or (args.limit and ran >= args.limit):
-                continue
-            if spent >= args.max_cost_usd:
-                print(f"budget reached (${spent:.2f}); remaining rows not run")
-                break
-            row["ai"] = await run_ai(row, row["det"]["_parsed"], provider)
-            spent += row["ai"].get("cost_usd") or 0.0
-            ran += 1
-            print(row["id"], row["ai"]["outcome"], f"${spent:.3f}")
-        ai_status = f"run on {ran} pages"
+        settings = get_settings()
+        ledger = BudgetLedger(cap_usd=args.max_cost_usd)
+        try:
+            provider = build_eval_provider(settings, ledger)
+        except ProviderError as error:
+            sys.exit(str(error))
+        ai_status = await run_ai_rows(rows, provider, ledger, limit=args.limit,
+                                      explain=settings.ai_explanations_enabled)
 
     splits = {"synthetic": [r for r in rows if r["kind"] == "synthetic"],
               "live": [r for r in rows if r["kind"] == "live"]}
@@ -300,13 +359,85 @@ async def main_async(args: argparse.Namespace) -> None:
         "deterministic": {k: score(v, "det") for k, v in splits.items()},
         "ai": {"status": ai_status},
     }
-    if args.ai:
+    out_dir = RESULTS_DIR
+    if ledger is not None:
         results["ai"].update({k: score(v, "ai") for k, v in splits.items()})
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    (RESULTS_DIR / "latest.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n",
-                                             encoding="utf-8", newline="\n")
-    (RESULTS_DIR / "REPORT.md").write_text(render_report(results), encoding="utf-8", newline="\n")
-    print(json.dumps({k: results[k] for k in ("dataset", "ai")}, indent=2))
+        results["ai"]["budget"] = ledger.summary()
+        results["ai"]["calls"] = ledger.records()
+        results["ai"]["not_run"] = [{"id": r["id"], "reason": r["ai_not_run"]} for r in rows if r.get("ai_not_run")]
+        # An AI run never overwrites the deterministic baseline; local-model results stay apart.
+        out_dir = RESULTS_DIR / ("local" if ledger.mode == "local" else "ai")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "latest.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n",
+                                         encoding="utf-8", newline="\n")
+    (out_dir / "REPORT.md").write_text(render_report(results), encoding="utf-8", newline="\n")
+    summary = {k: results[k] for k in ("dataset",)} | {"ai": {k: v for k, v in results["ai"].items()
+                                                             if k in ("status", "budget", "not_run")}}
+    print(json.dumps(summary, indent=2))
+
+
+def classify_explanation_fallback(calls: list, error_codes: list[str]) -> str:
+    """Why the deterministic explanation was kept:
+
+    * ``provider_error:<code>``: a call failed (API error, refusal, truncation,
+      invalid JSON); the draft was never checked.
+    * ``grounding_failed``: every call returned, but no draft passed the
+      schema and grounding check within the retry.
+    * ``not_attempted``: no explanation call was made (no evidence items).
+    """
+    if error_codes:
+        return f"provider_error:{error_codes[-1]}"
+    if calls:
+        return "grounding_failed"
+    return "not_attempted"
+
+
+async def run_ai_rows(rows: list[dict], provider: Any, ledger: Any, *, limit: int = 0,
+                      explain: bool = True) -> str:
+    """Run the AI extractor row by row under ``ledger``'s cap.
+
+    A row whose calls were cut off by the cap (or by unknown pricing) is not
+    scored: its partial result is dropped and it is listed as not run, like
+    every row after it.
+    """
+    ran = 0
+    for row in rows:
+        if "det" not in row:
+            continue
+        if limit and ran >= limit:
+            row["ai_not_run"] = "limit"
+            continue
+        if ledger.stopped:
+            row["ai_not_run"] = ledger.stop_reason
+            continue
+        ledger.page = row["id"]
+        before, errors_before = len(ledger.calls), len(ledger.errors)
+        result = await run_ai(row, row["det"]["_parsed"], provider, explain=explain)
+        page_calls = ledger.calls[before:]
+        blocked = [c for c in page_calls if c.cost_basis == "not_sent"]
+        if any(c.substituted for c in page_calls):
+            # Fail closed: output from a model other than the requested one is never scored.
+            row["ai_not_run"] = "model_substitution (page dropped)"
+            print(row["id"], "stopped: model_substitution", f"${ledger.spent_usd:.4f}")
+            continue
+        if blocked:
+            row["ai_not_run"] = f"{blocked[0].outcome} (partial page dropped)"
+            print(row["id"], "stopped:", ledger.stop_reason, f"${ledger.spent_usd:.4f}")
+            continue
+        if result["explanation"] == "fallback":
+            result["explanation"] = classify_explanation_fallback(
+                [c for c in page_calls if c.phase.startswith("explanation")],
+                [code for page, phase, code in ledger.errors[errors_before:] if phase.startswith("explanation")])
+        costs = [c.cost_usd for c in page_calls]
+        result["cost_usd"] = None if any(c is None for c in costs) else round(sum(costs), 6)
+        result["models_returned"] = sorted({c.returned_model for c in page_calls if c.returned_model})
+        result["substituted"] = any(c.substituted for c in page_calls)
+        result["calls"] = len(page_calls)
+        row["ai"] = result
+        ran += 1
+        print(row["id"], result["outcome"], f"explanation={result['explanation']}",
+              f"${ledger.spent_usd:.4f}", "SUBSTITUTED" if result["substituted"] else "")
+    return f"run on {ran} pages" + (f"; stopped: {ledger.stop_reason}" if ledger.stopped else "")
 
 
 def main() -> None:
