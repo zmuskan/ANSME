@@ -33,67 +33,12 @@
 
 ## Screenshots
 
-> Fresh screenshots of the ANSME 2.0 interface will be added here. Each slot below describes the screen that belongs in it. The pre-2.0 screenshots remain in `frontend/public/` and can be overwritten in place.
+The products shown are fictional listings from the test set. Every verdict, score and quote is real engine output.
 
-### 1. Sign-in and landing
-
-The entry screen (`/` redirects here) offers Google sign-in and guest access.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Sign-in / landing page (/auth). Suggested path: frontend/public/auth.png -->
-
-### 2. Product analysis workspace
-
-Submit one or more product URLs, a budget and currency, and the requirements that matter to you.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Workspace (/workspace). Suggested path: frontend/public/enquiry.png -->
-
-### 3. Analysis in progress
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Analysis progress (/analyzing). Suggested path: frontend/public/analyzing.png -->
-
-### 4. Verdict and score breakdown
-
-The verdict, overall score, metric contributions, listing data completeness, and any inputs that were unknown.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Result page: verdict, score breakdown, missing inputs (/result). Suggested path: frontend/public/result1.png -->
-
-### 5. Requirement evidence
-
-Each stated requirement marked MET, NOT MET or UNKNOWN, with the source and excerpt that support it, and the requirement score shown with its coverage.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 "Your requirements" panel with per-requirement evidence (/result). Suggested path: frontend/public/result2.png -->
-
-### 6. AI evidence check (only when the AI layer is enabled)
-
-Validated claims with their verbatim source quotes, and the AI-written explanation, labelled separately from the deterministic verdict.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 AI evidence check panel (/result, AI_PROVIDER set). Suggested path: frontend/public/ai-evidence.png -->
-
-### 7. Product comparison
-
-The head-to-head decision, per-dimension scores, requirement coverage per product, and the reason for the winner.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Comparison results (/comparison). Suggested path: frontend/public/comparison.png -->
-
-### 8. Requirement results and AI evidence by product
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Comparison: "Requirement results by product" and "AI evidence by product" (/comparison). Suggested path: frontend/public/comparison-evidence.png -->
-
-### 9. Decision history
-
-Search previous analyses, reopen results with their saved requirement evidence, export to CSV, and delete entries.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 History (/history). Suggested path: frontend/public/history.png -->
-
-### 10. Product leaderboard
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Leaderboard (/leaderboard). Suggested path: frontend/public/leaderboard.png -->
-
-### 11. Settings and privacy
-
-History, personalised advice, notifications, leaderboard participation, theme, data export and history deletion.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Settings and privacy (/settings). Suggested path: frontend/public/settings.png -->
+| | |
+|---|---|
+| **Landing** (`/`)<br/><img src="docs/screenshots/landing.webp" alt="Landing page with a 3D headphone model and three checked requirements"> | **Comparison** (`/comparison`)<br/><img src="docs/screenshots/comparison.webp" alt="Two products compared, with the better buy named first"> |
+| **Request** (`/workspace`)<br/><img src="docs/screenshots/workspace.webp" alt="Request form that lists how each requirement was understood"> | **Verdict** (`/result`)<br/><img src="docs/screenshots/result.webp" alt="Single product verdict with limits, checks and evidence"> |
 
 ---
 
@@ -509,7 +454,7 @@ Inputs are validated with the HTTP schemas, errors are returned as MCP tool erro
 | Auth (server) | PyJWT (HS256 local verification) or Supabase Auth remote verification |
 | AI layer (optional) | LangGraph, Anthropic SDK, OpenAI-compatible HTTP, Langfuse |
 | MCP | `mcp` Python SDK, stdio transport |
-| Testing | Python `unittest` (389 tests), Node test runner (33 tests), `tsc --noEmit` |
+| Testing | Python `unittest` (389 tests), Node test runner (42 tests), `tsc --noEmit` |
 | Quality | ESLint, TypeScript ESLint, Prettier |
 | Deployment | Vercel (frontend), Docker image with healthcheck (backend), Supabase (database and auth) |
 
@@ -590,6 +535,7 @@ ANSME/
 |---|---|---|
 | `POST /analyze` | User | Analyse 1–5 URLs with optional requirements and budget; persists each result |
 | `GET /analytics` | User | Aggregated analytics for the signed-in user |
+| `POST /requirements/preview` | User | Shows how free text is split into checks; reads no page and stores nothing |
 | `POST /analytics/compare` | User | Deterministic pairwise comparison; returns re-validated per-product AI evidence when supplied |
 | `GET /history` | User | The caller's analysis history (`limit`/`offset` paging) |
 | `GET /history/{analysis_id}` | User (owner) | Full saved analysis, including `requirement_results` |
@@ -621,15 +567,15 @@ The frontend is a TanStack Start application (React 19, TypeScript, Vite) with f
 
 | Route | Purpose |
 |---|---|
-| `/` | Redirects to `/auth` |
+| `/` | Landing page with a sample decision that opens without signing in |
 | `/auth` | Google sign-in and guest access |
-| `/workspace` | URL, budget, currency and requirement input |
-| `/analyzing` | Progress while the backend analyses |
-| `/result` | Verdict, score breakdown, missing inputs, completeness, "Your requirements", AI evidence check |
-| `/comparison` | Head-to-head decision, requirement results and AI evidence by product |
-| `/history` | Search, reopen, CSV export, delete |
+| `/workspace` | Product links, needs, budget and priority, with a live preview of how the needs were understood |
+| `/analyzing` | The real stages of the request: reading pages, then comparing |
+| `/result` | Verdict, what limited it, confidence, requirements with quotes, what would change it, checks before buying, AI evidence check |
+| `/comparison` | Decision, requirement matrix, trade-offs, dimension scores, robustness, AI evidence by product |
+| `/history` | Search, reopen, CSV export, delete, and an overview of past checks |
 | `/leaderboard` | Community leaderboard |
-| `/settings` | Preferences, privacy, export and deletion |
+| `/settings` | Theme, saving, leaderboard sharing, export and deletion |
 
 Key 2.0 components:
 
@@ -894,7 +840,7 @@ Every setting is documented in [`backend/.env.example`](backend/.env.example) an
 Backend (from `backend/`; the tests use in-memory SQLite and make no network or paid API calls):
 
 ```bash
-python -m unittest discover -s tests          # 414 tests
+python -m unittest discover -s tests          # 417 tests
 python -m unittest tests.test_security        # e.g. one module
 ```
 
@@ -903,7 +849,7 @@ Coverage includes extraction and retailer regressions, spec and brand extraction
 Frontend (from `frontend/`):
 
 ```bash
-npm test             # Node test runner over tests/*.test.mjs (33 tests)
+npm test             # Node test runner over tests/*.test.mjs (42 tests)
 npm run typecheck    # tsc --noEmit
 npm run build
 ```
