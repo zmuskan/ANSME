@@ -35,3 +35,15 @@ test("a missing currency is sent as null, never guessed", () => {
   const body = buildCompareRequestBody({}, {}, { budget: 10 });
   assert.deepEqual(body.context, { budget: 10, budget_currency: null });
 });
+
+test("sends a chosen priority, with or without a budget", () => {
+  assert.deepEqual(buildCompareRequestBody({}, {}, { priority: "quality" }).context, {
+    priority: "quality",
+  });
+  assert.deepEqual(
+    buildCompareRequestBody({}, {}, { budget: 10, budget_currency: "USD", priority: "value" })
+      .context,
+    { budget: 10, budget_currency: "USD", priority: "value" },
+  );
+  assert.equal("context" in buildCompareRequestBody({}, {}, { priority: "balanced" }), false);
+});

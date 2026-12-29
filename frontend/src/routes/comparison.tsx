@@ -1,2 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router"; import { ComparisonScreen } from "@/lib/ansme";
-export const Route = createFileRoute("/comparison")({ head: () => ({ meta: [{ title: "Compare Products — ANSME" }, { name: "description", content: "Compare products across the metrics that matter." }, { property: "og:title", content: "Compare Products — ANSME" }, { property: "og:description", content: "Compare products across the metrics that matter." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: ComparisonScreen });
+import { createFileRoute } from "@tanstack/react-router";
+import { pageMeta } from "@/lib/page-meta";
+import { ComparisonScreen } from "@/screens/comparison";
+
+export const Route = createFileRoute("/comparison")({
+  head: () => pageMeta("Comparison | ANSME", "Which product fits you better, and why."),
+  component: ComparisonScreen,
+});

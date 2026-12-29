@@ -29,6 +29,12 @@ export interface RequirementRow {
   note: string | null;
   decidedBy: string | null;
   evidence: RequirementEvidence[];
+  /** "ideally ...": counts half and never rules a product out. */
+  preferred: boolean;
+  /** Something the buyer wants to avoid ("no leather"). */
+  avoid: boolean;
+  /** Nearest page text for an unverified item. A pointer, not evidence. */
+  closestText: string | null;
 }
 
 export interface RequirementSummaryView {
@@ -59,7 +65,11 @@ type Key =
   | "unverified"
   | "score"
   | "summary"
-  | "assessments";
+  | "assessments"
+  | "note"
+  | "priority"
+  | "polarity"
+  | "closest_text";
 type Json = { [K in Key]?: unknown };
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -105,7 +115,8 @@ function row(item: unknown): RequirementRow | null {
       : decided === "conflict"
         ? "The deterministic check and the AI evidence disagree, so it is not counted."
         : status === "unknown"
-          ? "Not confirmed by the listing; not counted for or against the product."
+          ? (str(item.note) ??
+            "Not confirmed by the listing; not counted for or against the product.")
           : null;
   const evidence = (Array.isArray(item.evidence) ? item.evidence : []).flatMap(
     (e): RequirementEvidence[] => {
@@ -129,6 +140,9 @@ function row(item: unknown): RequirementRow | null {
     note,
     decidedBy: decided ? (DECIDED_BY[decided] ?? null) : null,
     evidence,
+    preferred: item.priority === "preferred",
+    avoid: item.polarity === "avoid",
+    closestText: status === "unknown" ? str(item.closest_text) : null,
   };
 }
 
@@ -215,7 +229,10 @@ export function requirementScoreParts(view: RequirementView): RequirementScorePa
   if (view.summary.status === "insufficient_evidence")
     return {
       score: "Insufficient evidence",
-      coverage: `none of ${plural(total, "requirement")} could be checked`,
+      coverage:
+        total === 1
+          ? "the requirement could not be checked"
+          : `none of ${total} requirements could be checked`,
       limited: true,
       checked: 0,
       total,

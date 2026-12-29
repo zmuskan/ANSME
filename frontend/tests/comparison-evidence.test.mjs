@@ -21,19 +21,30 @@ function summary(title, extra = {}) {
       contradictions: [],
       uncertainties: [],
     },
-    validation: { raw: { passed: true, quote_validity: 1 }, final_passed: true, removed_claims: [] },
+    validation: {
+      raw: { passed: true, quote_validity: 1 },
+      final_passed: true,
+      removed_claims: [],
+    },
     provenance: { provider: "openai_compatible", model: "local-model" },
     ...extra,
   };
 }
 
 const products = [
-  { ai_evidence: summary("Bottle A"), ai_explanation: { sentences: [{ text: "A live explanation.", evidence: [] }] } },
+  {
+    ai_evidence: summary("Bottle A"),
+    ai_explanation: { sentences: [{ text: "A live explanation.", evidence: [] }] },
+  },
   { ai_evidence: summary("Bottle B") },
   { ai_evidence: summary("Bottle C") },
 ];
 
-const pair = (a, b, carried) => ({ productAIndex: a, productBIndex: b, result: { ai_evidence: carried } });
+const pair = (a, b, carried) => ({
+  productAIndex: a,
+  productBIndex: b,
+  result: { ai_evidence: carried },
+});
 
 test("each product takes the server's checked copy from the compare response", () => {
   const carriedA = summary("Bottle A (server copy)", {
@@ -64,7 +75,9 @@ test("without compare data the product's own /analyze evidence is used", () => {
   const panel = buildAiPanel(comparisonEvidenceFor(1, products[1], []));
   assert.equal(panel.claims.find((c) => c.label === "Title").value, "Bottle B");
   // Older compare responses have no ai_evidence key: same fallback.
-  const old = buildAiPanel(comparisonEvidenceFor(0, products[0], [{ productAIndex: 0, productBIndex: 1, result: {} }]));
+  const old = buildAiPanel(
+    comparisonEvidenceFor(0, products[0], [{ productAIndex: 0, productBIndex: 1, result: {} }]),
+  );
   assert.equal(old.explanation.text, "A live explanation.");
 });
 
@@ -79,5 +92,8 @@ test("claims without a supporting quote are still not shown", () => {
   unquoted.evidence.price = { amount: 1, currency: "INR", status: "stated", quotes: [] };
   const pairs = [pair(0, 1, { product_a: unquoted, product_b: null })];
   const panel = buildAiPanel(comparisonEvidenceFor(0, {}, pairs));
-  assert.equal(panel.claims.some((c) => c.label === "Price"), false);
+  assert.equal(
+    panel.claims.some((c) => c.label === "Price"),
+    false,
+  );
 });

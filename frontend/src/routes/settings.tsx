@@ -1,2 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router"; import { SettingsScreen } from "@/lib/ansme";
-export const Route = createFileRoute("/settings")({ head: () => ({ meta: [{ title: "Settings & Privacy — ANSME" }, { name: "description", content: "Manage ANSME preferences and review legal information." }, { property: "og:title", content: "Settings & Privacy — ANSME" }, { property: "og:description", content: "Manage ANSME preferences and review legal information." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: SettingsScreen });
+import { createFileRoute } from "@tanstack/react-router";
+import { pageMeta } from "@/lib/page-meta";
+import { SettingsScreen } from "@/screens/settings";
+
+export const Route = createFileRoute("/settings")({
+  validateSearch: (search: Record<string, unknown>): { tab?: "privacy" } =>
+    search["tab"] === "privacy" ? { tab: "privacy" } : {},
+  head: () => pageMeta("Settings | ANSME", "Your preferences, data and privacy."),
+  component: SettingsRoute,
+});
+
+function SettingsRoute() {
+  return <SettingsScreen tab={Route.useSearch().tab ?? "settings"} />;
+}

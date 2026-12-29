@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,8 +8,12 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
-- ANSME routes use supplied portrait media as immutable full-screen artwork, with interaction layered only in reserved open regions.
-- Shared ANSME state lives in a client-safe context with typed service-facing models so a future API can replace mock data cleanly.
-- ANSME renders inside a centered 430px portrait stage so supplied 941×1672 artwork stays uncropped and aligned with overlays.
+- Design: dark by default (light is supported), near-black surfaces, one cyan accent. Tokens and component classes live in `src/styles.css`; use them instead of one-off colours.
+- Green, amber and red mean met/worth it, caution and not met/skip. Always pair them with an icon and a word. Products A, B and C have their own fixed colours.
+- Show only what the backend returned. No placeholder scores, invented progress or decorative charts. A missing value says so.
+- Shared state lives in `src/lib/app-state.tsx`. Response parsing lives in plain `.ts` files in `src/lib`, so `npm test` can cover it.
+- `src/data/sample-decision.json` is engine output. Regenerate it with `python -m eval.export_examples` from `backend/`; never edit it by hand.
+- three.js loads only in the browser and only for the landing hero, with `public/media/*.webp` as the static fallback.
