@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import math
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -76,6 +76,7 @@ class ComparisonAnalysisInput(BaseModel):
     unmatched_requirements: Optional[list[str]] = Field(default=None, max_length=50)
     review_sentiment: Optional[dict[str, Any]] = None
     requirement_summary: Optional[dict[str, Any]] = None
+    requirement_assessments: Optional[list[dict[str, Any]]] = Field(default=None, max_length=100)
 
 
 class ComparisonProductInput(BaseModel):
@@ -139,6 +140,8 @@ class ComparisonContext(BaseModel):
 
     budget: Optional[float] = None
     budget_currency: Optional[str] = Field(default=None, pattern=r"^[A-Za-z]{3}$")
+    # What the buyer cares about most: doubles that dimension's weight.
+    priority: Optional[Literal["balanced", "value", "quality", "requirements"]] = None
 
     @field_validator("budget")
     @classmethod

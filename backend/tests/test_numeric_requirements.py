@@ -180,7 +180,8 @@ class ComparisonWorkflowTests(unittest.TestCase):
     def test_missing_and_incompatible_values_do_not_match(self):
         for specs in ({"Frame": "Steel"}, {"Seat height": "120 cm"}):
             product = {"title": "Chair", "specifications": specs, "requirements": ["minimum capacity 120 kg"]}
-            self.assertEqual(_requirement_match(product)["score"], 0.0)
+            # Unknown, as in single-product analysis; it used to score 0 here.
+            self.assertIsNone(_requirement_match(product)["score"])
 
     def test_comparison_requirement_dimension_reflects_numeric_result(self):
         base = {"price": 100, "price_currency": "INR", "rating": 4.2, "review_count": 500,

@@ -33,6 +33,7 @@ from app.services.comparison_engine import compare_products
 from app.services.product_extractor import _parse_product_page
 from eval.common import EVAL_DIR, field_correct
 from eval.decisions.decision_cases import CATEGORIES, PAIRS, VERDICTS
+from eval.decisions.fresh_cases import CASES as FRESH
 from eval.decisions.page_cases import CASES as PAGES
 from eval.decisions.requirement_cases import CASES as REQUIREMENTS
 
@@ -72,8 +73,8 @@ def run() -> dict[str, Any]:
             out["failures"].append({"suite": suite, "split": split, "case": case,
                                     "expected": expected, "got": got})
 
-    confusion: dict[str, Counter] = {"dev": Counter(), "holdout": Counter()}
-    for cid, split, tag, requirement, title, desc, specs, label in REQUIREMENTS:
+    confusion: dict[str, Counter] = defaultdict(Counter)
+    for cid, split, tag, requirement, title, desc, specs, label in [*REQUIREMENTS, *FRESH]:
         result = analyse({"title": title, "description": desc, "specifications": specs, "price": 699.0,
                           "price_currency": "USD", "rating": 4.4, "review_count": 300}, None, requirement)
         got = requirement_status(result)
@@ -129,11 +130,11 @@ def run() -> dict[str, Any]:
 def render(result: dict[str, Any]) -> str:
     lines = ["# Decision-quality benchmark", "", f"Commit `{result['commit']}`. Fictional, assistant-labelled cases; "
              "see `eval/decisions/`. They measure behaviour on purpose-built hard cases, not real-shop accuracy.", "",
-             "| Suite | Dev | Holdout |", "|---|---|---|"]
+             "| Suite | Dev | Holdout | Fresh |", "|---|---|---|---|"]
     for suite, splits in result["suites"].items():
         cells = [f"{s['correct']}/{s['total']} ({100 * s['correct'] / s['total']:.0f}%)" if s else "-"
-                 for s in (splits.get("dev"), splits.get("holdout"))]
-        lines.append(f"| {suite} | {cells[0]} | {cells[1]} |")
+                 for s in (splits.get("dev"), splits.get("holdout"), splits.get("fresh"))]
+        lines.append(f"| {suite} | {cells[0]} | {cells[1]} | {cells[2]} |")
     lines += ["", f"Precision of `met`: {result['requirement_met_precision']}. Mean parse time: "
               f"{result['parse_ms_mean']} ms per page. Peak Python memory: {result['peak_mb']} MB.", "",
               "## By type", "", "| Type | Correct |", "|---|---|"]

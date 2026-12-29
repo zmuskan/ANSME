@@ -259,6 +259,7 @@ class AnalysisRepository:
             db.query(Analysis)
             .filter(
                 Analysis.id != analysis.id,
+                Analysis.url != analysis.url,
                 Analysis.user_id == user_id,
                 Analysis.title.ilike(f"%{escaped}%", escape="\\"),
             )

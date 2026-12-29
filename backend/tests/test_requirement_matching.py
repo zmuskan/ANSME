@@ -108,13 +108,14 @@ class PhraseTests(unittest.TestCase):
 
     def test_in_stock(self) -> None:
         self.assertEqual(status("in stock", specifications={"Availability": "In stock (22 available)"}), "met")
-        for text in ("Out of stock", "Sold out", "Currently unavailable. In stock soon."):
-            self.assertEqual(status("in stock", specifications={"Availability": text}), "unknown", text)
+        for text in ("Out of stock", "Sold out"):
+            self.assertEqual(status("in stock", specifications={"Availability": text}), "not_met", text)
+        self.assertEqual(status("in stock", specifications={"Availability": "Currently unavailable. In stock soon."}), "unknown")
 
     def test_water_resistant_equivalents(self) -> None:
         self.assertEqual(status("water resistant", specifications={"Water resistance": "100 m"}), "met")
         self.assertEqual(status("water resistant", "Watch", "Water-resistant to 50 m."), "met")
-        self.assertEqual(status("water resistant", "Watch", "Not water resistant."), "unknown")
+        self.assertEqual(status("water resistant", "Watch", "Not water resistant."), "not_met")
 
     def test_dishwasher_and_oven_safe(self) -> None:
         self.assertEqual(status("dishwasher safe", "Bowl", "Safe in the dishwasher."), "met")

@@ -153,7 +153,7 @@ async def extract_product_data(url: str) -> dict[str, Any]:
         target = _normalize_url(url)
         async with _global_fetch_semaphore():
             html, final_url = await asyncio.wait_for(
-                _fetch_html(target), timeout=settings.scrape_total_timeout_seconds
+                _fetch_with_retry(target), timeout=settings.scrape_total_timeout_seconds
             )
         parsed = await asyncio.to_thread(_parse_product_page, html, final_url)
 
@@ -289,6 +289,29 @@ async def extract_product_data(url: str) -> dict[str, Any]:
 def _normalize_url(url: str) -> str:
     """Validate URL syntax (scheme, credentials, port, length)."""
     return validate_url_syntax(url, max_length=get_settings().max_url_length)
+
+
+#: Worth one more try: the shop's edge was briefly unavailable.
+_TRANSIENT_STATUSES = {502, 503, 504}
+RETRY_DELAY_SECONDS = 0.5
+
+
+async def _fetch_with_retry(url: str) -> tuple[str, str]:
+    """Fetch once more after a dropped connection or a transient gateway error.
+
+    Blocks (403), rate limits (429) and timeouts are not retried: repeating
+    those is impolite or already used up the time. The total deadline covers
+    both attempts, and every check in ``_fetch_html`` runs again.
+    """
+    try:
+        return await _fetch_html(url)
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code not in _TRANSIENT_STATUSES:
+            raise
+    except (httpx.ConnectError, httpx.RemoteProtocolError, httpx.ReadError):
+        pass
+    await asyncio.sleep(RETRY_DELAY_SECONDS)
+    return await _fetch_html(url)
 
 
 async def _fetch_html(url: str) -> tuple[str, str]:

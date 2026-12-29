@@ -35,9 +35,19 @@ class PriceHistoryRepository:
 
     @staticmethod
     def for_analysis(db: Session, analysis: Analysis) -> dict[str, Any]:
+        """
+        Prices this user has observed at this URL, up to and including this
+        analysis. Other users' observations are never included, and an older
+        saved analysis keeps showing what was known when it was made.
+        """
         rows = (
             db.query(PriceHistory)
-            .filter(PriceHistory.analysis_id == analysis.id)
+            .join(Analysis, PriceHistory.analysis_id == Analysis.id)
+            .filter(
+                Analysis.user_id == analysis.user_id,
+                Analysis.url == analysis.url,
+                Analysis.id <= analysis.id,
+            )
             .order_by(PriceHistory.captured_at.asc())
             .all()
         )

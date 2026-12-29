@@ -19,6 +19,7 @@ __all__ = [
     "currencies_match",
     "currency_from_text",
     "normalize_currency",
+    "reliability_adjusted_rating",
     "to_finite_float",
     "to_positive_float",
 ]
@@ -72,6 +73,20 @@ def to_positive_float(value: Any) -> float | None:
     if number is None or number <= 0.0:
         return None
     return number
+
+
+#: A rating is pulled toward this mean by the weight of this many reviews, so
+#: 5.0 from 2 reviews counts as 3.64 and 4.6 from 5,000 stays 4.6.
+RATING_PRIOR_MEAN = 3.5
+RATING_PRIOR_WEIGHT = 20.0
+#: Ratings backed by fewer reviews than this are flagged as unreliable.
+LOW_REVIEW_COUNT = 20
+
+
+def reliability_adjusted_rating(rating: float, review_count: float) -> float:
+    """Bayesian average of a rating and the prior, by review count."""
+    return round((review_count * rating + RATING_PRIOR_WEIGHT * RATING_PRIOR_MEAN)
+                 / (review_count + RATING_PRIOR_WEIGHT), 3)
 
 
 def currency_from_text(raw: str | None) -> str | None:

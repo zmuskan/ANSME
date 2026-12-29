@@ -34,6 +34,13 @@ from app.repositories.evidence_repository import EvidenceRepository
 from app.repositories.price_history_repository import PriceHistoryRepository
 from app.schemas.analyze import AnalyzeRequest, EvidenceResponse
 from app.services.analysis_engine import analyze_product
+from app.services.category import classify_category as _classify_category
+from app.services.decision_insights import (
+    checks_before_buying,
+    decision_confidence,
+    specifications_with_conflicts,
+    verdict_scenarios,
+)
 from app.services.evidence_completeness import compute_evidence_completeness
 from app.services.normalization import currencies_match, to_positive_float
 from app.services.product_extractor import extract_product_data, safe_url_for_logs
@@ -318,7 +325,7 @@ async def _process_url(
             requirements=requirements,
             price_currency=product.get("price_currency"),
             requirement_override=enrichment.requirements if enrichment else None,
-            specifications=product.get("specifications"),
+            specifications=specifications_with_conflicts(product),
         )
         effective_budget = budget
         budget_status = (
@@ -339,17 +346,27 @@ async def _process_url(
             price=product.get("price"),
             rating=product.get("rating"),
             budget=effective_budget,
+            review_count=product.get("review_count"),
+            requirement_summary=analysis.get("requirement_summary"),
+            availability=product.get("availability"),
         )
+        if verdict["decision_gates"]:
+            # Kept in the saved explanation, so history shows it too.
+            analysis["explanation"] = " ".join(
+                [analysis["explanation"], "The verdict is limited:",
+                 *(gate["reason"] for gate in verdict["decision_gates"])]
+            )
 
         result = _merge_product_and_verdict(product, verdict)
         result["budget_status"] = budget_status
         result["analysis"] = analysis
         result["sources_analyzed"] = 1
-        result["category"] = _classify_category(
-            f"{product.get('title') or ''} {product.get('description') or ''}"
-        )
+        result["category"] = _classify_category(product.get("title"), product.get("description"))
         result["score_breakdown"] = _build_score_breakdown(verdict)
         result["evidence_completeness"] = compute_evidence_completeness(product)
+        result["decision_confidence"] = decision_confidence(product, analysis)
+        result["checks_before_buying"] = checks_before_buying(product, analysis)
+        result["scenarios"] = verdict_scenarios(product, analysis, verdict, effective_budget)
         result["evidence"] = _build_evidence_response(result)
         if enrichment is not None:
             result["ai_evidence"] = enrichment.summary
@@ -450,22 +467,6 @@ def _evidence_quality(product: dict[str, Any]) -> float:
     return round(float(completeness["score"]) * 100, 1)
 
 
-def _classify_category(text: str) -> str:
-    """Assign a coarse product category from title/description keywords."""
-    normalized = text.casefold()
-    category_terms = {
-        "Electronics": ("phone", "laptop", "headphone", "tablet", "camera", "electronics", "smartwatch", "speaker", "television", "tv"),
-        "Fashion": ("clothing", "shirt", "dress", "shoe", "sneaker", "jacket", "fashion", "handbag", "jeans"),
-        "Beauty": ("skincare", "cosmetic", "makeup", "shampoo", "perfume", "beauty", "moisturizer", "serum"),
-        "Books": ("book", "novel", "paperback", "hardcover", "isbn", "textbook"),
-        "Home": ("furniture", "kitchen", "bedding", "appliance", "home", "mattress", "lamp", "vacuum"),
-    }
-    for category, terms in category_terms.items():
-        if any(term in normalized for term in terms):
-            return category
-    return "Other"
-
-
 def _merge_product_and_verdict(
     product: dict[str, Any],
     verdict: dict[str, Any],
@@ -481,4 +482,6 @@ def _merge_product_and_verdict(
     merged["verdict"] = verdict.get("verdict", "UNKNOWN")
     merged["metrics"] = verdict.get("metrics", {})
     merged["missing_inputs"] = list(verdict.get("missing_inputs") or [])
+    merged["decision_gates"] = list(verdict.get("decision_gates") or [])
+    merged["score_before_gates"] = verdict.get("score_before_gates")
     return merged

@@ -57,6 +57,28 @@ Overall score
 Verdict (based on the rounded overall score)
     >= 8.0 -> "WORTH IT"  |  >= 6.0 and < 8.0 -> "CONSIDER"  |  < 6.0 -> "SKIP"
 
+Decision gates
+    A weighted sum lets a strong factor hide a fatal one: a 1-star product
+    within budget would score 6.4. Gates cap the overall score, and every gate
+    that applies is listed in ``decision_gates`` with its reason. They never
+    raise a score. The strictest one decides.
+
+    Capped at 7.9 (cannot be "WORTH IT"):
+        few_reviews        known review count below 20
+        low_rating         reliability-adjusted rating below 3.5
+        over_budget        price above the stated maximum
+        requirement_not_met  the listing rules out a required requirement
+        out_of_stock       the listing says it cannot be bought now
+    Capped at 5.9 ("SKIP"):
+        poor_rating        reliability-adjusted rating below 2.5
+        requirements_mostly_not_met  at least as many required requirements
+                           are ruled out as are met
+
+    An unknown review count, stock status or requirement never triggers a gate.
+    When the review count is known, the rating score uses the
+    reliability-adjusted rating (``normalization.reliability_adjusted_rating``),
+    the same rule the comparison engine uses.
+
 Input handling
 --------------
 ``None``, non-numeric, NaN, infinite, zero and negative values for price or
@@ -68,8 +90,11 @@ pages, and values above 5 indicate bad data.
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Final
+
+from app.services.normalization import LOW_REVIEW_COUNT, reliability_adjusted_rating
 
 __all__ = ["MAX_SCORE_INCOMPLETE_EVIDENCE", "compute_verdict"]
 
@@ -103,6 +128,12 @@ WEIGHT_CONFIDENCE: Final[float] = 0.10
 # A verdict cannot reach "WORTH IT" unless both price and rating are known.
 MAX_SCORE_INCOMPLETE_EVIDENCE: Final[float] = 7.9
 
+# Decision gates: highest score that still means CONSIDER / SKIP.
+MAX_SCORE_CONSIDER: Final[float] = 7.9
+MAX_SCORE_SKIP: Final[float] = 5.9
+GATE_LOW_RATING: Final[float] = 3.5  # the analysis engine's low-rating threshold
+GATE_POOR_RATING: Final[float] = 2.5  # the comparison engine's rating floor
+
 # Verdict thresholds and labels
 THRESHOLD_WORTH_IT: Final[float] = 8.0
 THRESHOLD_CONSIDER: Final[float] = 6.0
@@ -122,6 +153,9 @@ def compute_verdict(
     price: float | None,
     rating: float | None,
     budget: float | None = None,
+    review_count: int | None = None,
+    requirement_summary: Mapping[str, Any] | None = None,
+    availability: str | None = None,
 ) -> dict[str, Any]:
     """
     Convert product features into a deterministic recommendation.
@@ -132,6 +166,10 @@ def compute_verdict(
             missing.
         budget: Optional maximum the user wants to spend. Invalid or
             non-positive values count as "no budget".
+        review_count: Number of ratings behind ``rating``, if known.
+        requirement_summary: Counts from ``analyze_product``
+            (``required_met``, ``required_not_met``), if requirements were given.
+        availability: ``out_of_stock`` applies a gate; anything else does not.
 
     Returns:
         ``{"overall_score": float, "verdict": str, "metrics": {"value_score":
@@ -147,9 +185,15 @@ def compute_verdict(
     clean_price = _sanitize_positive(price)
     clean_budget = _sanitize_positive(budget)
     clean_rating = _sanitize_rating(rating)
+    clean_count = _sanitize_positive(review_count)
+    effective_rating = (
+        reliability_adjusted_rating(clean_rating, clean_count)
+        if clean_rating is not None and clean_count is not None
+        else clean_rating
+    )
 
     value_score = _round_optional(_compute_value_score(clean_price, clean_budget))
-    rating_score = _round_optional(_compute_rating_score(clean_rating))
+    rating_score = _round_optional(_compute_rating_score(effective_rating))
     confidence_score = _round_score(
         _compute_confidence_score(clean_price, clean_rating)
     )
@@ -159,15 +203,19 @@ def compute_verdict(
         for name, value in (("price", clean_price), ("rating", clean_rating))
         if value is None
     ]
+    gates = _decision_gates(
+        price=clean_price, budget=clean_budget, rating=effective_rating, review_count=clean_count,
+        requirement_summary=requirement_summary, availability=availability,
+    )
     contributions = _compute_contributions(value_score, rating_score, confidence_score)
     uncapped_total = sum(contributions.values())
-    overall_score = _round_score(uncapped_total)
+    uncapped_score = overall_score = _round_score(uncapped_total)
     cap_applied = bool(missing_inputs) and overall_score > MAX_SCORE_INCOMPLETE_EVIDENCE
-    if cap_applied:
-        overall_score = MAX_SCORE_INCOMPLETE_EVIDENCE
+    limit = min([MAX_SCORE_INCOMPLETE_EVIDENCE] * cap_applied + [gate["max_score"] for gate in gates], default=MAX_SCORE)
+    if overall_score > limit:
+        overall_score = limit
         # Scale contributions so they still add up to the reported score.
-        factor = MAX_SCORE_INCOMPLETE_EVIDENCE / uncapped_total
-        contributions = {key: value * factor for key, value in contributions.items()}
+        contributions = {key: value * limit / uncapped_total for key, value in contributions.items()}
 
     return {
         "overall_score": overall_score,
@@ -182,7 +230,44 @@ def compute_verdict(
         },
         "missing_inputs": missing_inputs,
         "evidence_cap_applied": cap_applied,
+        "score_before_gates": uncapped_score,
+        "decision_gates": gates,
+        "rating_used": effective_rating,
     }
+
+
+def _decision_gates(
+    *, price: float | None, budget: float | None, rating: float | None, review_count: float | None,
+    requirement_summary: Mapping[str, Any] | None, availability: str | None,
+) -> list[dict[str, Any]]:
+    """Every gate that applies, strictest first (see the module docstring)."""
+    gates: list[dict[str, Any]] = []
+
+    def gate(code: str, limit: float, reason: str) -> None:
+        gates.append({"code": code, "max_score": limit, "reason": reason})
+
+    summary = requirement_summary or {}
+    not_met, met = int(summary.get("required_not_met") or 0), int(summary.get("required_met") or 0)
+    if not_met and not_met >= met:
+        gate("requirements_mostly_not_met", MAX_SCORE_SKIP,
+             f"The listing rules out {not_met} of the {not_met + met} required "
+             f"requirement{'s' if not_met + met != 1 else ''} that could be checked.")
+    elif not_met:
+        gate("requirement_not_met", MAX_SCORE_CONSIDER,
+             f"The listing rules out {not_met} of your required requirements.")
+    if rating is not None and rating < GATE_POOR_RATING:
+        gate("poor_rating", MAX_SCORE_SKIP, f"Buyers rate it poorly ({rating:.1f}/5).")
+    elif rating is not None and rating < GATE_LOW_RATING:
+        gate("low_rating", MAX_SCORE_CONSIDER, f"The rating is low ({rating:.1f}/5).")
+    if rating is not None and review_count is not None and review_count < LOW_REVIEW_COUNT:
+        count = int(review_count)
+        gate("few_reviews", MAX_SCORE_CONSIDER,
+             f"The rating rests on only {count} review{'s' if count != 1 else ''}.")
+    if price is not None and budget is not None and price > budget:
+        gate("over_budget", MAX_SCORE_CONSIDER, f"The price is {(price - budget) / budget:.0%} above your maximum.")
+    if availability == "out_of_stock":
+        gate("out_of_stock", MAX_SCORE_CONSIDER, "The listing says it is out of stock.")
+    return sorted(gates, key=lambda item: item["max_score"])
 
 
 # --------------------------------------------------------------------------- #
