@@ -22,6 +22,9 @@ from bs4 import BeautifulSoup
 
 from app.core.config import get_settings
 from app.services.normalization import currency_from_text, normalize_currency
+from app.services.offer_selection import (
+    availability_status, choose_product_node, is_reference_price, select_offers,
+)
 from app.services.url_safety import UnsafeURLError, resolve_public_target, validate_url_syntax
 
 __all__ = ["extract_product_data", "safe_url_for_logs"]
@@ -58,6 +61,29 @@ _THRESHOLD_CONTEXT_RE = re.compile(
     r"|\b(?:free\s+)?(?:shipping|delivery)\b[^.\n$₹€£]{0,20})\s*$",
     re.IGNORECASE,
 )
+# Words right after an amount that make it an instalment ("$29.12/month").
+_INSTALMENT_AFTER_RE = re.compile(
+    r"^\s*(?:/|per\b|a\b|p\.?)\s*(?:mo(?:nth)?s?\b|m\b|week\b|wk\b)|^\s*[x×]\s*\d+\b", re.IGNORECASE
+)
+_INSTALMENT_BEFORE_RE = re.compile(r"\b(?:emi|instal?lments?)\b[^.\n₹$€£\d]{0,20}$", re.IGNORECASE)
+# Containers and headings that introduce other products.
+_RELATED_RE = re.compile(
+    r"related|recommend|similar|upsell|cross-?sell|also[-_ ]?(?:like|bought|viewed)|you[-_ ]?may"
+    r"|recently[-_ ]?viewed|sponsored|accessor|frequently[-_ ]?bought", re.IGNORECASE
+)
+_RELATED_HEADING_RE = re.compile(
+    r"^\W*(?:you (?:may|might) also like|related (?:products|items)|similar (?:products|items)"
+    r"|recommended (?:for you|products)|(?:customers|people) also (?:bought|viewed|like)"
+    r"|frequently bought together|recently viewed)\b", re.IGNORECASE | re.MULTILINE
+)
+#: Currency of each Amazon marketplace, used when the price shows no currency.
+_AMAZON_CURRENCY = {
+    "in": "INR", "com": "USD", "co.uk": "GBP", "de": "EUR", "fr": "EUR", "it": "EUR", "es": "EUR",
+    "nl": "EUR", "ie": "EUR", "com.be": "EUR", "ca": "CAD", "com.au": "AUD", "co.jp": "JPY", "ae": "AED",
+    "sg": "SGD", "sa": "SAR", "com.mx": "MXN", "com.br": "BRL", "se": "SEK", "pl": "PLN", "com.tr": "TRY",
+}
+#: Countries whose own dollar is written "$".
+_DOLLAR_BY_TLD = {"ca": "CAD", "au": "AUD", "nz": "NZD", "sg": "SGD", "hk": "HKD"}
 _STALE_PRICE_RE = re.compile(
     r"\b(?:old|was|original|mrp|strike|list|compare|regular|crossed|discount|saving|save)\b",
     re.IGNORECASE,
@@ -172,6 +198,10 @@ async def extract_product_data(url: str) -> dict[str, Any]:
             "price": parsed["price"],
             "price_raw": (parsed["price_raw"] or None) and parsed["price_raw"][:100],
             "price_currency": parsed["price_currency"],
+            "availability": parsed["availability"],
+            "variant": parsed["variant"],
+            "field_provenance": parsed["field_provenance"],
+            "data_conflicts": parsed["data_conflicts"],
             "rating": parsed["rating"],
             "review_count": parsed["review_count"],
             "image_url": parsed["image_url"],
@@ -344,7 +374,7 @@ def _parse_product_page(html: str, base_url: str) -> dict[str, Any]:
         recovered = _recovered_schema_product(soup, base_url)
         if recovered is not None:
             product_nodes = [recovered]
-    product = _choose_schema_product(soup, product_nodes)
+    product, identity_confirmed = _choose_schema_product(soup, product_nodes, base_url)
     cleaned_content = _extract_cleaned_content(html, base_url)
     if not cleaned_content:
         cleaned_content = _fallback_text(html)
@@ -356,18 +386,27 @@ def _parse_product_page(html: str, base_url: str) -> dict[str, Any]:
     list_pairs = _list_specifications(soup)
     specifications = _collect_specifications(product, table_pairs, list_pairs)
     description = _extract_description(soup, product, cleaned_content)
+    rating, rating_source = _extract_rating_details(soup, product)
+    review_count = _extract_review_count(soup, product)
+    brand = _extract_brand(soup, product, product_nodes=product_nodes, specifications=specifications,
+                           title=title, description=description)
+    conflicts = _price_conflicts(soup, product, price, base_url) + _rating_conflicts(soup, rating, rating_source)
+    conflicts += _specification_conflicts([*_schema_specifications(product), *table_pairs, *list_pairs], specifications)
     return {
+        "availability": price.get("availability") or _page_availability(soup),
+        "variant": _variant_summary(product, price, base_url, identity_confirmed),
+        "field_provenance": _field_provenance(price, rating, rating_source, brand, review_count, conflicts),
+        "data_conflicts": conflicts,
         "specifications": specifications,
         "structured_data_text": _structured_data_text(product),
         "spec_table_text": _spec_source_text(table_pairs, list_pairs),
         "title": title,
-        "brand": _extract_brand(soup, product, product_nodes=product_nodes, specifications=specifications,
-                                title=title, description=description),
+        "brand": brand,
         "price": price["amount"],
         "price_raw": price["raw"],
         "price_currency": price["currency"],
-        "rating": _extract_rating(soup, product),
-        "review_count": _extract_review_count(soup, product),
+        "rating": rating,
+        "review_count": review_count,
         "image_url": _extract_image(soup, product, base_url),
         "description": description,
         "cleaned_content": cleaned_content,
@@ -561,21 +600,20 @@ def _recovered_offers_valid(offers: Any, base_url: str) -> bool:
 
 
 def _find_schema_product(soup: BeautifulSoup) -> dict | None:
-    return _choose_schema_product(soup, _schema_product_nodes(soup))
+    return _choose_schema_product(soup, _schema_product_nodes(soup))[0]
 
 
-def _choose_schema_product(soup: BeautifulSoup, candidates: list[dict]) -> dict | None:
-    if not candidates:
-        return None
-
-    # Prefer the Product node whose name best agrees with the primary title.
-    primary = soup.select_one("#productTitle")
-    primary_title = _clean_text(primary.get_text(" ")) if primary else ""
-    if primary_title:
-        for candidate in candidates:
-            if _clean_text(str(candidate.get("name", ""))).casefold() == primary_title.casefold():
-                return candidate
-    return candidates[0]
+def _choose_schema_product(
+    soup: BeautifulSoup, candidates: list[dict], base_url: str = ""
+) -> tuple[dict | None, bool]:
+    """The Product node about this page, and whether the page confirms it."""
+    headings = [_clean_text(node.get_text(" ")) for node in
+                (*soup.select("#productTitle"), *soup.find_all("h1")[:2])]
+    titles = [_clean_text(tag.get("content")) for tag in
+              soup.select('meta[property="og:title"], meta[name="twitter:title"]')]
+    if soup.title:
+        titles.append(_clean_text(soup.title.get_text(" ")))
+    return choose_product_node(candidates, headings=headings, page_titles=titles, base_url=base_url)
 
 
 MAX_SPECIFICATIONS = 60
@@ -818,72 +856,82 @@ def _schema_image(product: dict) -> Any:
     return product.get("image")
 
 
-def _schema_price_details(product: dict) -> dict[str, Any]:
-    offers = product.get("offers")
-    if isinstance(offers, dict):
-        offers = [offers]
-    if not isinstance(offers, list):
-        return {"amount": None, "raw": None, "currency": None}
+def _schema_price_details(product: dict, url: str = "") -> dict[str, Any]:
+    """
+    The price of the requested variant (see ``offer_selection``).
 
-    candidates: list[tuple[Any, str | None]] = []
+    An offer the buyer can order now is preferred. If every offer is out of
+    stock its price is still this product's price, so it is returned together
+    with the stock status instead of searching the page for another number.
+    """
+    offers, variant_status, variant_name = select_offers(product, url)
+    found: list[dict[str, Any]] = []
     for offer in offers:
-        if not isinstance(offer, dict):
-            continue
         currency = _normalize_currency(offer.get("priceCurrency"))
-        availability = str(offer.get("availability", "")).rsplit("/", 1)[-1].lower()
-        # Avoid offers explicitly marked out of stock when an in-stock offer exists.
-        if availability in {"outofstock", "discontinued", "soldout"}:
-            continue
-        candidates.extend(
-            [(offer.get("price"), currency), (offer.get("lowPrice"), currency)]
-        )
+        candidates: list[tuple[Any, str | None]] = [(offer.get("price"), currency), (offer.get("lowPrice"), currency)]
         specs = offer.get("priceSpecification")
         for spec in specs if isinstance(specs, list) else [specs]:
-            if isinstance(spec, dict):
-                candidates.append(
-                    (spec.get("price"), _normalize_currency(spec.get("priceCurrency")) or currency)
-                )
-        nested = offer.get("offers")
-        if nested:
-            nested_details = _schema_price_details({"offers": nested})
-            if nested_details["amount"] is not None:
-                candidates.append(
-                    (nested_details["amount"], nested_details["currency"] or currency)
-                )
+            if isinstance(spec, dict) and not is_reference_price(spec):
+                candidates.append((spec.get("price"), _normalize_currency(spec.get("priceCurrency")) or currency))
+        for value, value_currency in candidates:
+            amount = _to_price(value)
+            if amount is not None:
+                raw = str(value).strip()
+                found.append({"amount": amount, "raw": raw, "currency": value_currency or _currency_from_text(raw),
+                              "availability": availability_status(offer.get("availability")),
+                              "high": _to_price(offer.get("highPrice"))})
+                break
+    if not found:
+        return {"amount": None, "raw": None, "currency": None}
+    best = next((item for item in found if item["availability"] != "out_of_stock"), found[0])
+    same_currency = [item for item in found if item["currency"] == best["currency"]]
+    amounts = [item["amount"] for item in same_currency] + [item["high"] for item in same_currency if item["high"]]
+    return {"amount": best["amount"], "raw": best["raw"], "currency": best["currency"],
+            "availability": best["availability"], "source": "structured_data", "status": "extracted",
+            "variant_status": variant_status, "variant_name": variant_name,
+            "range": [min(amounts), max(amounts)] if min(amounts) != max(amounts) else None}
 
-    for value, currency in candidates:
-        amount = _to_price(value)
-        if amount is not None:
-            raw = str(value).strip()
-            return {
-                "amount": amount,
-                "raw": raw,
-                "currency": currency or _currency_from_text(raw),
-            }
-    return {"amount": None, "raw": None, "currency": None}
+
+def _aggregate_rating(product: dict | None) -> dict:
+    aggregate = product.get("aggregateRating") if product else None
+    if isinstance(aggregate, list):
+        aggregate = next((item for item in aggregate if isinstance(item, dict)), None)
+    return aggregate if isinstance(aggregate, dict) else {}
 
 
 def _schema_rating(product: dict) -> float | None:
-    aggregate = product.get("aggregateRating")
-    if isinstance(aggregate, dict):
-        return _to_rating(aggregate.get("ratingValue"))
-    return None
+    aggregate = _aggregate_rating(product)
+    return _to_rating(aggregate.get("ratingValue"), aggregate.get("bestRating"))
 
 
 def _schema_review_count(product: dict | None) -> int | None:
-    aggregate = product.get("aggregateRating") if product else None
-    if not isinstance(aggregate, dict):
-        return None
+    aggregate = _aggregate_rating(product)
     return _to_count(aggregate.get("reviewCount") or aggregate.get("ratingCount"))
 
 
+_COUNT_RE = re.compile(r"(\d[\d.,]*)\s*(k|m|lakhs?)?(?![a-z0-9])", re.IGNORECASE)
+_COUNT_SCALE = {"k": 1_000, "m": 1_000_000, "lakh": 100_000, "lakhs": 100_000}
+
+
 def _to_count(value: Any) -> int | None:
-    if value is None:
+    """A positive count: "1,234", "1.234" and "1.2K" are 1234, 1234 and 1200."""
+    if value is None or isinstance(value, bool):
         return None
-    match = re.search(r"\d[\d,]*", str(value))
+    if isinstance(value, (int, float)):
+        return int(value) if value > 0 and value == int(value) else None
+    match = _COUNT_RE.search(str(value))
     if not match:
         return None
-    count = int(match.group(0).replace(",", ""))
+    number, suffix = match.group(1).rstrip(".,"), (match.group(2) or "").lower()
+    if suffix:
+        try:
+            count = round(float(number.replace(",", ".")) * _COUNT_SCALE[suffix])
+        except ValueError:
+            return None
+    elif re.fullmatch(r"\d+|\d{1,3}(?:[.,]\d{2,3})*[.,]\d{3}", number):
+        count = int(re.sub(r"[.,]", "", number))
+    else:
+        return None  # "4.5" is a score, not a count
     return count if count > 0 else None
 
 
@@ -899,6 +947,8 @@ def _extract_review_count(soup: BeautifulSoup, product: dict | None) -> int | No
         '[class*="rating-count" i]',
     ):
         for node in soup.select(selector)[:10]:
+            if _in_related_block(node):
+                continue
             count = _to_count(node.get("content") or node.get_text(" "))
             if count is not None:
                 return count
@@ -1115,7 +1165,10 @@ def _extract_declared_brand(soup: BeautifulSoup, product: dict | None, product_n
     return None
 
 
-def _parse_price_string(raw: str) -> float | None:
+def _parse_price_string(raw: str, *, displayed: bool = False) -> float | None:
+    """Parse an amount. ``displayed`` marks text shown to shoppers, where a dot
+    before exactly three digits groups thousands ("1.299 €"); in machine-readable
+    data the dot is always the decimal point ("699.000")."""
     match = _NUMBER_RE.search(raw or "")
     if not match:
         return None
@@ -1131,7 +1184,7 @@ def _parse_price_string(raw: str) -> float | None:
             or re.fullmatch(r"\d{1,2}(,\d{2})+,\d{3}", token)
         )
         token = token.replace(",", "") if is_thousands else token.replace(",", ".")
-    elif has_dot and token.count(".") > 1:
+    elif has_dot and (token.count(".") > 1 or (displayed and re.fullmatch(r"[1-9]\d{0,2}\.\d{3}", token))):
         token = token.replace(".", "")
     try:
         value = float(token)
@@ -1154,6 +1207,27 @@ def _currency_from_text(raw: str) -> str | None:
     return currency_from_text(raw)
 
 
+def _displayed_currency(raw: str, base_url: str) -> str | None:
+    """Currency of a displayed price. A bare "$" on a Canadian, Australian, New
+    Zealand, Singapore or Hong Kong domain is that country's dollar."""
+    currency = currency_from_text(raw)
+    if currency == "USD" and not re.search(r"USD|US\$", raw, re.IGNORECASE):
+        tld = (urlparse(base_url).hostname or "").lower().rsplit(".", 1)[-1]
+        return _DOLLAR_BY_TLD.get(tld, currency)
+    return currency
+
+
+def _in_related_block(node: Any) -> bool:
+    """The element sits in a "related", "recommended" or similar container."""
+    for element in [node, *node.parents]:
+        if getattr(element, "name", None) in (None, "[document]", "body", "html"):
+            return False
+        marker = " ".join([*(element.get("class") or []), element.get("id") or ""])
+        if marker.strip() and _RELATED_RE.search(marker):
+            return True
+    return False
+
+
 def _normalize_currency(value: Any) -> str | None:
     return normalize_currency(value)
 
@@ -1167,9 +1241,9 @@ def _is_stale_price_element(element: Any) -> bool:
 
 
 def _price_details_from_node(node: Any, *, default_currency: str | None = None) -> dict[str, Any]:
-    raw_value = node.get("content") or node.get("value") or node.get_text(" ")
-    raw = _clean_text(str(raw_value))
-    amount = _parse_price_string(raw)
+    machine_value = node.get("content") or node.get("value")
+    raw = _clean_text(str(machine_value or node.get_text(" ")))
+    amount = _parse_price_string(raw, displayed=not machine_value)
     if amount is None:
         return {"amount": None, "raw": None, "currency": None}
     currency_node = node.find_parent(attrs={"itemtype": re.compile("Offer", re.IGNORECASE)})
@@ -1197,10 +1271,14 @@ def _extract_price_details(
     cleaned_content: str,
     base_url: str = "",
 ) -> dict[str, Any]:
+    """Amount, raw text and currency, plus ``source`` and ``status``:
+    ``extracted`` as published, or ``inferred`` when the currency came from the
+    marketplace's domain rather than from the page."""
     # Amazon: only inspect the primary product's price widgets, never page-wide
     # generic price selectors as a fallback for Amazon.
-    is_amazon = "amazon." in (urlparse(base_url).hostname or "").lower()
-    if is_amazon:
+    host = (urlparse(base_url).hostname or "").lower()
+    if "amazon." in host:
+        marketplace = _AMAZON_CURRENCY.get(host.split("amazon.", 1)[1])
         for selector in (
             "#corePrice_feature_div .a-price:not(.a-text-price) .a-offscreen",
             "#corePrice_feature_div .a-price:not(.a-text-price) .a-price-whole",
@@ -1212,66 +1290,166 @@ def _extract_price_details(
                 if _is_stale_price_element(node):
                     continue
                 raw = _clean_text(node.get("content") or node.get_text(" "))
-                amount = _parse_price_string(raw)
+                amount = _parse_price_string(raw, displayed=True)
                 if amount is not None:
-                    return {
-                        "amount": amount,
-                        "raw": raw,
-                        "currency": _currency_from_text(raw) or "INR",
-                    }
+                    stated = _displayed_currency(raw, base_url)
+                    return {"amount": amount, "raw": raw, "currency": stated or marketplace,
+                            "source": "page_price", "status": "extracted" if stated else "inferred"}
 
         # Amazon often publishes price and currency in a scoped JSON blob.
-        for script in soup.find_all("script", type="application/ld+json"):
-            try:
-                data = json.loads(script.string or script.get_text())
-            except (json.JSONDecodeError, ValueError, TypeError):
-                continue
-            for node in _iter_nodes(data):
-                if not _is_product_node(node):
-                    continue
-                details = _schema_price_details(node)
-                if details["amount"] is not None:
-                    return details
+        details = _schema_price_details(product, base_url) if product else {"amount": None}
+        if details["amount"] is not None:
+            return details
         # Do not fall back to arbitrary page text on Amazon: it commonly contains
         # accessory/upsell prices unrelated to the requested product.
         return {"amount": None, "raw": None, "currency": None}
 
     if product:
-        details = _schema_price_details(product)
+        details = _schema_price_details(product, base_url)
         if details["amount"] is not None:
             return details
 
-    meta_price = _meta_content(
-        soup, "product:price:amount", "og:price:amount", "product:sale_price:amount"
-    )
-    if meta_price:
-        amount = _parse_price_string(meta_price)
-        if amount is not None:
-            return {
-                "amount": amount,
-                "raw": meta_price,
-                "currency": _normalize_currency(
-                    _meta_content(soup, "product:price:currency", "og:price:currency")
-                ) or _currency_from_text(meta_price),
-            }
+    details = _meta_price(soup)
+    if details["amount"] is not None:
+        return details
 
     for node in soup.select('[itemprop="price"]')[:10]:
+        if _in_related_block(node):
+            continue
         details = _price_details_from_node(node)
         if details["amount"] is not None:
-            return details
+            return {**details, "source": "microdata", "status": "extracted"}
 
     for node in soup.select('[class*="price" i], [id*="price" i]')[:40]:
-        if _is_stale_price_element(node):
+        if _is_stale_price_element(node) or _in_related_block(node):
             continue
         # Skip broad containers that aggregate multiple price elements.
         if node.select_one('[class*="price" i], [id*="price" i]'):
             continue
-        details = _price_text_details(node.get_text(" "))
+        details = _price_text_details(node.get_text(" "), base_url)
         if details["amount"] is not None:
-            return details
+            return {**details, "source": "page_price", "status": "extracted"}
 
     # Generic free-text price extraction is a last resort for non-Amazon pages.
-    return _price_text_details(cleaned_content[:20000])
+    # Text after a "You may also like" heading describes other products.
+    text = cleaned_content[:20000]
+    related = _RELATED_HEADING_RE.search(text)
+    details = _price_text_details(text[: related.start()] if related else text, base_url)
+    return {**details, "source": "page_text", "status": "extracted"} if details["amount"] is not None else details
+
+
+def _meta_price(soup: BeautifulSoup) -> dict[str, Any]:
+    raw = _meta_content(soup, "product:price:amount", "og:price:amount", "product:sale_price:amount")
+    amount = _parse_price_string(raw) if raw else None
+    if amount is None:
+        return {"amount": None, "raw": None, "currency": None}
+    return {
+        "amount": amount,
+        "raw": raw,
+        "currency": _normalize_currency(_meta_content(soup, "product:price:currency", "og:price:currency"))
+        or _currency_from_text(raw),
+        "source": "page_metadata",
+        "status": "extracted",
+    }
+
+
+def _page_availability(soup: BeautifulSoup) -> str | None:
+    """Stock status from page metadata or microdata; never from free text."""
+    status = availability_status(re.sub(r"\s", "", _meta_content(soup, "product:availability", "og:availability") or ""))
+    if status:
+        return status
+    node = soup.select_one('[itemprop="availability"]')
+    if node is None or _in_related_block(node):
+        return None
+    return availability_status(node.get("href") or node.get("content") or node.get_text(" "))
+
+
+#: Two sources for one field may differ by this share before it is a conflict.
+FIELD_CONFLICT_TOLERANCE = 0.01
+
+
+def _price_conflicts(soup: BeautifulSoup, product: dict | None, used: dict[str, Any], base_url: str) -> list[dict[str, Any]]:
+    """Other machine-readable prices on the page that contradict the one used."""
+    if used.get("amount") is None:
+        return []
+    others = [_meta_price(soup)]
+    others += [{**_price_details_from_node(node), "source": "microdata"}
+               for node in soup.select('[itemprop="price"]')[:3] if not _in_related_block(node)]
+    if product:
+        others.append(_schema_price_details(product, base_url))
+    conflicts: list[dict[str, Any]] = []
+    for other in others:
+        amount = other.get("amount")
+        if amount is None or other.get("source") == used.get("source"):
+            continue
+        if other.get("currency") and used.get("currency") and other["currency"] != used["currency"]:
+            continue  # a different currency is a different figure, not a contradiction
+        if abs(amount - used["amount"]) > FIELD_CONFLICT_TOLERANCE * used["amount"]:
+            conflicts.append({"field": "price", "used": used["amount"], "used_source": used.get("source"),
+                              "other": amount, "other_source": other["source"]})
+    return conflicts[:3]
+
+
+def _rating_conflicts(soup: BeautifulSoup, used: float | None, source: str | None) -> list[dict[str, Any]]:
+    if used is None or source != "structured_data":
+        return []
+    for node in soup.select('[itemprop="ratingValue"]')[:10]:
+        if _rating_scope(node) != "aggregate" or _in_related_block(node):
+            continue
+        other = _microdata_rating(node)
+        if other is not None and abs(other - used) > 0.1:
+            return [{"field": "rating", "used": used, "used_source": source, "other": other, "other_source": "microdata"}]
+    return []
+
+
+def _specification_conflicts(pairs: list[tuple[str, str]], used: dict[str, str]) -> list[dict[str, Any]]:
+    """Rows repeating a specification name with a different value. The first
+    value is shown; the other must not disappear silently."""
+    by_name = {name.casefold(): (name, value) for name, value in used.items()}
+    conflicts: list[dict[str, Any]] = []
+    for raw_name, raw_value in pairs:
+        entry = by_name.get(_normalize_spec_name(raw_name).casefold())
+        value = _clean_text(_strip_invisible(raw_value))
+        if entry is None or not value or len(value) > MAX_SPEC_VALUE_CHARS:
+            continue
+        a, b = (re.sub(r"[^\w.]+", "", text.casefold()) for text in (entry[1], value))
+        if a in b or b in a or any(c["field"] == f"specifications.{entry[0]}" for c in conflicts):
+            continue
+        conflicts.append({"field": f"specifications.{entry[0]}", "used": entry[1], "used_source": "specifications",
+                          "other": value, "other_source": "specifications"})
+    return conflicts[:10]
+
+
+def _variant_summary(product: dict | None, price: dict[str, Any], base_url: str, confirmed: bool) -> dict[str, Any]:
+    """How sure we are that the data is for the exact product in the URL."""
+    status = price.get("variant_status") or (select_offers(product, base_url)[1] if product else "not_specified")
+    if status == "not_specified" and price.get("range"):
+        status = "ambiguous"
+    return {"status": status, "name": price.get("variant_name"), "price_range": price.get("range"),
+            "product_match": "confirmed" if confirmed or product is None else "unconfirmed"}
+
+
+def _field_provenance(price: dict[str, Any], rating: float | None, rating_source: str | None, brand: str | None,
+                      review_count: int | None, conflicts: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Per field: ``extracted``, ``normalized``, ``inferred``, ``conflicting`` or ``missing``."""
+    disputed = {conflict["field"] for conflict in conflicts}
+
+    def entry(name: str, value: Any, source: str | None, status: str = "extracted") -> dict[str, Any]:
+        if value is None:
+            return {"status": "missing", "source": None}
+        return {"status": "conflicting" if name in disputed else status, "source": source}
+
+    source = price.get("source")
+    return {
+        "price": entry("price", price["amount"], source),
+        "price_currency": entry("price_currency", price["currency"],
+                                "marketplace_domain" if price.get("status") == "inferred" else source,
+                                price.get("status") or "extracted"),
+        "rating": entry("rating", rating, (rating_source or "").removesuffix(":normalized") or None,
+                        "normalized" if (rating_source or "").endswith(":normalized") else "extracted"),
+        "review_count": entry("review_count", review_count, "page"),
+        "brand": entry("brand", brand, "page"),
+    }
 
 
 def _is_threshold_amount(text: str, start: int) -> bool:
@@ -1281,45 +1459,81 @@ def _is_threshold_amount(text: str, start: int) -> bool:
     return bool(_THRESHOLD_CONTEXT_RE.search(text[max(0, start - 40):start]))
 
 
-def _price_text_details(text: str) -> dict[str, Any]:
+def _is_instalment(text: str, match: re.Match[str]) -> bool:
+    """"$29.12/month" or "EMI from ₹999" is a payment, not the price."""
+    return bool(_INSTALMENT_AFTER_RE.search(text[match.end():match.end() + 20])
+                or _INSTALMENT_BEFORE_RE.search(text[max(0, match.start() - 40):match.start()]))
+
+
+def _price_text_details(text: str, base_url: str = "") -> dict[str, Any]:
     text = text or ""
     match = None
     for pattern in (_PRICE_PREFIX_RE, _PRICE_SUFFIX_RE):
-        match = next((m for m in pattern.finditer(text) if not _is_threshold_amount(text, m.start())), None)
+        match = next((m for m in pattern.finditer(text)
+                      if not _is_threshold_amount(text, m.start()) and not _is_instalment(text, m)), None)
         if match:
             break
     if not match:
         return {"amount": None, "raw": None, "currency": None}
     raw = match.group(0).strip()
     return {
-        "amount": _parse_price_string(match.group(1)),
+        "amount": _parse_price_string(match.group(1), displayed=True),
         "raw": raw,
-        "currency": _currency_from_text(raw),
+        "currency": _displayed_currency(raw, base_url),
     }
 
 
-def _to_rating(value: Any) -> float | None:
-    if value is None or isinstance(value, bool):
-        return None
-    try:
-        value_float = float(str(value).strip())
-        if 0 <= value_float <= 5:
-            return round(value_float, 2)
-        if 5 < value_float <= 10:
-            return round(value_float / 2, 2)
-        if 10 < value_float <= 100:
-            return round(value_float / 100 * 5, 2)
-    except (ValueError, TypeError):
-        pass
+def _to_rating(value: Any, best: Any = None) -> float | None:
+    """
+    A rating on the 0-5 scale, or ``None`` when absent, zero or out of range.
+
+    ``best`` is the page's ``bestRating``. Without one, a value above 5 must be
+    on a 10- or 100-point scale and is converted; a value of 5 or less is read
+    as stars, the schema.org default.
+    """
+    number, scale = _leading_number(value), _leading_number(best)
+    if number is None or number <= 0:
+        return None  # 0 means "not rated yet" on shop pages
+    if scale and scale > 0:
+        return round(number / scale * 5, 2) if number <= scale else None
+    for limit in (5, 10, 100):
+        if number <= limit:
+            return round(number / limit * 5, 2)
     return None
 
 
+def _leading_number(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    match = re.match(r"\s*(\d+(?:[.,]\d+)?)\s*(?:$|%|/|out\b|stars?\b)", str(value), re.IGNORECASE)
+    return float(match.group(1).replace(",", ".")) if match else None
+
+
+def _microdata_rating(node: Any) -> float | None:
+    scope = node.find_parent(attrs={"itemtype": re.compile("AggregateRating", re.IGNORECASE)})
+    best = scope.select_one('[itemprop="bestRating"]') if scope else None
+    return _to_rating(node.get("content") or node.get_text(" "),
+                      (best.get("content") or best.get_text(" ")) if best else None)
+
+
 def _extract_rating(soup: BeautifulSoup, product: dict | None) -> float | None:
+    return _extract_rating_details(soup, product)[0]
+
+
+def _extract_rating_details(soup: BeautifulSoup, product: dict | None) -> tuple[float | None, str | None]:
+    """``(rating, source)``; the source ends in ``:normalized`` when the page
+    used another scale."""
     if product:
         rating = _schema_rating(product)
         if rating is not None:
-            return rating
+            published = _leading_number(_aggregate_rating(product).get("ratingValue"))
+            rescaled = published is None or abs(published - rating) > 0.006
+            return rating, "structured_data:normalized" if rescaled else "structured_data"
+    rating = _page_rating(soup)
+    return rating, "page" if rating is not None else None
 
+
+def _page_rating(soup: BeautifulSoup) -> float | None:
     amazon_rating = soup.select_one("#acrPopover")
     if amazon_rating:
         title = str(amazon_rating.get("title") or "")
@@ -1331,21 +1545,21 @@ def _extract_rating(soup: BeautifulSoup, product: dict | None) -> float | None:
 
     meta_rating = _meta_content(soup, "og:rating", "twitter:rating", "product:rating:value")
     if meta_rating:
-        rating = _to_rating(meta_rating)
+        rating = _to_rating(meta_rating, _meta_content(soup, "og:rating_scale", "product:rating:scale"))
         if rating is not None:
             return rating
 
     for node in soup.select('[itemprop="ratingValue"]')[:10]:
-        if _rating_scope(node) != "aggregate":
+        if _rating_scope(node) != "aggregate" or _in_related_block(node):
             continue
-        rating = _to_rating(node.get("content") or node.get_text(" "))
+        rating = _microdata_rating(node)
         if rating is not None:
             return rating
 
     for node in soup.select('[class*="rating" i], [id*="rating" i]')[:20]:
         # A "4 out of 5" inside one customer's review is that customer's
         # score, not the product's: only accept text marked as an aggregate.
-        if _rating_scope(node) != "aggregate" or _contains_review(node):
+        if _rating_scope(node) != "aggregate" or _contains_review(node) or _in_related_block(node):
             continue
         match = re.search(r"(\d+(?:\.\d+)?)\s*(?:out of|/)\s*5", node.get_text(" "), re.I)
         if match:
