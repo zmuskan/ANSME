@@ -112,7 +112,7 @@ _STOPWORDS = frozenset("""
     something that is are be it its this very also at least most than must should shall have has having would like
     looking prefer preferred preferably ideally ideal essential required require requires requirement please get
     buy find some any really which can will feature features include includes including plus bonus possible
-    mandatory definitely absolutely only just new
+    mandatory definitely absolutely only just new included comes
 """.split())
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")

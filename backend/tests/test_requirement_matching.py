@@ -124,7 +124,7 @@ class PhraseTests(unittest.TestCase):
 
     def test_wall_mountable_is_not_wall_mount_sold_separately(self) -> None:
         self.assertEqual(status("wall mountable", "TV", "Wall-mountable design."), "met")
-        self.assertEqual(status("wall mount included", "TV", "Wall mount sold separately."), "unknown")
+        self.assertEqual(status("wall mount included", "TV", "Wall mount sold separately."), "not_met")
         self.assertEqual(status("wall mountable", "TV", "Wall mount sold separately."), "unknown")
 
     def test_paraphrases_without_a_clear_equivalent_stay_unknown(self) -> None:

@@ -1,0 +1,170 @@
+{
+ "suites": {
+  "category": {
+   "dev": {
+    "correct": 10,
+    "total": 10
+   },
+   "holdout": {
+    "correct": 6,
+    "total": 6
+   }
+  },
+  "extraction_fields": {
+   "dev": {
+    "correct": 26,
+    "total": 26
+   },
+   "holdout": {
+    "correct": 20,
+    "total": 20
+   }
+  },
+  "no_false_credit": {
+   "dev": {
+    "correct": 28,
+    "total": 28
+   },
+   "fresh": {
+    "correct": 26,
+    "total": 27
+   },
+   "holdout": {
+    "correct": 19,
+    "total": 19
+   }
+  },
+  "order_consistency": {
+   "dev": {
+    "correct": 7,
+    "total": 7
+   },
+   "holdout": {
+    "correct": 5,
+    "total": 5
+   }
+  },
+  "pairwise": {
+   "dev": {
+    "correct": 7,
+    "total": 7
+   },
+   "holdout": {
+    "correct": 5,
+    "total": 5
+   }
+  },
+  "requirement_status": {
+   "dev": {
+    "correct": 42,
+    "total": 42
+   },
+   "fresh": {
+    "correct": 41,
+    "total": 42
+   },
+   "holdout": {
+    "correct": 28,
+    "total": 28
+   }
+  },
+  "verdict": {
+   "dev": {
+    "correct": 8,
+    "total": 8
+   },
+   "holdout": {
+    "correct": 6,
+    "total": 6
+   }
+  }
+ },
+ "failures": [
+  {
+   "suite": "requirement_status",
+   "split": "fresh",
+   "case": "f-42",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "fresh",
+   "case": "f-42",
+   "expected": "no credit",
+   "got": 10.0
+  }
+ ],
+ "confusion": {
+  "dev": {
+   "met->met": 14,
+   "not_met->not_met": 15,
+   "unknown->unknown": 13
+  },
+  "holdout": {
+   "met->met": 9,
+   "not_met->not_met": 9,
+   "unknown->unknown": 10
+  },
+  "fresh": {
+   "met->met": 15,
+   "not_met->not_met": 15,
+   "unknown->met": 1,
+   "unknown->unknown": 11
+  }
+ },
+ "tags": {
+  "extraction_fields/currency": {
+   "correct": 4,
+   "total": 4
+  },
+  "extraction_fields/identity": {
+   "correct": 6,
+   "total": 6
+  },
+  "extraction_fields/price": {
+   "correct": 9,
+   "total": 9
+  },
+  "extraction_fields/rating": {
+   "correct": 14,
+   "total": 14
+  },
+  "extraction_fields/stock": {
+   "correct": 8,
+   "total": 8
+  },
+  "extraction_fields/variant": {
+   "correct": 5,
+   "total": 5
+  },
+  "requirement_status/equivalence": {
+   "correct": 17,
+   "total": 17
+  },
+  "requirement_status/keyword_trap": {
+   "correct": 20,
+   "total": 20
+  },
+  "requirement_status/listing_denial": {
+   "correct": 24,
+   "total": 24
+  },
+  "requirement_status/numeric": {
+   "correct": 25,
+   "total": 25
+  },
+  "requirement_status/undecidable": {
+   "correct": 8,
+   "total": 9
+  },
+  "requirement_status/user_negation": {
+   "correct": 17,
+   "total": 17
+  }
+ },
+ "requirement_met_precision": 0.9744,
+ "parse_ms_mean": 46.62,
+ "peak_mb": 26.0,
+ "commit": "be7adb6"
+}

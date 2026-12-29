@@ -24,6 +24,7 @@ from app.schemas.analyze import CompareRequest
 from app.services import product_extractor
 from app.services.analysis_engine import analyze_product
 from app.services.comparison_engine import compare_products
+from app.services.passages import closest_passage, page_passages
 from app.services.product_extractor import _parse_product_page
 from app.services.requirement_language import parse_request
 from app.services.verdict_engine import compute_verdict
@@ -177,6 +178,22 @@ class InsightTests(unittest.TestCase):
         keys = ("title", "description", "specifications", "price", "price_currency", "rating", "review_count", "data_conflicts")
         result = analyse({k: parsed[k] for k in keys}, None, "under 2 kg")
         self.assertEqual(result["analysis"]["requirement_assessments"][0]["status"], "unknown")
+
+
+class ClosestTextTests(unittest.TestCase):
+    def test_unverified_requirement_points_at_page_text_without_changing_anything(self) -> None:
+        page = {"title": "Desk lamp", "price": 40.0, "price_currency": "USD", "cleaned_content": "Desk lamp. Brightness has five levels, set by touch."}
+        result = analyse(page, None, "adjustable brightness")
+        (item,) = result["analysis"]["requirement_assessments"]
+        self.assertEqual((item["status"], item["closest_text"]), ("unknown", "Brightness has five levels, set by touch."))
+        self.assertFalse(item.get("evidence"))
+        without = analyse({**page, "cleaned_content": "Desk lamp."}, None, "adjustable brightness")
+        self.assertEqual(result["overall_score"], without["overall_score"])
+
+    def test_nothing_is_shown_when_nothing_is_close_or_it_is_about_another_product(self) -> None:
+        self.assertIsNone(closest_passage("solar panel", ["Touch dimmer with five levels."]))
+        self.assertEqual(page_passages("Recommended maximum weight: 100 kg. You may also like\nLeather strap."),
+                         ["Recommended maximum weight: 100 kg."])
 
 
 class ProvenanceTests(unittest.TestCase):

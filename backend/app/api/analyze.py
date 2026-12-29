@@ -43,6 +43,7 @@ from app.services.decision_insights import (
 )
 from app.services.evidence_completeness import compute_evidence_completeness
 from app.services.normalization import currencies_match, to_positive_float
+from app.services.passages import closest_passage, page_passages
 from app.services.product_extractor import extract_product_data, safe_url_for_logs
 from app.services.verdict_engine import (
     WEIGHT_CONFIDENCE,
@@ -327,6 +328,7 @@ async def _process_url(
             requirement_override=enrichment.requirements if enrichment else None,
             specifications=specifications_with_conflicts(product),
         )
+        _add_closest_text(analysis, product)
         effective_budget = budget
         budget_status = (
             "not_provided"
@@ -399,6 +401,24 @@ async def _process_url(
             "status": "error",
             "error": "An unexpected error occurred while analyzing this product.",
         }
+
+
+def _add_closest_text(analysis: dict[str, Any], product: dict[str, Any]) -> None:
+    """Point unverified requirements at the nearest passage on the page.
+
+    ``closest_text`` is for the buyer to judge. It is not evidence and is read
+    by no engine.
+    """
+    unverified = [item for item in analysis.get("requirement_assessments") or [] if item.get("status") == "unknown"]
+    if not unverified:
+        return
+    passages = page_passages(
+        product.get("cleaned_content"), product.get("specifications"), product.get("description")
+    )
+    for item in unverified:
+        passage = closest_passage(str(item.get("requirement") or ""), passages)
+        if passage:
+            item["closest_text"] = passage
 
 
 def _build_error(url: str, product: Any) -> dict[str, Any]:
