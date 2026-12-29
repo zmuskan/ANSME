@@ -83,6 +83,12 @@ A fresh fetch produces new SHA-256s. Pages change, so live numbers are only comp
 | latency | deterministic: parse time only, with no network. AI: the full workflow, including repairs |
 | cost | AI only: estimated from token usage and the price table in `app/ai/providers.py` |
 
+## Decision-quality benchmark
+
+`python -m eval.run_decisions [--out results/decisions/NAME]` scores extraction choices, requirement status, verdicts and winners on fictional labelled cases in `eval/decisions/`. `baseline/` is the code before the 2.0 decision work, `fresh-first-run/` is the first run on cases written after the rules, and `final/` is the current code. Dev and holdout cases were visible while the rules were written.
+
+`python -m eval.run_retrieval [--model DIR]` compares ways of finding the closest passage. `--model` needs `onnxruntime`, `tokenizers`, `numpy` and an ONNX copy of bge-small-en-v1.5, none of which the app uses.
+
 ## Results history
 
 All runs use the same 54 pages. Improvements below were found and checked on this set, so they are not independent validation.

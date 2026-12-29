@@ -1,5 +1,7 @@
 # ANSME engineering audit
 
+> Describes the code at `2059c07`, before the 2.0 decision work. Bugs 1 to 19 are fixed and covered by tests; results are in `backend/eval/results/decisions/`.
+
 Audited at commit `2059c07`. Every defect below was reproduced by running the code, and the ones marked with a case id are in the [decision benchmark](../backend/eval/decisions/). Baseline numbers: [`eval/results/decisions/baseline`](../backend/eval/results/decisions/baseline/REPORT.md).
 
 ## Lifecycle and where wrong information enters
@@ -63,8 +65,8 @@ Audited at commit `2059c07`. Every defect below was reproduced by running the co
 | Candidate | Decision | Reason |
 |---|---|---|
 | Pydantic, LangGraph, OpenTelemetry-style JSON logs, Langfuse | Keep as they are | Already used; Langfuse is optional |
-| BM25 | Test as "closest passage" for unverified requirements | Can be written without a dependency |
-| BGE or E5 embeddings | Test against BM25 before adding | About 130 MB model; adopt only if it measurably wins |
+| BM25 with character trigrams | Added as "closest text" for unverified requirements | Written without a dependency |
+| BGE or E5 embeddings | Tested, not added | bge-small ranks better (P@1 0.89 against 0.75, 36 queries) but costs 133 MB and about 90 ms per query, for a pointer that decides nothing. See `backend/eval/results/decisions/retrieval.md` |
 | FAISS, Qdrant, ColBERT | No | One page has tens of passages, so an index or service adds nothing |
 | Instructor, DSPy | No | The strict schema, validation and repair loop already do this |
 | Ragas, DeepEval | No | They mainly score generated text, often with an LLM judge. Decisions here are deterministic and can be checked exactly. |
