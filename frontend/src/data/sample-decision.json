@@ -1,0 +1,953 @@
+{
+  "request": {
+    "budget": 150.0,
+    "budget_currency": "USD",
+    "requirements": "At least 30 hours of battery, under 300 g, USB-C, comfortable for long flights, ideally foldable"
+  },
+  "products": [
+    {
+      "availability": "in_stock",
+      "variant": {
+        "status": "not_specified",
+        "name": null,
+        "price_range": null,
+        "product_match": "confirmed"
+      },
+      "field_provenance": {
+        "price": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "price_currency": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "rating": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "review_count": {
+          "status": "extracted",
+          "source": "page"
+        },
+        "brand": {
+          "status": "extracted",
+          "source": "page"
+        }
+      },
+      "data_conflicts": [],
+      "specifications": {
+        "Weight": "245 g",
+        "Bluetooth": "5.3",
+        "Driver size": "40 mm"
+      },
+      "title": "Aurel H2 Wireless Headphones",
+      "brand": "Aurel",
+      "price": 129.0,
+      "price_raw": "129.0",
+      "price_currency": "USD",
+      "rating": 4.6,
+      "review_count": 812,
+      "image_url": null,
+      "description": "Over-ear wireless headphones. 38 hours of battery life. USB-C charging.",
+      "schema_product_found": true,
+      "is_blocked_page": false,
+      "status": "success",
+      "url": "https://sample.ansme.invalid/aurel-h2",
+      "overall_score": 9.6,
+      "verdict": "WORTH IT",
+      "metrics": {
+        "value_score": 10.0,
+        "rating_score": 9.1,
+        "confidence_score": 10.0
+      },
+      "missing_inputs": [],
+      "decision_gates": [],
+      "score_before_gates": 9.6,
+      "budget_status": "applied",
+      "analysis": {
+        "requirement_method": "lexical",
+        "requirement_assessments": [
+          {
+            "requirement": "at least 30 hours of battery",
+            "method": "numeric",
+            "status": "met",
+            "sources": [
+              "description"
+            ],
+            "evidence": [
+              {
+                "source": "description",
+                "text": "38 hours of battery life."
+              }
+            ]
+          },
+          {
+            "requirement": "under 300 g",
+            "method": "numeric",
+            "status": "met",
+            "sources": [
+              "specifications"
+            ],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Weight: 245 g"
+              }
+            ]
+          },
+          {
+            "requirement": "usb-c",
+            "method": "phrase",
+            "status": "met",
+            "sources": [
+              "description"
+            ],
+            "evidence": [
+              {
+                "source": "description",
+                "text": "USB-C charging."
+              }
+            ]
+          },
+          {
+            "requirement": "comfortable for long flights",
+            "method": "phrase",
+            "status": "unknown",
+            "sources": [],
+            "evidence": [],
+            "closest_text": "Memory foam ear cushions for long sessions."
+          },
+          {
+            "requirement": "foldable",
+            "method": "phrase",
+            "status": "unknown",
+            "sources": [],
+            "evidence": [],
+            "priority": "preferred"
+          }
+        ],
+        "requirement_summary": {
+          "status": "assessed",
+          "total": 5,
+          "met": 3,
+          "not_met": 0,
+          "unverified": 2,
+          "evaluated": 3,
+          "required_total": 4,
+          "required_met": 3,
+          "required_not_met": 0,
+          "preferred_total": 1,
+          "score": 10.0,
+          "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+        },
+        "requirement_match": 10.0,
+        "requirements_assessed": true,
+        "matched_requirements": [
+          "at least 30 hours of battery",
+          "under 300 g",
+          "usb-c"
+        ],
+        "unmatched_requirements": [
+          "comfortable for long flights",
+          "foldable"
+        ],
+        "rating_assessment": {
+          "rating": 4.6,
+          "scale": 5,
+          "tier": "high"
+        },
+        "review_sentiment": {
+          "status": "not_available",
+          "score": null,
+          "reason": "Review text is not collected, so review sentiment is not assessed. Star ratings are reported separately and are not treated as sentiment."
+        },
+        "pros": [
+          "Listing mentions battery features"
+        ],
+        "cons": [],
+        "risk_flags": [],
+        "explanation": "This product appears suitable for users prioritizing at least 30 hours of battery, under 300 g and usb-c. The listing does not clearly confirm comfortable for long flights and foldable, so these were not counted for or against it. It has a strong published rating of 4.6/5. Review text was not analysed. The listing highlights battery."
+      },
+      "sources_analyzed": 1,
+      "category": "Electronics",
+      "score_breakdown": {
+        "Value contribution": 4.5,
+        "Rating contribution": 4.09,
+        "Confidence contribution": 1.0
+      },
+      "evidence_completeness": {
+        "score": 0.95,
+        "known": [
+          "title",
+          "price",
+          "price_currency",
+          "rating",
+          "review_count",
+          "description",
+          "brand",
+          "specifications"
+        ],
+        "missing": [
+          "image"
+        ]
+      },
+      "decision_confidence": {
+        "level": "high",
+        "reasons": []
+      },
+      "checks_before_buying": [
+        {
+          "topic": "requirement",
+          "text": "Ask the seller about “comfortable for long flights”. The listing does not settle it."
+        },
+        {
+          "topic": "requirement",
+          "text": "Ask the seller about “foldable”. The listing does not settle it."
+        }
+      ],
+      "scenarios": [
+        {
+          "change": "The unverified requirement turns out not to be met",
+          "verdict": "CONSIDER",
+          "overall_score": 7.9
+        }
+      ],
+      "evidence": [
+        {
+          "title": "Aurel H2 Wireless Headphones",
+          "url": "https://sample.ansme.invalid/aurel-h2",
+          "source": "Strength",
+          "score": 9.6,
+          "snippet": "Listing mentions battery features",
+          "quality_score": 95.0
+        }
+      ],
+      "processing_time_ms": null,
+      "price_history": {
+        "history": [
+          {
+            "price": 129.0,
+            "price_raw": "129.0",
+            "price_currency": "USD",
+            "captured_at": null
+          }
+        ],
+        "lowest_seen": 129.0,
+        "highest_seen": 129.0,
+        "common_currency": "USD"
+      }
+    },
+    {
+      "availability": "in_stock",
+      "variant": {
+        "status": "not_specified",
+        "name": null,
+        "price_range": null,
+        "product_match": "confirmed"
+      },
+      "field_provenance": {
+        "price": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "price_currency": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "rating": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "review_count": {
+          "status": "extracted",
+          "source": "page"
+        },
+        "brand": {
+          "status": "extracted",
+          "source": "page"
+        }
+      },
+      "data_conflicts": [],
+      "specifications": {
+        "Weight": "268 g",
+        "Bluetooth": "5.2",
+        "Driver size": "40 mm"
+      },
+      "title": "Nord Studio Headphones",
+      "brand": "Nord",
+      "price": 99.0,
+      "price_raw": "99.0",
+      "price_currency": "USD",
+      "rating": 4.9,
+      "review_count": 6,
+      "image_url": null,
+      "description": "Foldable over-ear wireless headphones. 22 hours of battery life. USB-C charging.",
+      "schema_product_found": true,
+      "is_blocked_page": false,
+      "status": "success",
+      "url": "https://sample.ansme.invalid/nord-studio",
+      "overall_score": 7.9,
+      "verdict": "CONSIDER",
+      "metrics": {
+        "value_score": 10.0,
+        "rating_score": 7.6,
+        "confidence_score": 10.0
+      },
+      "missing_inputs": [],
+      "decision_gates": [
+        {
+          "code": "requirement_not_met",
+          "max_score": 7.9,
+          "reason": "The listing rules out 1 of your must-haves."
+        },
+        {
+          "code": "few_reviews",
+          "max_score": 7.9,
+          "reason": "The rating rests on only 6 reviews."
+        }
+      ],
+      "score_before_gates": 8.9,
+      "budget_status": "applied",
+      "analysis": {
+        "requirement_method": "lexical",
+        "requirement_assessments": [
+          {
+            "requirement": "at least 30 hours of battery",
+            "method": "numeric",
+            "status": "not_met",
+            "sources": [
+              "description"
+            ],
+            "evidence": [
+              {
+                "source": "description",
+                "text": "22 hours of battery life."
+              }
+            ]
+          },
+          {
+            "requirement": "under 300 g",
+            "method": "numeric",
+            "status": "met",
+            "sources": [
+              "specifications"
+            ],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Weight: 268 g"
+              }
+            ]
+          },
+          {
+            "requirement": "usb-c",
+            "method": "phrase",
+            "status": "met",
+            "sources": [
+              "description"
+            ],
+            "evidence": [
+              {
+                "source": "description",
+                "text": "USB-C charging."
+              }
+            ]
+          },
+          {
+            "requirement": "comfortable for long flights",
+            "method": "phrase",
+            "status": "unknown",
+            "sources": [],
+            "evidence": []
+          },
+          {
+            "requirement": "foldable",
+            "method": "phrase",
+            "status": "met",
+            "sources": [
+              "description"
+            ],
+            "evidence": [
+              {
+                "source": "description",
+                "text": "Foldable over-ear wireless headphones."
+              }
+            ],
+            "priority": "preferred"
+          }
+        ],
+        "requirement_summary": {
+          "status": "assessed",
+          "total": 5,
+          "met": 3,
+          "not_met": 1,
+          "unverified": 1,
+          "evaluated": 4,
+          "required_total": 4,
+          "required_met": 2,
+          "required_not_met": 1,
+          "preferred_total": 1,
+          "score": 7.1,
+          "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+        },
+        "requirement_match": 7.1,
+        "requirements_assessed": true,
+        "matched_requirements": [
+          "under 300 g",
+          "usb-c",
+          "foldable"
+        ],
+        "unmatched_requirements": [
+          "at least 30 hours of battery",
+          "comfortable for long flights"
+        ],
+        "rating_assessment": {
+          "rating": 4.9,
+          "scale": 5,
+          "tier": "high"
+        },
+        "review_sentiment": {
+          "status": "not_available",
+          "score": null,
+          "reason": "Review text is not collected, so review sentiment is not assessed. Star ratings are reported separately and are not treated as sentiment."
+        },
+        "pros": [
+          "Listing mentions battery features"
+        ],
+        "cons": [],
+        "risk_flags": [],
+        "explanation": "This product appears suitable for users prioritizing under 300 g, usb-c and foldable. The listing states details that do not meet at least 30 hours of battery. The listing does not clearly confirm comfortable for long flights, so these were not counted for or against it. It has a strong published rating of 4.9/5. Review text was not analysed. The listing highlights battery. The verdict is limited: The listing rules out 1 of your must-haves. The rating rests on only 6 reviews."
+      },
+      "sources_analyzed": 1,
+      "category": "Electronics",
+      "score_breakdown": {
+        "Value contribution": 3.99,
+        "Rating contribution": 3.03,
+        "Confidence contribution": 0.89
+      },
+      "evidence_completeness": {
+        "score": 0.95,
+        "known": [
+          "title",
+          "price",
+          "price_currency",
+          "rating",
+          "review_count",
+          "description",
+          "brand",
+          "specifications"
+        ],
+        "missing": [
+          "image"
+        ]
+      },
+      "decision_confidence": {
+        "level": "medium",
+        "reasons": [
+          "The rating rests on only 6 reviews."
+        ]
+      },
+      "checks_before_buying": [
+        {
+          "topic": "rating",
+          "text": "Look for more reviews. This rating rests on very few."
+        },
+        {
+          "topic": "requirement",
+          "text": "Ask the seller about “comfortable for long flights”. The listing does not settle it."
+        }
+      ],
+      "scenarios": [
+        {
+          "change": "The unverified requirement turns out not to be met",
+          "verdict": "SKIP",
+          "overall_score": 5.9
+        }
+      ],
+      "evidence": [
+        {
+          "title": "Nord Studio Headphones",
+          "url": "https://sample.ansme.invalid/nord-studio",
+          "source": "Strength",
+          "score": 7.9,
+          "snippet": "Listing mentions battery features",
+          "quality_score": 95.0
+        }
+      ],
+      "processing_time_ms": null,
+      "price_history": {
+        "history": [
+          {
+            "price": 99.0,
+            "price_raw": "99.0",
+            "price_currency": "USD",
+            "captured_at": null
+          }
+        ],
+        "lowest_seen": 99.0,
+        "highest_seen": 99.0,
+        "common_currency": "USD"
+      }
+    }
+  ],
+  "comparison": {
+    "winner": "Aurel H2 Wireless Headphones",
+    "winning_key": "product_a",
+    "score_difference": 1.7,
+    "dimension_winners": {
+      "overall_winner": "Aurel H2 Wireless Headphones",
+      "rating_winner": "Nord Studio Headphones",
+      "price_winner": "Nord Studio Headphones",
+      "value_winner": "Nord Studio Headphones",
+      "quality_winner": "Aurel H2 Wireless Headphones",
+      "requirements_winner": "Aurel H2 Wireless Headphones",
+      "review_availability_winner": "tie",
+      "review_sentiment_winner": "N/A"
+    },
+    "comparison": {
+      "price": "Nord Studio Headphones is cheaper by $30 (23.3% less than Aurel H2 Wireless Headphones).",
+      "rating": "Nord Studio Headphones has the higher published rating.",
+      "overall": "Aurel H2 Wireless Headphones has the higher overall score (9.6 vs 7.9). Existing verdicts: Aurel H2 Wireless Headphones — WORTH IT; Nord Studio Headphones — CONSIDER.",
+      "requirements": "Aurel H2 Wireless Headphones has the higher assessed requirement match.",
+      "reviews": "Both products have reviews. Reported counts: 812 and 6.",
+      "review_sentiment": "Comparable review sentiment is unavailable. Published star ratings are not treated as sentiment."
+    },
+    "strengths_and_weaknesses": {
+      "product_a": {
+        "strengths": [
+          "Better requirements match (100%)"
+        ],
+        "weaknesses": [
+          "Higher price (129 vs 99)",
+          "Lower published rating (4.6 vs 4.9)"
+        ]
+      },
+      "product_b": {
+        "strengths": [
+          "Lower price (99 vs 129)",
+          "Higher published rating (4.9 vs 4.6)"
+        ],
+        "weaknesses": [
+          "Weaker requirements match (71%)"
+        ]
+      }
+    },
+    "evidence": {
+      "product_a": {
+        "title": "Aurel H2 Wireless Headphones",
+        "price": 129.0,
+        "price_currency": "USD",
+        "rating": 4.6,
+        "overall_score": 9.6,
+        "requirements_match": {
+          "score": 1.0,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 3,
+            "not_met": 0,
+            "unverified": 2,
+            "evaluated": 3,
+            "required_total": 4,
+            "required_met": 3,
+            "required_not_met": 0,
+            "preferred_total": 1,
+            "score": 10.0,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 3,
+          "total": 3
+        },
+        "review_count": 812,
+        "has_reviews": true,
+        "positive_review_ratio": null,
+        "evidence_completeness": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": [
+            "image"
+          ]
+        },
+        "verdict": "WORTH IT"
+      },
+      "product_b": {
+        "title": "Nord Studio Headphones",
+        "price": 99.0,
+        "price_currency": "USD",
+        "rating": 4.9,
+        "overall_score": 7.9,
+        "requirements_match": {
+          "score": 0.71,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 3,
+            "not_met": 1,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 4,
+            "required_met": 2,
+            "required_not_met": 1,
+            "preferred_total": 1,
+            "score": 7.1,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 3,
+          "total": 4
+        },
+        "review_count": 6,
+        "has_reviews": true,
+        "positive_review_ratio": null,
+        "evidence_completeness": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": [
+            "image"
+          ]
+        },
+        "verdict": "CONSIDER"
+      }
+    },
+    "decision_policy": {
+      "model": "weighted_multi_factor_v2",
+      "dimensions": [
+        "value",
+        "quality",
+        "requirements",
+        "review_sentiment"
+      ],
+      "category_profile": "Electronics",
+      "weights": {
+        "value": 0.25,
+        "quality": 0.3,
+        "requirements": 0.35,
+        "review_sentiment": 0.1
+      },
+      "decision_margin": 0.03,
+      "priority": "balanced",
+      "budget_tolerance": 0.1,
+      "tie_breakers": [
+        "reliability_adjusted_rating",
+        "requirements_match",
+        "lower_verified_price",
+        "overall_score"
+      ]
+    },
+    "requirement_matrix": [
+      {
+        "requirement": "at least 30 hours of battery",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "38 hours of battery life."
+            }
+          ]
+        },
+        "product_b": {
+          "status": "not_met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "22 hours of battery life."
+            }
+          ]
+        },
+        "advantage": "product_a"
+      },
+      {
+        "requirement": "under 300 g",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Weight: 245 g"
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Weight: 268 g"
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "usb-c",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "USB-C charging."
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "USB-C charging."
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "comfortable for long flights",
+        "priority": "required",
+        "product_a": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "product_b": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "foldable",
+        "priority": "preferred",
+        "product_a": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "Foldable over-ear wireless headphones."
+            }
+          ]
+        },
+        "advantage": "product_b"
+      }
+    ],
+    "trade_offs": [
+      {
+        "kind": "price",
+        "favours": "product_b",
+        "text": "Nord Studio Headphones costs $30 less (23%)."
+      },
+      {
+        "kind": "rating",
+        "favours": "product_a",
+        "text": "Aurel H2 Wireless Headphones is rated 0.8 stars higher, allowing for review counts."
+      },
+      {
+        "kind": "requirement",
+        "favours": "product_a",
+        "text": "Aurel H2 Wireless Headphones meets “at least 30 hours of battery”; the other listing rules it out."
+      },
+      {
+        "kind": "requirement",
+        "favours": "product_b",
+        "text": "Nord Studio Headphones meets “foldable”; the other listing does not say."
+      }
+    ],
+    "robustness": {
+      "label": "robust",
+      "stable_share": 1.0,
+      "variations_tested": 9,
+      "changes_winner": [],
+      "winner_by_priority": {
+        "value": "product_a",
+        "quality": "product_a",
+        "requirements": "product_a"
+      },
+      "price_to_change": null
+    },
+    "decision": {
+      "model": "weighted_multi_factor_v2",
+      "rule": "only_feasible_option",
+      "reason": "Product A is the only one that fits: the other product fails a requirement you stated.",
+      "close_call": false,
+      "composite_scores": {
+        "product_a": 0.8331,
+        "product_b": 0.7264
+      },
+      "margin": 0.1067,
+      "dimension_scores": {
+        "value": {
+          "status": "compared",
+          "product_a": 0.8837,
+          "product_b": 1.0,
+          "weight": 0.25,
+          "profile_weight": 0.25,
+          "note": "Relative price and fit to the stated budget."
+        },
+        "quality": {
+          "status": "compared",
+          "product_a": 0.8296,
+          "product_b": 0.5292,
+          "weight": 0.3,
+          "profile_weight": 0.3,
+          "note": "Reliability-adjusted rating (both review counts known)."
+        },
+        "requirements": {
+          "status": "compared",
+          "product_a": 0.8,
+          "product_b": 0.7,
+          "weight": 0.35,
+          "profile_weight": 0.35,
+          "note": "Share of the stated requirements the listing meets; an unverified requirement counts as half (not verified specification compliance)."
+        },
+        "review_sentiment": {
+          "status": "unavailable",
+          "product_a": null,
+          "product_b": null,
+          "weight": 0.0,
+          "profile_weight": 0.1,
+          "note": "Review text sentiment is not available for both products."
+        }
+      },
+      "weight_coverage": 0.9,
+      "confidence": {
+        "score": 0.88,
+        "label": "high"
+      },
+      "budget_applied": true,
+      "violations": {
+        "product_a": [],
+        "product_b": [
+          "requirement_not_met"
+        ]
+      },
+      "evidence_completeness": {
+        "product_a": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": [
+            "image"
+          ]
+        },
+        "product_b": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": [
+            "image"
+          ]
+        }
+      },
+      "warnings": [
+        "Product B's rating is based on only 6 reviews, so it may not be reliable.",
+        "Comparable customer-review sentiment is unavailable.",
+        "Lexical requirement matches indicate text coverage, not verified specification compliance."
+      ],
+      "price_comparable": true,
+      "currency_a": "USD",
+      "currency_b": "USD",
+      "price_difference": 30.0,
+      "price_difference_percent_of_higher": 23.26,
+      "requirements_match": {
+        "product_a": {
+          "score": 1.0,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 3,
+            "not_met": 0,
+            "unverified": 2,
+            "evaluated": 3,
+            "required_total": 4,
+            "required_met": 3,
+            "required_not_met": 0,
+            "preferred_total": 1,
+            "score": 10.0,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 3,
+          "total": 3
+        },
+        "product_b": {
+          "score": 0.71,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 3,
+            "not_met": 1,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 4,
+            "required_met": 2,
+            "required_not_met": 1,
+            "preferred_total": 1,
+            "score": 7.1,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 3,
+          "total": 4
+        }
+      },
+      "review_status": {
+        "product_a": {
+          "has_reviews": true,
+          "review_count": 812,
+          "source": "review_count"
+        },
+        "product_b": {
+          "has_reviews": true,
+          "review_count": 6,
+          "source": "review_count"
+        }
+      },
+      "review_sentiment": {
+        "product_a": null,
+        "product_b": null
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ parsing, policy and insight behaviour the benchmark does not label."""
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -12,11 +13,15 @@ from uuid import uuid4
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 import httpx
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.auth import get_current_user_id
+from app.core.rate_limit import reset_all_limiters
 from app.db.database import Base
+from app.main import app as production_app, fastapi_app
 from app.models.analysis import Analysis
 from app.repositories.analysis_repository import AnalysisRepository
 from app.repositories.price_history_repository import PriceHistoryRepository
@@ -28,6 +33,7 @@ from app.services.passages import closest_passage, page_passages
 from app.services.product_extractor import _parse_product_page
 from app.services.requirement_language import parse_request
 from app.services.verdict_engine import compute_verdict
+from eval import export_examples
 from eval.run_decisions import analyse, run
 
 #: Labelled cases the rules are known to get wrong. Listed so a fix or a new
@@ -194,6 +200,37 @@ class ClosestTextTests(unittest.TestCase):
         self.assertIsNone(closest_passage("solar panel", ["Touch dimmer with five levels."]))
         self.assertEqual(page_passages("Recommended maximum weight: 100 kg. You may also like\nLeather strap."),
                          ["Recommended maximum weight: 100 kg."])
+
+
+class PreviewTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = TestClient(production_app)
+        reset_all_limiters()
+        self.addCleanup(fastapi_app.dependency_overrides.clear)
+
+    def test_preview_matches_what_analysis_will_check(self) -> None:
+        fastapi_app.dependency_overrides[get_current_user_id] = uuid4
+        text = "under 2 kg, no leather, lighter than my old one, ideally red"
+        response = self.client.post("/requirements/preview", json={"requirements": text})
+        self.assertEqual(response.status_code, 200)
+        items = response.json()["requirements"]
+        self.assertEqual([i["label"] for i in items], [r.label for r in parse_request(text)])
+        self.assertEqual([i["checkable"] for i in items], [True, True, False, True])
+        self.assertEqual((items[1]["avoid"], items[3]["priority"]), (True, "preferred"))
+        self.assertTrue(items[2]["note"])
+
+    def test_preview_needs_sign_in_and_bounds_its_input(self) -> None:
+        self.assertEqual(self.client.post("/requirements/preview", json={"requirements": "red"}).status_code, 401)
+        fastapi_app.dependency_overrides[get_current_user_id] = uuid4
+        self.assertEqual(self.client.post("/requirements/preview", json={"requirements": "x" * 5000}).status_code, 422)
+
+
+class LandingExampleTests(unittest.TestCase):
+    def test_landing_page_example_is_current_engine_output(self) -> None:
+        if not export_examples.OUTPUT.exists():
+            self.skipTest("The frontend is not checked out next to the backend.")
+        saved = json.loads(export_examples.OUTPUT.read_text(encoding="utf-8"))
+        self.assertEqual(saved, export_examples.build(), "Run python -m eval.export_examples.")
 
 
 class ProvenanceTests(unittest.TestCase):

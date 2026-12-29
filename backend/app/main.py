@@ -21,6 +21,7 @@ from app.api.analyze import router as analyze_router
 from app.api.health import router as health_router
 from app.api.history import router as history_router
 from app.api.leaderboard import router as leaderboard_router
+from app.api.requirements import router as requirements_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.middleware import (
@@ -70,6 +71,7 @@ fastapi_app.include_router(analyze_router)
 fastapi_app.include_router(history_router)
 fastapi_app.include_router(analytics_router)
 fastapi_app.include_router(leaderboard_router)
+fastapi_app.include_router(requirements_router)
 
 # Added last = runs first: assign the request ID before size checks so 413s
 # are logged and correlated too.

@@ -254,7 +254,7 @@ def _decision_gates(
              f"requirement{'s' if not_met + met != 1 else ''} that could be checked.")
     elif not_met:
         gate("requirement_not_met", MAX_SCORE_CONSIDER,
-             f"The listing rules out {not_met} of your required requirements.")
+             f"The listing rules out {not_met} of your must-haves.")
     if rating is not None and rating < GATE_POOR_RATING:
         gate("poor_rating", MAX_SCORE_SKIP, f"Buyers rate it poorly ({rating:.1f}/5).")
     elif rating is not None and rating < GATE_LOW_RATING:

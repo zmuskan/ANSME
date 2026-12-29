@@ -191,8 +191,9 @@ def requirement_matrix(product_a: Mapping[str, Any], product_b: Mapping[str, Any
 
 def _cell(item: Mapping[str, Any]) -> dict[str, Any]:
     status = item.get("status")
-    evidence = item.get("evidence")
+    evidence, note = item.get("evidence"), item.get("note")
     return {"status": status if status in ("met", "not_met") else "unknown",
+            **({"note": note[:200]} if isinstance(note, str) else {}),
             "evidence": [{"source": str(e.get("source")), "text": str(e.get("text"))[:200]}
                          for e in (evidence if isinstance(evidence, list) else [])[:2] if isinstance(e, Mapping)]}
 

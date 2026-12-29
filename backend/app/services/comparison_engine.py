@@ -617,9 +617,8 @@ def _score_dimensions(
             requirement_b,
             weight,
             weight,
-            "Share of the evaluable stated requirements the listing meets; "
-            "unverified requirements are excluded (not verified specification "
-            "compliance).",
+            "Share of the stated requirements the listing meets; an unverified "
+            "requirement counts as half (not verified specification compliance).",
         )
     else:
         dims["requirements"] = _unavailable(
@@ -672,8 +671,7 @@ def _choose_winner(
         return (
             key,
             "weighted_score",
-            f"{label} has the higher weighted multi-factor score across the "
-            f"comparable dimensions (margin {abs(margin):.3f}).",
+            f"{label} scores higher overall on what could be compared for both.",
             False,
         )
 
@@ -1230,8 +1228,8 @@ def _data_warnings(
                 f"{label}'s rating is based on only {count} "
                 f"review{'s' if count != 1 else ''}, so it may not be reliable."
             )
-    if reviews_a["has_reviews"] is None or reviews_b["has_reviews"] is None:
-        warnings.append("Review availability is unknown for at least one product.")
+    # No warning for unknown review availability: a missing rating or review
+    # count is already reported where it matters, on the product itself.
     if sentiment_a is None or sentiment_b is None:
         warnings.append("Comparable customer-review sentiment is unavailable.")
     if "lexical" in requirement_a["method"] or "lexical" in requirement_b["method"]:
