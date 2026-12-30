@@ -1,13 +1,4 @@
-import {
-  Ban,
-  Check,
-  CircleAlert,
-  CircleCheck,
-  CircleHelp,
-  Info,
-  TriangleAlert,
-  X,
-} from "lucide-react";
+import { Ban, Check, Circle, CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SuccessfulProduct } from "@/lib/api";
 import { type CellStatus, type ConfidenceLevel, verdictKind } from "@/lib/decision-view";
@@ -32,7 +23,7 @@ export function Verdict({ verdict }: { verdict: string }) {
 const STATUSES = {
   met: { label: "Met", Icon: Check },
   not_met: { label: "Not met", Icon: X },
-  unknown: { label: "Unverified", Icon: CircleHelp },
+  unknown: { label: "Unknown", Icon: Circle },
 } as const;
 
 export function Status({ status }: { status: CellStatus }) {

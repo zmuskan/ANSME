@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { createServer } from "vite";
+import { formatPrice } from "../src/lib/format.ts";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = path.resolve(import.meta.dirname, "..");
@@ -36,7 +37,7 @@ const { port } = server.httpServer.address();
 const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
-const page = await browser.newPage();
+const page = await browser.newPage({ deviceScaleFactor: 2 });
 await page.goto(`http://localhost:${port}/render`);
 
 const sample = JSON.parse(readFileSync(path.join(root, "src/data/sample-decision.json"), "utf8"))
@@ -49,8 +50,8 @@ const findings = sample.analysis.requirement_assessments.map((item) => ({
 const listing = {
   title: sample.title,
   brand: sample.brand,
-  price: `$${sample.price}`,
-  rating: `${sample.rating} stars, ${sample.review_count.toLocaleString("en")} reviews`,
+  price: formatPrice(sample.price, sample.price_currency),
+  rating: `${sample.rating} stars, ${sample.review_count.toLocaleString("en-IN")} reviews`,
   description: sample.description,
   specs: Object.entries(sample.specifications),
   findings,
@@ -58,15 +59,15 @@ const listing = {
 
 /** `view` "desk" is the landing page at rest. "product" is one lamp by itself. */
 const stills = [
-  { name: "hero", view: "desk", width: 1600, height: 850 },
-  { name: "hero-narrow", view: "desk", width: 860, height: 860 },
-  { name: "lamp-marlo", view: "product", width: 960, height: 960 },
+  { name: "hero", view: "desk", width: 1440, height: 700 },
+  { name: "hero-narrow", view: "desk", width: 400, height: 480 },
+  { name: "lamp-marlo", view: "product", width: 480, height: 480 },
   {
     name: "lamp-pell",
     view: "product",
-    width: 960,
-    height: 960,
-    paint: "hue-rotate(148deg) saturate(0.8)",
+    width: 480,
+    height: 480,
+    paint: "grayscale(1) brightness(1.65)",
   },
 ];
 for (const still of stills) {

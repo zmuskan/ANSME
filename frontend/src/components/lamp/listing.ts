@@ -17,13 +17,13 @@ export interface Listing {
   findings: ListingFinding[];
 }
 
-export const PAGE = { width: 1240, height: 1600 };
-const MARGIN = 118;
-const INK = "#241a26";
+export const PAGE = { width: 1240, height: 1500 };
+const MARGIN = 124;
+const INK = "#181818";
 const MARKS: Record<CellStatus, string> = {
-  met: "#0f6b45",
-  not_met: "#b01e3a",
-  unknown: "#5f5563",
+  met: "#1b6b43",
+  not_met: "#a8382f",
+  unknown: "#5f5f5b",
 };
 
 /** A line of the page that can be lit, in page pixels. */
@@ -55,7 +55,7 @@ export class ListingPage {
     const serif = '"Besley Variable", Georgia, serif';
     const sans = '"Libre Franklin Variable", Arial, sans-serif';
     const right = PAGE.width - MARGIN;
-    c.fillStyle = "#fbfafb";
+    c.fillStyle = "#ffffff";
     c.fillRect(0, 0, PAGE.width, PAGE.height);
     c.fillStyle = INK;
     c.textBaseline = "alphabetic";
@@ -64,51 +64,52 @@ export class ListingPage {
     const remember = (text: string, x: number, y: number, size: number) =>
       at.set(text, { x, y: y - size * 0.8, width: c.measureText(text).width, height: size * 1.12 });
 
-    c.font = `600 30px ${sans}`;
-    c.fillText(listing.brand, MARGIN, 128);
-    c.fillRect(MARGIN, 158, right - MARGIN, 3);
-    c.font = `640 88px ${serif}`;
-    c.fillText(listing.title, MARGIN, 280);
-    c.font = `560 50px ${serif}`;
-    c.fillText(listing.price, MARGIN, 366);
+    c.font = `600 34px ${sans}`;
+    c.fillText(listing.brand, MARGIN, 120);
+    c.fillRect(MARGIN, 150, right - MARGIN, 4);
+    c.font = `640 104px ${serif}`;
+    c.fillText(listing.title, MARGIN, 290);
+    // Besley has no rupee sign, so prices are set in Libre Franklin.
+    c.font = `640 60px ${sans}`;
+    c.fillText(listing.price, MARGIN, 392);
     const priceWidth = c.measureText(listing.price).width;
-    c.font = `520 32px ${sans}`;
-    c.fillText(listing.rating, MARGIN + priceWidth + 34, 363);
+    c.font = `520 38px ${sans}`;
+    c.fillText(listing.rating, MARGIN + priceWidth + 36, 390);
 
-    let y = 500;
-    c.font = `520 45px ${serif}`;
+    let y = 530;
+    c.font = `520 49px ${serif}`;
     for (const sentence of listing.description.split(/(?<=\.)\s+/)) {
       c.fillText(sentence, MARGIN, y);
-      remember(sentence, MARGIN, y, 45);
-      y += 74;
+      remember(sentence, MARGIN, y, 49);
+      y += 80;
     }
 
-    y += 62;
-    c.font = `650 34px ${sans}`;
+    y += 56;
+    c.font = `650 40px ${sans}`;
     c.fillText("Specifications", MARGIN, y);
     y += 30;
     for (const [name, value] of listing.specs) {
-      c.fillStyle = "rgb(36 26 38 / 0.3)";
-      c.fillRect(MARGIN, y, right - MARGIN, 2);
+      c.fillStyle = "#d8d5ce";
+      c.fillRect(MARGIN, y, right - MARGIN, 3);
       c.fillStyle = INK;
-      y += 62;
-      c.font = `540 38px ${sans}`;
+      y += 70;
+      c.font = `540 46px ${sans}`;
       c.fillText(name, MARGIN, y);
-      const x = MARGIN + 430;
-      c.font = `680 38px ${sans}`;
+      const x = MARGIN + 440;
+      c.font = `680 46px ${sans}`;
       c.fillText(value, x, y);
       const spot = {
         x: MARGIN,
-        y: y - 34,
+        y: y - 42,
         width: x - MARGIN + c.measureText(value).width,
-        height: 46,
+        height: 56,
       };
       at.set(`${name}: ${value}`, spot);
-      y += 26;
+      y += 28;
     }
 
     // Nothing on the page answers the rest, so their mark sits in the empty part.
-    y += 120;
+    y += 92;
     for (const { text } of listing.findings) {
       const spot = text === null ? undefined : at.get(text);
       this.spots.push(spot ?? { x: MARGIN, y, width: 0, height: 60 });
@@ -129,7 +130,7 @@ export class ListingPage {
       if (width) {
         c.save();
         c.globalCompositeOperation = "multiply";
-        c.fillStyle = "#ffe14d";
+        c.fillStyle = "#f2e46c";
         c.beginPath();
         c.moveTo(x - 14, y + 3);
         c.lineTo(x - 14 + (width + 30) * drawn, y - 3);
@@ -167,13 +168,13 @@ export class ListingPage {
           [-14, 16],
         ]);
       } else {
-        c.font = '680 58px "Besley Variable", Georgia, serif';
+        c.font = '680 66px "Besley Variable", Georgia, serif';
         c.textAlign = "center";
         c.fillText("?", mx, my + 20);
         c.textAlign = "left";
       }
       if (text === null) {
-        c.font = 'italic 460 40px "Besley Variable", Georgia, serif';
+        c.font = 'italic 460 46px "Besley Variable", Georgia, serif';
         c.fillText(`“${need}” isn't answered anywhere here`, x, my + 14);
       }
       c.restore();

@@ -1,11 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { Status } from "@/components/primitives";
-import { TopBar } from "@/components/shell";
 import type { Listing } from "./listing";
 import type { LampScene } from "./scene";
 
 type Mode = "still" | "live" | "flat";
+
+const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Pointer travel, in pixels, that turns a click into a drag. */
 const DRAG = 6;
@@ -32,14 +33,8 @@ export function LampHero({
   const press = useRef<{ x: number; y: number; dragged: boolean } | null>(null);
   const [mode, setMode] = useState<Mode>("still");
   const [active, setActive] = useState<number | null>(0);
-  const [read, setRead] = useState<ReadonlySet<number>>(new Set([0]));
   const [lit, setLit] = useState(true);
   const [day, setDay] = useState(false);
-
-  const show = useCallback((index: number | null) => {
-    setActive(index);
-    if (index !== null) setRead((seen) => new Set(seen).add(index));
-  }, []);
 
   useEffect(() => {
     // Effects never run on the server. This keeps three.js out of its bundle.
@@ -56,7 +51,7 @@ export function LampHero({
     let cleanup = () => {};
     void import("./scene")
       .then(({ createLampScene }) =>
-        createLampScene({ canvas: element, listing, onRead: show, onSwitch: setLit }),
+        createLampScene({ canvas: element, listing, onRead: setActive, onSwitch: setLit }),
       )
       .then((lamp) => {
         if (stop) return lamp.dispose();
@@ -70,9 +65,12 @@ export function LampHero({
         watcher.observe(box);
         const scroll = () => {
           const section = root.current!;
-          const range = section.offsetHeight - window.innerHeight;
+          const bar = section.offsetTop;
+          const range = section.offsetHeight - (window.innerHeight - bar);
           const pinned = window.matchMedia("(min-width: 60rem)").matches && range > 100;
-          const progress = pinned ? Math.max(0, -section.getBoundingClientRect().top) / range : 0;
+          const progress = pinned
+            ? Math.max(0, bar - section.getBoundingClientRect().top) / range
+            : 0;
           lamp.scrollTo(progress * 1.15);
           section.style.setProperty("--scroll", String(Math.min(1, progress)));
           setDay(progress > 0.42);
@@ -108,7 +106,7 @@ export function LampHero({
       stop = true;
       cleanup();
     };
-  }, [listing, show]);
+  }, [listing]);
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
     const lamp = scene.current;
@@ -139,14 +137,11 @@ export function LampHero({
     else lamp.point(event.clientX, event.clientY);
   }
 
-  const open = mode === "flat" || day;
   const finding = active === null ? null : listing.findings[active]!;
+  const off = !lit && mode === "live" && !day;
   return (
     <section className={`lamp-hero ${mode}`} ref={root}>
       <div className="pin">
-        <div className={`over ${day ? "light" : "dark"}`}>
-          <TopBar nav={false} />
-        </div>
         <div className="stage" ref={stage}>
           <picture>
             <source media="(max-width: 59.99rem)" srcSet="/media/hero-narrow.webp" />
@@ -170,63 +165,66 @@ export function LampHero({
           />
         </div>
         <div className="wrap copy dark">
-          <h1>Hold the listing up to the light.</h1>
-          {children}
-          <div className="btn-row">
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => void navigate({ to: "/workspace" })}
-            >
-              Check a product page
-            </button>
-            <button type="button" className="link" onClick={onOpenSample}>
-              See this lamp's full result
-            </button>
-          </div>
-        </div>
-        <div className={`reader ${day ? "light" : "dark"}`}>
-          <div className="wrap">
-            <div className="says" aria-live="polite">
-              {!lit && !open ? (
-                <p>The lamp is off. Click the shade, or pick a need, to switch it on.</p>
-              ) : finding ? (
-                <>
-                  <Status status={finding.status} />
-                  <p>
-                    {finding.text ? (
-                      <q className="quote">{finding.text}</q>
-                    ) : (
-                      "Nothing on the page answers this."
-                    )}
-                  </p>
-                </>
-              ) : (
-                <p>There's nothing to check where the light is now.</p>
-              )}
-              {mode === "live" && !day && (
-                <p className="how">
-                  <span className="mouse">
-                    Move the light over the page. Drag to look around. Click the shade to switch it
-                    off.
-                  </span>
-                  <span className="touch">Tap a need or a line on the page.</span>
-                </p>
-              )}
+          <div>
+            <p className="eyebrow">Product decisions, with evidence</p>
+            <h1>
+              <span>Hold the </span>
+              <span>listing up </span>
+              <span>to the light.</span>
+            </h1>
+            <p className="lede">{children}</p>
+            <div className="btn-row">
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => void navigate({ to: "/workspace" })}
+              >
+                Check a product page
+              </button>
+              <button type="button" className="link" onClick={onOpenSample}>
+                See this lamp's full result
+              </button>
             </div>
-            <ul aria-label="What this buyer needs">
+          </div>
+          <p className="how">
+            {off ? (
+              "The lamp is off. Pick a need below, or the shade, to switch it on."
+            ) : mode === "live" ? (
+              <>
+                <span className="mouse">
+                  Move the light over the page. Drag to turn. Click the shade to switch it off.
+                </span>
+                <span className="touch">Tap a need or a line on the page. Drag to turn.</span>
+              </>
+            ) : (
+              "Pick a need to see what the page says about it."
+            )}
+          </p>
+        </div>
+        <div className={`strip ${day ? "light" : "dark"}`}>
+          <div className="wrap">
+            <p className="sr-only" aria-live="polite">
+              {finding && !off
+                ? `${finding.need}: ${finding.text ?? "nothing on the page answers this"}`
+                : ""}
+            </p>
+            <ul aria-label="What this buyer needs, and what the page says">
               {listing.findings.map((item, index) => (
                 <li key={item.need}>
                   <button
                     type="button"
                     aria-pressed={active === index}
                     onClick={() => {
-                      show(index);
+                      setActive(index);
                       scene.current?.aim(index);
                     }}
                   >
-                    <span className={`dot ${open || read.has(index) ? item.status : ""}`} />
-                    {item.need}
+                    <span className="need">{upper(item.need)}</span>
+                    <Status status={item.status} />
+                    <span className="answer">
+                      {active === index &&
+                        (item.text ? <q className="quote">{item.text}</q> : "The page never says.")}
+                    </span>
                   </button>
                 </li>
               ))}

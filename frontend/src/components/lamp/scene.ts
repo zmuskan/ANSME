@@ -1,16 +1,18 @@
 import {
-  ACESFilmicToneMapping,
   BoxGeometry,
   CanvasTexture,
   Color,
   CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
+  Fog,
   Group,
   HemisphereLight,
   type Material,
   MathUtils,
   Mesh,
   MeshStandardMaterial,
+  NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
@@ -31,9 +33,16 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { type Listing, ListingPage, PAGE } from "./listing";
 import { LampRig } from "./rig";
 
-const PAPER = { width: 0.4, height: 0.4 * (PAGE.height / PAGE.width), x: 0.05, z: 0.42, turn: 0.1 };
-const NIGHT = { wall: new Color("#2b1b2d"), desk: new Color("#6b4566") };
-const DAY = { wall: new Color("#c9c0d2"), desk: new Color("#d9d2dc") };
+const PAPER = {
+  width: 0.46,
+  height: 0.46 * (PAGE.height / PAGE.width),
+  x: 0.05,
+  z: 0.42,
+  turn: 0.07,
+};
+/** The wall is the page's own background, so the scene has no visible edge. */
+const NIGHT = { wall: new Color("#101010"), desk: new Color("#3a3a3a") };
+const DAY = { wall: new Color("#f5f3ed"), desk: new Color("#dedad1") };
 const UP = new Vector3(0, 1, 0);
 /** How close the light has to be to a line to read it, in metres. */
 const READING_DISTANCE = 0.05;
@@ -58,7 +67,7 @@ export async function createLampScene(options: LampSceneOptions) {
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/media/lamp.glb"),
     document.fonts.load('600 40px "Besley Variable"'),
     document.fonts.load('italic 460 40px "Besley Variable"'),
-    document.fonts.load('600 40px "Libre Franklin Variable"'),
+    document.fonts.load('600 40px "Libre Franklin Variable"', `A${listing.price}`),
   ]);
 
   const renderer = new WebGLRenderer({
@@ -67,7 +76,7 @@ export async function createLampScene(options: LampSceneOptions) {
     alpha: options.still ?? false,
     preserveDrawingBuffer: options.still ?? false,
   });
-  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
 
@@ -78,6 +87,9 @@ export async function createLampScene(options: LampSceneOptions) {
   scene.environment = environment;
   const wall = NIGHT.wall.clone();
   scene.background = wall;
+  // The desk falls away into the dark, as it would outside a studio light.
+  const fog = new Fog(wall, 1.9, 3.1);
+  scene.fog = fog;
 
   // ---- Desk and page
   const deskMaterial = new MeshStandardMaterial({ color: NIGHT.desk, roughness: 0.62 });
@@ -92,19 +104,24 @@ export async function createLampScene(options: LampSceneOptions) {
   pageTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const paper = new Mesh(
     new PlaneGeometry(PAPER.width, PAPER.height),
-    new MeshStandardMaterial({ map: pageTexture, roughness: 0.85, envMapIntensity: 0.45 }),
+    new MeshStandardMaterial({
+      map: pageTexture,
+      roughness: 0.85,
+      envMapIntensity: 0.45,
+      shadowSide: DoubleSide,
+    }),
   );
   paper.rotation.set(-Math.PI / 2, 0, PAPER.turn);
-  paper.position.set(PAPER.x, 0.0015, PAPER.z);
-  paper.receiveShadow = true;
+  paper.position.set(PAPER.x, 0.005, PAPER.z);
+  paper.castShadow = paper.receiveShadow = true;
   scene.add(paper);
 
   const pencil = new Group();
-  const wood = new MeshStandardMaterial({ color: "#ffd640", roughness: 0.45 });
+  const wood = new MeshStandardMaterial({ color: "#1c1c1c", roughness: 0.35 });
   const barrel = new Mesh(new CylinderGeometry(0.0042, 0.0042, 0.15, 6), wood);
   const tip = new Mesh(
     new CylinderGeometry(0.0042, 0.0006, 0.016, 6),
-    new MeshStandardMaterial({ color: "#e8c9a0", roughness: 0.8 }),
+    new MeshStandardMaterial({ color: "#b9a58a", roughness: 0.8 }),
   );
   tip.position.y = -0.083;
   pencil.add(barrel, tip);
@@ -124,7 +141,8 @@ export async function createLampScene(options: LampSceneOptions) {
     if (!mesh.isMesh) return;
     const material = mesh.material as MeshStandardMaterial;
     // Keeps the enamel readable in the dark room.
-    material.envMapIntensity = 1.7;
+    material.envMapIntensity = 2.4;
+    material.color.setScalar(1.55);
     const skinned = new SkinnedMesh(mesh.geometry, material);
     skinned.frustumCulled = false;
     if (material.emissive.getHex()) {
@@ -142,7 +160,7 @@ export async function createLampScene(options: LampSceneOptions) {
   scene.add(rig.root);
   rig.root.add(...parts);
 
-  const spot = new SpotLight("#ffd9a0", 0, 0, 0.62, 0.55, 1.6);
+  const spot = new SpotLight("#fff0dc", 0, 0, 0.7, 0.8, 1.5);
   spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024);
   spot.shadow.camera.near = 0.09;
@@ -150,7 +168,7 @@ export async function createLampScene(options: LampSceneOptions) {
   spot.shadow.bias = -0.0006;
   spot.shadow.radius = 5;
   scene.add(spot, spot.target);
-  const moon = new DirectionalLight("#cfc3ff", 0.6);
+  const moon = new DirectionalLight("#ffffff", 0.6);
   moon.position.set(-1.4, 1.5, 0.9);
   moon.castShadow = true;
   moon.shadow.mapSize.set(1024, 1024);
@@ -163,8 +181,8 @@ export async function createLampScene(options: LampSceneOptions) {
     far: 4,
   });
   moon.shadow.radius = 6;
-  moon.shadow.bias = -0.0008;
-  const fill = new HemisphereLight("#d8ccff", "#4a2a40", 0.4);
+  moon.shadow.bias = -0.0015;
+  const fill = new HemisphereLight("#ffffff", "#8a8a88", 0.4);
   scene.add(moon, moon.target, fill);
 
   // ---- State
@@ -228,11 +246,11 @@ export async function createLampScene(options: LampSceneOptions) {
     // Night: across the desk, low enough to see the lamp. Day: straight above the page.
     const swing = orbitNow * (1 - t);
     if (narrow) {
-      from.set(0.06, 1.3, 1.62);
-      look.set(0.2, 0.17, 0.26);
+      from.set(0.13, 1.2, 1.56);
+      look.set(0.145, 0.185, 0.3);
     } else {
-      from.set(-0.17, 1.22, 1.86);
-      look.set(-0.2, 0.185, 0.27);
+      from.set(-0.15, 1.22, 1.82);
+      look.set(-0.19, 0.17, 0.27);
     }
     // Turning around the page keeps it, and the lamp, clear of the headline.
     for (const point of [from, look])
@@ -267,10 +285,10 @@ export async function createLampScene(options: LampSceneOptions) {
     const day = MathUtils.smoothstep(scrollNow, 0.15, 0.9);
     wall.lerpColors(NIGHT.wall, DAY.wall, day);
     deskMaterial.color.lerpColors(NIGHT.desk, DAY.desk, day);
-    scene.environmentIntensity = MathUtils.lerp(0.2, 0.5, day);
-    moon.intensity = MathUtils.lerp(0.32, 1.7, day);
-    fill.intensity = MathUtils.lerp(0.3, 1.3, day);
-    spot.intensity = power * MathUtils.lerp(0.62, 0.12, day);
+    scene.environmentIntensity = MathUtils.lerp(0.22, 0.5, day);
+    moon.intensity = MathUtils.lerp(0.72, 1.9, day);
+    fill.intensity = MathUtils.lerp(0.12, 1.5, day);
+    spot.intensity = power * MathUtils.lerp(0.72, 0.1, day);
     if (glow) glow.emissiveIntensity = power * 6;
 
     // The lamp leans out of the way when the camera goes over the page.
@@ -349,7 +367,8 @@ export async function createLampScene(options: LampSceneOptions) {
     },
     overShade,
     turn(by: number): void {
-      orbit = MathUtils.clamp(orbit + by, -0.42, 0.42);
+      const most = narrow ? 0.24 : 0.42;
+      orbit = MathUtils.clamp(orbit + by, -most, most);
       wake();
     },
     toggle(next = !on): void {
@@ -364,12 +383,14 @@ export async function createLampScene(options: LampSceneOptions) {
     },
     resize(width: number, height: number): void {
       narrow = width < 960;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, narrow ? 1.75 : 2));
+      // On a phone the lamp stands behind the page, so both can be larger.
+      rig.root.position.x = narrow ? 0.44 : 0.55;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, narrow && !options.still ? 1.5 : 2));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       // Keeps the same width in view when the window is squarer than the design.
-      const wide = narrow ? 0.95 : 1.75;
-      const half = Math.tan(MathUtils.degToRad(narrow ? 15 : 14.5));
+      const wide = narrow ? 0.8 : 1.75;
+      const half = Math.tan(MathUtils.degToRad(narrow ? 16.4 : 14.5));
       camera.fov = MathUtils.radToDeg(2 * Math.atan(half * Math.max(1, wide / camera.aspect)));
       camera.updateProjectionMatrix();
       wake();
@@ -411,9 +432,9 @@ export async function createLampScene(options: LampSceneOptions) {
       rig.root.position.set(0, 0, 0);
       rig.root.rotation.y = 0;
       rig.aim(new Vector3(-0.5, 0, 0.16), 0.36, 0.14);
-      camera.fov = 26;
-      camera.position.set(-0.3, 0.7, 1.75);
-      camera.lookAt(-0.165, 0.29, 0);
+      camera.fov = 27;
+      camera.position.set(-0.35, 0.7, 1.75);
+      camera.lookAt(-0.215, 0.29, 0);
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
     },

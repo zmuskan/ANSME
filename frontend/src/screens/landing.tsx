@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { LampHero } from "@/components/lamp/hero";
 import type { Listing } from "@/components/lamp/listing";
 import { ScoreScale, Status, Verdict } from "@/components/primitives";
@@ -26,7 +26,7 @@ const LISTING: Listing = {
   title: marlo.title,
   brand: marlo.brand ?? "",
   price: formatPrice(marlo.price, marlo.price_currency),
-  rating: `${marlo.rating} stars, ${marlo.review_count?.toLocaleString("en")} reviews`,
+  rating: `${marlo.rating} stars, ${marlo.review_count?.toLocaleString("en-IN")} reviews`,
   description: marlo.description ?? "",
   specs: Object.entries(marlo.specifications ?? {}).map(([name, value]) => [name, String(value)]),
   findings: marloRows.map((row, index) => ({
@@ -39,26 +39,6 @@ const SENTENCES = LISTING.description.split(/(?<=\.)\s+/);
 
 function lower(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
-}
-
-/** True from the first time the element is on screen. */
-function useSeen<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const watcher = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setSeen(true);
-          watcher.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -22% 0px" },
-    );
-    if (ref.current) watcher.observe(ref.current);
-    return () => watcher.disconnect();
-  }, []);
-  return { ref, seen };
 }
 
 /** The listing as text, with the lines that settle a kept need marked. */
@@ -91,6 +71,35 @@ function Sheet({ kept }: { kept: readonly number[] }) {
         ))}
       </dl>
     </article>
+  );
+}
+
+const ANSWERS = [
+  ["met", "A line on the page says so. You see the line, word for word."],
+  ["not_met", "The page says otherwise. For something you must have, that caps the verdict."],
+  [
+    "unknown",
+    "The page never says. That isn't held against the product, and it isn't taken as a yes.",
+  ],
+] as const;
+
+function Answers() {
+  return (
+    <section className="answers">
+      <div className="wrap">
+        <h2>Every need gets one of three answers.</h2>
+        <dl>
+          {ANSWERS.map(([status, text]) => (
+            <div key={status}>
+              <dt>
+                <Status status={status} />
+              </dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }
 
@@ -166,12 +175,11 @@ const CLAIMS: { claim: number; need: number; note: string }[] = [
 ];
 
 function Claims() {
-  const { ref, seen } = useSeen<HTMLOListElement>();
   return (
     <section className="claims">
       <div className="wrap">
         <h2>Sounding good isn't the same as saying something.</h2>
-        <ol ref={ref} className={seen ? "seen" : undefined}>
+        <ol>
           {CLAIMS.map(({ claim, need, note }) => {
             const finding = LISTING.findings[need]!;
             return (
@@ -208,14 +216,20 @@ function Versus({ onOpen }: { onOpen: () => void }) {
     ],
     [
       "Rating",
-      `${marlo.rating} from ${marlo.review_count?.toLocaleString("en")}`,
-      `${pell.rating} from ${pell.review_count?.toLocaleString("en")}`,
+      `${marlo.rating} from ${marlo.review_count?.toLocaleString("en-IN")}`,
+      `${pell.rating} from ${pell.review_count?.toLocaleString("en-IN")}`,
     ],
   ];
   return (
     <section className="versus dark">
       <div className="wrap">
-        <h2>Cheaper, better rated, wrong lamp.</h2>
+        <div className="because">
+          <h2>Cheaper, better rated, wrong lamp.</h2>
+          <p>{view.reason}</p>
+          <button type="button" className="btn" onClick={onOpen}>
+            Open the full comparison
+          </button>
+        </div>
         <table>
           <caption className="sr-only">
             {marlo.title} and {pell.title}, need by need
@@ -270,12 +284,6 @@ function Versus({ onOpen }: { onOpen: () => void }) {
             </tr>
           </tbody>
         </table>
-        <div className="because">
-          <p>{view.reason}</p>
-          <button type="button" className="btn" onClick={onOpen}>
-            Open the full comparison
-          </button>
-        </div>
       </div>
     </section>
   );
@@ -348,14 +356,13 @@ export function LandingScreen() {
   }
 
   return (
-    <Shell nav={false} bar={false}>
+    <Shell nav={false}>
       <div className="landing light">
         <LampHero listing={LISTING} onOpenSample={() => openSample("/result")}>
-          <p>
-            Give ANSME a product page and the things you need. It goes through the page line by line
-            and shows you what meets them, what doesn't, and what the page never says.
-          </p>
+          Give ANSME a product page and the things you need. It goes through the page line by line
+          and shows you what meets them, what doesn't, and what the page never says.
         </LampHero>
+        <Answers />
         <CrossOut />
         <Claims />
         <Versus onOpen={() => openSample("/comparison")} />

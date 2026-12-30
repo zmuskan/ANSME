@@ -34,7 +34,7 @@ export function AuthScreen() {
   const message = error ?? authError?.message;
   return (
     <Shell nav={false}>
-      <div className="wrap signin">
+      <div className="signin">
         <div className="form">
           <h1>Sign in to ANSME</h1>
           <p className="sub" style={{ marginBottom: "1rem" }}>
@@ -59,7 +59,9 @@ export function AuthScreen() {
           </button>
           {message && <Notice tone="bad">{message}</Notice>}
         </div>
-        <img src="/media/lamp-marlo.webp" width={960} height={960} alt="" />
+        <div className="scene">
+          <img src="/media/lamp-marlo.webp" width={960} height={960} alt="" />
+        </div>
       </div>
     </Shell>
   );

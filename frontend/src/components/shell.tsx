@@ -49,9 +49,9 @@ function Account() {
   );
 }
 
-export function TopBar({ nav = true }: { nav?: boolean }) {
+function TopBar({ nav }: { nav: boolean }) {
   return (
-    <header className="topbar">
+    <header className="topbar light">
       <div className="wrap">
         <Link to="/" className="brand" aria-label="ANSME home">
           <img src="/media/mark.webp" alt="" />
@@ -75,19 +75,10 @@ export function TopBar({ nav = true }: { nav?: boolean }) {
   );
 }
 
-/** `bar={false}` is for a page that places the top bar itself. */
-export function Shell({
-  children,
-  nav = true,
-  bar = true,
-}: {
-  children: ReactNode;
-  nav?: boolean;
-  bar?: boolean;
-}) {
+export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
   return (
     <div className={nav ? "has-nav" : undefined}>
-      {bar && <TopBar nav={nav} />}
+      <TopBar nav={nav} />
       <main>{children}</main>
       <footer className="foot">
         <div className="wrap">
