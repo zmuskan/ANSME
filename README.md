@@ -5,7 +5,7 @@
 <h1 align="center">ANSME 2.0</h1>
 
 <p align="center">
-  <strong>Don't Buy Dumb Stuff.</strong>
+  <strong>Hold the listing up to the light.</strong>
 </p>
 
 <p align="center">
@@ -117,7 +117,7 @@ ANSME 2.0 was driven by the limitations the original version documented: confide
 | Normalization | Price parsing across locales (e.g. European decimals), currency detection, strike-through/MRP and shipping-threshold handling, Unicode cleanup of spec names and values |
 | Requirement assessment | Per-requirement MET / NOT MET / UNKNOWN with sources and excerpts; negation-aware keyword matching; numeric matching with unit conversion |
 | Verdict | Deterministic 0–10 score and WORTH IT / CONSIDER / SKIP, with unknown inputs excluded rather than invented |
-| Comparison | `weighted_multi_factor_v2`: value, quality and requirements dimensions with category-specific weights, close-call tie-breakers and a confidence value |
+| Comparison | `weighted_multi_factor_v2`: value, quality and requirements dimensions with category-specific weights, close-call tie-breakers and a confidence value. No winner is named when the listings don't confirm enough of what the buyer needs |
 | Evidence-grounded AI (optional) | Claude via the Anthropic SDK, or any OpenAI-compatible server; LangGraph workflows; strict Pydantic schema; quote validation; bounded repair; grounded explanations |
 | Observability (optional) | Langfuse tracing with metadata only, never page text; structured JSON logs with request IDs |
 | MCP | stdio server exposing `analyze_product_url` and `compare_products` |
@@ -332,7 +332,7 @@ ANSME produces two deterministic judgements; neither uses an LLM. Full rules and
 
 ### Pairwise comparison (`app/services/comparison_engine.py`, `weighted_multi_factor_v2`)
 
-The original engine ranked price first, so a product one rupee cheaper won even at 2★ against 4.8★. The 2.0 engine first rules out a product that breaks a required requirement or is more than 10% over budget, when the other one fits. Otherwise it combines normalised dimensions, weighted up for the buyer's chosen priority:
+The original engine ranked price first, so a product one rupee cheaper won even at 2★ against 4.8★. The 2.0 engine first asks whether each listing supports the buyer's required requirements: it must confirm at least half of them (and at least one), contradict none, and not be more than 10% over budget. If only one does, it wins. If neither does, no winner is named: `decision_state` is `no_fit` when both break a stated limit, otherwise `insufficient_evidence`, and price and rating are still compared on their own. An unknown requirement is never treated as failed. If both do, or no required requirements were given, the engine combines normalised dimensions, weighted up for the buyer's chosen priority:
 
 | Dimension | Requires (for both products) | Formula |
 |---|---|---|
@@ -368,7 +368,7 @@ flowchart LR
 - **Numeric requirements** (`app/services/numeric_requirements.py`). "minimum capacity 120 kg", "under 2 kg" and "100–120 kg" are compared by value. Units are converted within one dimension only; a requirement is met only when every relevant stated value satisfies it; a contradicting value is `not_met`; missing, incompatible or conflicting values leave it `unknown`. When the requirement names a subject ("capacity"), only clauses mentioning that subject are used.
 - **AI merge.** An AI `unknown` never overrides a deterministic status; a deterministic `unknown` takes the validated AI status; two different definite statuses become `unknown`. Results are labelled `requirement_method: "ai_validated"` or `"lexical"`.
 - **Scoring.** Unverified requirements are excluded rather than counted as failures. If nothing is evaluable the score is `null` and the UI shows **Insufficient evidence**, never 0/10.
-- **Coverage is always shown.** For example "10/10 from 1 of 4 requirements (1 met · 3 unverified)". Partial coverage is highlighted, and the comparison notes when products were scored on different numbers of checked requirements.
+- **Coverage is always shown.** For example "10/10 from 1 of 4 requirements (1 met · 3 unknown)". Partial coverage is highlighted, and the comparison notes when products were scored on different numbers of checked requirements.
 - **Persistence.** Per-requirement results are saved in `analyses.requirement_results` and reopen from history. Analyses saved before this change keep their original score and are labelled as older scores.
 
 The requirement score is used by the comparison engine. In the single-product verdict it adds no points, but a contradicted required requirement caps the score.
@@ -454,7 +454,7 @@ Inputs are validated with the HTTP schemas, errors are returned as MCP tool erro
 | Auth (server) | PyJWT (HS256 local verification) or Supabase Auth remote verification |
 | AI layer (optional) | LangGraph, Anthropic SDK, OpenAI-compatible HTTP, Langfuse |
 | MCP | `mcp` Python SDK, stdio transport |
-| Testing | Python `unittest` (389 tests), Node test runner (43 tests), `tsc --noEmit` |
+| Testing | Python `unittest` (434 tests), Node test runner (49 tests), `tsc --noEmit` |
 | Quality | ESLint, TypeScript ESLint, Prettier |
 | Deployment | Vercel (frontend), Docker image with healthcheck (backend), Supabase (database and auth) |
 
@@ -553,7 +553,7 @@ Route handlers in `app/api/` do authentication, limits and orchestration only. E
 ### Backwards compatibility
 
 - With `AI_PROVIDER` unset, responses have exactly the pre-AI shape (enforced by a test).
-- New response fields are additive: `analysis.requirement_summary`, `analysis.requirement_assessments`, `requirement_results` on `/history/{id}`, and `ai_evidence` on `/analytics/compare`.
+- New response fields are additive: `decision_state` on `/analytics/compare`, `analysis.requirement_summary`, `analysis.requirement_assessments`, `requirement_results` on `/history/{id}`, and `ai_evidence` on `/analytics/compare`.
 - `sentiment_score` (a rescaled star rating presented as sentiment) is no longer computed or exposed; the legacy column is kept and new rows store `NULL`.
 - The unauthenticated `/analytics/review-analysis` endpoint and the keyword-only retrieval and lexical sentiment services were removed, because they produced misleading output.
 
@@ -723,6 +723,7 @@ python -m eval.run_gold --ai --max-cost-usd 5
 - **No review text.** Review sentiment is not collected or claimed, so the `review_sentiment` comparison dimension is currently unavailable.
 - **Requirement matching is heuristic.** Rules do not understand language, and it reads only the title, description and specifications. On wording it had not seen, about 1 requirement in 5 got the wrong status: half were false matches and half were left unknown or missed. One known false match remains: "something that lasts" is matched by "Built to last".
 - **Coverage vs ratio.** A single verifiable requirement can score 10/10, so the UI always shows coverage.
+- **The evidence threshold is a policy choice.** A comparison names a winner only if its listing confirms at least half of the required requirements. That share was chosen, not measured. A single-product verdict still leaves unknown requirements out of its score, so a well-rated product can be WORTH IT on its own while a comparison reports insufficient evidence.
 - **No currency conversion.** Prices in different currencies are not compared.
 - **AI path and preferences.** With AI enabled, preferences are tracked per phrase, not per keyword.
 - **Store-wide ratings.** Some stores declare the same aggregate rating on every product; ANSME reports what the page declares.
@@ -840,7 +841,7 @@ Every setting is documented in [`backend/.env.example`](backend/.env.example) an
 Backend (from `backend/`; the tests use in-memory SQLite and make no network or paid API calls):
 
 ```bash
-python -m unittest discover -s tests          # 417 tests
+python -m unittest discover -s tests          # 434 tests
 python -m unittest tests.test_security        # e.g. one module
 ```
 
@@ -849,7 +850,7 @@ Coverage includes extraction and retailer regressions, spec and brand extraction
 Frontend (from `frontend/`):
 
 ```bash
-npm test             # Node test runner over tests/*.test.mjs (43 tests)
+npm test             # Node test runner over tests/*.test.mjs (49 tests)
 npm run typecheck    # tsc --noEmit
 npm run build
 ```
