@@ -57,6 +57,9 @@ class NumericEvaluatorTests(unittest.TestCase):
     def test_decimal_and_zero_values(self):
         self.check("1,5 l", "Capacity 1.5 L", "met")                      # decimal comma
         self.check("minimum 4000 mah", "5,000 mAh battery", "met")        # thousands comma
+        self.check("at least 800 lumens", "Light output: 470 lm", "not_met")
+        self.check("at least 800 lm", "1,100 lumens", "met")
+        self.check("at least 800 lumens", "Brightness 1000 nits", "unknown")      # luminance, not light output
         self.check("0 g sugar", "Sugar: 0 g per serving.", "met")
         self.check("0 g sugar", "Sugar: 4.5 g per serving.", "not_met")
 

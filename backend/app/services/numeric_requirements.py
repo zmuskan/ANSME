@@ -11,7 +11,7 @@ the product text:
   maximum ("up to / under / 120 kg max") and range ("100-120 kg",
   "between 100 and 120 kg") constraints;
 * unit conversion within one dimension (kg/g/lb/oz, mm/cm/m/inch/ft,
-  ml/l, W/kW, mAh, Wh, MB/GB/TB, Hz/kHz/MHz/GHz, V, s/min/h). Values in a
+  ml/l, W/kW, lm, mAh, Wh, MB/GB/TB, Hz/kHz/MHz/GHz, V, s/min/h). Values in a
   different dimension are never compared. Bounds are compared exactly (up to
   floating-point error); an exact requirement allows only half of the last
   displayed digit, and only for a value converted from another unit;
@@ -86,6 +86,8 @@ _add("resolution", 1.0, "mp", "megapixel", "megapixels")
 _add("sound", 1.0, "db", "dba", "decibel", "decibels")
 _add("rotation", 1.0, "rpm")
 _add("brightness", 1.0, "nit", "nits")
+# Lumens are light output and nits are screen luminance: they never compare.
+_add("light", 1.0, "lm", "lumen", "lumens")
 _add("data rate", 1.0, "mbps")
 _add("data rate", 1000.0, "gbps")
 # Months and years convert exactly into each other but not into days, so they
