@@ -33,9 +33,10 @@ npm run dev
 - The backend URL comes from `VITE_API_URL`. Sign-in uses Supabase (see `src/lib/supabase.ts`).
 - Checks: `npm run lint`, `npm run typecheck`, `npm test` (Node test runner over `tests/*.test.mjs`), `npm run build`.
 - `src/screens` holds one file per screen, `src/components` the shared pieces, and `src/lib` state, API calls and response parsing.
-- The landing page and the sample decision use `src/data/sample-decision.json`, which is the engine's own output for two fictional listings. A backend test fails if the two drift apart.
-- The hero model is generated in code (`src/components/headphones-model.ts`) with three.js (MIT). `scripts/render-media.mjs` renders the still images in `public/media` from the same model. It is skipped for reduced motion and when WebGL is missing.
-- Fonts are Instrument Sans and Newsreader, both under the SIL Open Font License, bundled through Fontsource.
+- The landing page and the sample decision use `src/data/sample-decision.json`, which is the engine's own output for two fictional listings, including the verdict for every combination of the buyer's needs. A backend test fails if the two drift apart.
+- The hero (`src/components/lamp`) is a desk lamp in three.js (MIT). `rig.ts` holds its joints and solves the arm, `listing.ts` prints the page and ANSME's marks, `scene.ts` lights and draws it, and `hero.tsx` connects it to the page. A still image is used for reduced motion, data saving, missing WebGL or a failed download, and the list of needs works in every case.
+- The lamp is [Desk Lamp Arm 01](https://polyhaven.com/a/desk_lamp_arm_01) from Poly Haven by Kuutti Siitonen and Yann Kervran, CC0. `scripts/build-lamp.mjs` rebuilds `public/media/lamp.glb` from the download, and `scripts/render-media.mjs` renders the still images.
+- Fonts are Besley and Libre Franklin, both under the SIL Open Font License, bundled through Fontsource.
 
 ### AI evidence panel
 

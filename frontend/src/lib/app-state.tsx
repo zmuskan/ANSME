@@ -61,6 +61,8 @@ export interface UserSettings {
 interface AppState {
   request: AnalysisRequest;
   setRequest: Dispatch<SetStateAction<AnalysisRequest>>;
+  /** Fills the form and keeps it through a sign-in redirect. */
+  startDraft: (urls: string[], requirements: string) => void;
   outcome: Outcome | null;
   setOutcome: (outcome: Outcome | null) => void;
   job: Job | null;
@@ -84,6 +86,7 @@ const DEFAULT_SETTINGS: UserSettings = {
 };
 const OUTCOME_KEY = "ansme.outcome";
 const SETTINGS_KEY = "ansme.settings";
+const DRAFT_KEY = "ansme.draft";
 
 const AppContext = createContext<AppState | undefined>(undefined);
 
@@ -123,6 +126,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setOutcomeState((current) => current ?? stored);
       if (stored.origin === "live") setRequest({ ...stored.request, urls: [] });
     }
+    const draft = readStored<Partial<AnalysisRequest>>(() => window.sessionStorage, DRAFT_KEY);
+    if (draft) setRequest((current) => ({ ...current, ...draft }));
     setReady(true);
   }, []);
 
@@ -155,12 +160,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const startDraft = useCallback((urls: string[], requirements: string) => {
+    setRequest((current) => ({ ...current, urls, requirements }));
+    try {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ urls, requirements }));
+    } catch (error) {
+      console.error("Unable to keep the draft through sign-in.", error);
+    }
+  }, []);
+
   const saveHistory = settings.saveHistory;
   const runAnalysis = useCallback(
     async (next: AnalysisRequest) => {
       const id = ++run.current;
       const startedAt = Date.now();
       setRequest(next);
+      try {
+        window.sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // Storage is blocked, so there is no draft either.
+      }
       setJob({ stage: "reading", startedAt });
       try {
         const budget = parseBudget(next.budget);
@@ -244,6 +263,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       request,
       setRequest,
+      startDraft,
       outcome,
       setOutcome,
       job,
@@ -251,7 +271,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       settings,
       setSettings,
     }),
-    [request, outcome, setOutcome, job, runAnalysis, settings],
+    [request, startDraft, outcome, setOutcome, job, runAnalysis, settings],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

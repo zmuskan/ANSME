@@ -49,30 +49,45 @@ function Account() {
   );
 }
 
-export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
+export function TopBar({ nav = true }: { nav?: boolean }) {
+  return (
+    <header className="topbar">
+      <div className="wrap">
+        <Link to="/" className="brand" aria-label="ANSME home">
+          <img src="/media/mark.webp" alt="" />
+          ANSME
+        </Link>
+        {nav && (
+          <nav className="nav" aria-label="Main">
+            {LINKS.map(({ to, label, Icon }) => (
+              <Link key={to} to={to} activeProps={{ "aria-current": "page" }}>
+                <Icon aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="end">
+          <Account />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** `bar={false}` is for a page that places the top bar itself. */
+export function Shell({
+  children,
+  nav = true,
+  bar = true,
+}: {
+  children: ReactNode;
+  nav?: boolean;
+  bar?: boolean;
+}) {
   return (
     <div className={nav ? "has-nav" : undefined}>
-      <header className="topbar">
-        <div className="wrap">
-          <Link to="/" className="brand" aria-label="ANSME home">
-            <img src="/media/mark.webp" alt="" />
-            ANSME
-          </Link>
-          {nav && (
-            <nav className="nav" aria-label="Main">
-              {LINKS.map(({ to, label, Icon }) => (
-                <Link key={to} to={to} activeProps={{ "aria-current": "page" }}>
-                  <Icon aria-hidden="true" />
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          )}
-          <div className="end">
-            <Account />
-          </div>
-        </div>
-      </header>
+      {bar && <TopBar nav={nav} />}
       <main>{children}</main>
       <footer className="foot">
         <div className="wrap">

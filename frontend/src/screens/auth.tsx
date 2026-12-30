@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/primitives";
-import { ProductStage } from "@/components/product-stage";
 import { Shell } from "@/components/shell";
 import { signInAsGuest, signInWithGoogle, useAuth } from "@/lib/auth";
 
@@ -60,7 +59,7 @@ export function AuthScreen() {
           </button>
           {message && <Notice tone="bad">{message}</Notice>}
         </div>
-        <ProductStage />
+        <img src="/media/lamp-marlo.webp" width={960} height={960} alt="" />
       </div>
     </Shell>
   );

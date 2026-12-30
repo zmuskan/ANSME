@@ -1,191 +1,366 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { ProductStage } from "@/components/product-stage";
-import { Letter, ProductShot, Quote, ScoreScale, Status, Verdict } from "@/components/primitives";
+import { useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { LampHero } from "@/components/lamp/hero";
+import type { Listing } from "@/components/lamp/listing";
+import { ScoreScale, Status, Verdict } from "@/components/primitives";
 import { Shell } from "@/components/shell";
-import { SAMPLE } from "@/data/sample";
+import { SAMPLE, SAMPLE_NEEDS, verdictFor } from "@/data/sample";
 import type { SuccessfulProduct } from "@/lib/api";
 import { useAnsme } from "@/lib/app-state";
+import { pairView } from "@/lib/decision-view";
 import { formatPrice } from "@/lib/format";
 import { buildRequirementView, type RequirementRow } from "@/lib/requirement-results";
 
-const STEPS = [
-  {
-    title: "Read the page",
-    body: "Price, rating, review count, stock and specifications come from the page's own data. If two parts of the page disagree, you see both values.",
-  },
-  {
-    title: "Split up what you asked for",
-    body: "“Under 300 g, USB-C, ideally foldable” becomes three checks. Two are required, and one is nice to have.",
-  },
-  {
-    title: "Find the words that settle it",
-    body: "Each check is met, not met or unverified. A match needs a sentence or specification from the listing, and you see that text.",
-  },
-  {
-    title: "Decide by fixed rules",
-    body: "The same page and request always get the same verdict. No AI model sets the score, and missing information is never scored as bad.",
-  },
-];
+const [marlo, pell] = SAMPLE.products as [SuccessfulProduct, SuccessfulProduct];
 
-function rowsOf(index: number): RequirementRow[] {
-  const view = buildRequirementView(SAMPLE.products[index]!.analysis);
+function rowsOf(product: SuccessfulProduct): RequirementRow[] {
+  const view = buildRequirementView(product.analysis);
   return view.kind === "results" ? view.rows : [];
 }
+const marloRows = rowsOf(marlo);
+const pellRows = rowsOf(pell);
+const budget = formatPrice(SAMPLE.budgetValue, SAMPLE.request.budgetCurrency);
 
-function Callout({ row }: { row: RequirementRow }) {
-  const text = row.evidence[0]?.text ?? row.closestText;
+/** The engine's own wording for each need, such as "no flicker" for "flicker-free". */
+const LISTING: Listing = {
+  title: marlo.title,
+  brand: marlo.brand ?? "",
+  price: formatPrice(marlo.price, marlo.price_currency),
+  rating: `${marlo.rating} stars, ${marlo.review_count?.toLocaleString("en")} reviews`,
+  description: marlo.description ?? "",
+  specs: Object.entries(marlo.specifications ?? {}).map(([name, value]) => [name, String(value)]),
+  findings: marloRows.map((row, index) => ({
+    need: lower(SAMPLE_NEEDS[index]!),
+    status: row.status,
+    text: row.evidence[0]?.text ?? null,
+  })),
+};
+const SENTENCES = LISTING.description.split(/(?<=\.)\s+/);
+
+function lower(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** True from the first time the element is on screen. */
+function useSeen<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setSeen(true);
+          watcher.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -22% 0px" },
+    );
+    if (ref.current) watcher.observe(ref.current);
+    return () => watcher.disconnect();
+  }, []);
+  return { ref, seen };
+}
+
+/** The listing as text, with the lines that settle a kept need marked. */
+function Sheet({ kept }: { kept: readonly number[] }) {
+  const line = (text: string, content: React.ReactNode) => {
+    const index = LISTING.findings.findIndex((finding) => finding.text === text);
+    if (index < 0) return content;
+    const on = kept.includes(index);
+    return <span className={on ? "lit on" : "lit"}>{content}</span>;
+  };
   return (
-    <>
-      <Status status={row.status} />
-      <p>{row.requirement}</p>
-      {text && row.status !== "unknown" && <q className="quote">{text}</q>}
-    </>
+    <article className="sheet" aria-label={`Listing for ${LISTING.title}`}>
+      <p className="brandline">{LISTING.brand}</p>
+      <h3>{LISTING.title}</h3>
+      <p className="price">
+        {LISTING.price} <small>{LISTING.rating}</small>
+      </p>
+      <p className="blurb">
+        {SENTENCES.map((sentence) => (
+          <span key={sentence}>{line(sentence, sentence)} </span>
+        ))}
+      </p>
+      <h4>Specifications</h4>
+      <dl>
+        {LISTING.specs.map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{line(`${name}: ${value}`, value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
   );
 }
 
-const [winner, loser] = SAMPLE.products as [SuccessfulProduct, SuccessfulProduct];
-const saving = formatPrice(winner.price! - loser.price!, loser.price_currency);
-const headline = `${loser.rating} stars and ${saving} cheaper. It still loses.`;
+function CrossOut() {
+  const [kept, setKept] = useState<number[]>(SAMPLE_NEEDS.map((_, index) => index));
+  const result = verdictFor(0, kept);
+  return (
+    <section className="crossout">
+      <div className="wrap">
+        <header>
+          <h2>Now cross something out.</h2>
+          <p>
+            Same lamp, same buyer with {budget} to spend. Take a need off the list and see what it
+            was doing to the verdict.
+          </p>
+        </header>
+        <Sheet kept={kept} />
+        <div className="ledger">
+          <h3 id="needs">What the buyer needs</h3>
+          <ul aria-labelledby="needs">
+            {LISTING.findings.map((finding, index) => {
+              const on = kept.includes(index);
+              return (
+                <li key={finding.need}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() =>
+                        setKept(on ? kept.filter((item) => item !== index) : [...kept, index])
+                      }
+                    />
+                    <span>{finding.need}</span>
+                  </label>
+                  {on ? <Status status={finding.status} /> : <span className="off">Not asked</span>}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="outcome" aria-live="polite">
+            <Verdict verdict={result.verdict} />
+            <ScoreScale score={result.overall_score} verdict={result.verdict} />
+            <p>
+              {result.limits.length
+                ? result.limits.join(" ")
+                : kept.length
+                  ? "Nothing left on the list is ruled out by the page."
+                  : "With no needs to check, only the price and rating are left. That's how most of us shop."}
+            </p>
+          </div>
+          <p className="fine">
+            We made up this listing. The verdicts are ANSME's own, worked out ahead of time for
+            every version of the list.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const CLAIMS: { claim: number; need: number; note: string }[] = [
+  {
+    claim: 0,
+    need: 0,
+    note: "Sounds bright. The only figure on the page is further down, and it's a little over half of what this buyer needs.",
+  },
+  {
+    claim: 2,
+    need: 4,
+    note: "Sounds like an answer. It never mentions flicker, so ANSME won't guess.",
+  },
+  { claim: 1, need: 1, note: "Not a slogan, just a fact. That's all it takes." },
+];
+
+function Claims() {
+  const { ref, seen } = useSeen<HTMLOListElement>();
+  return (
+    <section className="claims">
+      <div className="wrap">
+        <h2>Sounding good isn't the same as saying something.</h2>
+        <ol ref={ref} className={seen ? "seen" : undefined}>
+          {CLAIMS.map(({ claim, need, note }) => {
+            const finding = LISTING.findings[need]!;
+            return (
+              <li key={claim}>
+                <blockquote>{SENTENCES[claim]}</blockquote>
+                <div>
+                  <p className="asked">
+                    Asked for: <b>{finding.need}</b>
+                  </p>
+                  <Status status={finding.status} />
+                  {finding.text && finding.text !== SENTENCES[claim] && (
+                    <p>
+                      <q className="quote">{finding.text}</q>
+                    </p>
+                  )}
+                  <p className="note">{note}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Versus({ onOpen }: { onOpen: () => void }) {
+  const view = pairView(SAMPLE.pairs[0]!.result, marlo.title, pell.title);
+  const facts: [string, string, string][] = [
+    [
+      "Price",
+      formatPrice(marlo.price, marlo.price_currency),
+      formatPrice(pell.price, pell.price_currency),
+    ],
+    [
+      "Rating",
+      `${marlo.rating} from ${marlo.review_count?.toLocaleString("en")}`,
+      `${pell.rating} from ${pell.review_count?.toLocaleString("en")}`,
+    ],
+  ];
+  return (
+    <section className="versus dark">
+      <div className="wrap">
+        <h2>Cheaper, better rated, wrong lamp.</h2>
+        <table>
+          <caption className="sr-only">
+            {marlo.title} and {pell.title}, need by need
+          </caption>
+          <thead>
+            <tr>
+              <td />
+              {[marlo, pell].map((product) => (
+                <th scope="col" key={product.url}>
+                  <img
+                    src={product.image_url!}
+                    width={640}
+                    height={640}
+                    loading="lazy"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  {product.title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {facts.map(([name, a, b]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{a}</td>
+                <td>{b}</td>
+              </tr>
+            ))}
+            {LISTING.findings.map(({ need }, index) => (
+              <tr key={need}>
+                <th scope="row">{need}</th>
+                {[marloRows, pellRows].map((rows, side) => (
+                  <td key={side}>
+                    <Status status={rows[index]!.status} />
+                    {rows[index]!.evidence[0] && (
+                      <small>{rows[index]!.evidence[0]!.text.replace(/^[^:]+: /, "")}</small>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr className="end">
+              <th scope="row">Verdict</th>
+              {[marlo, pell].map((product) => (
+                <td key={product.url}>
+                  <Verdict verdict={product.verdict} />
+                  <small>{product.overall_score.toFixed(1)} of 10</small>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+        <div className="because">
+          <p>{view.reason}</p>
+          <button type="button" className="btn" onClick={onOpen}>
+            Open the full comparison
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function YourTurn() {
+  const navigate = useNavigate();
+  const { startDraft } = useAnsme();
+  const [url, setUrl] = useState("");
+  const [needs, setNeeds] = useState("");
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    startDraft([url.trim()], needs.trim());
+    void navigate({ to: "/workspace" });
+  }
+  return (
+    <section className="yours">
+      <div className="wrap">
+        <form onSubmit={submit}>
+          <h2>Which page are you unsure about?</h2>
+          <label htmlFor="page-link">Its link</label>
+          <input
+            id="page-link"
+            className="input"
+            type="url"
+            inputMode="url"
+            required
+            placeholder="https://"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+          />
+          <label htmlFor="page-needs">What it has to do for you</label>
+          <input
+            id="page-needs"
+            className="input"
+            maxLength={1000}
+            placeholder="under 2 kg, quiet, ideally in green"
+            value={needs}
+            onChange={(event) => setNeeds(event.target.value)}
+          />
+          <button type="submit" className="btn primary">
+            Check it
+          </button>
+          <p className="fine">Next you sign in with Google or carry on as a guest.</p>
+        </form>
+        <div className="limits">
+          <h3>Before you rely on it</h3>
+          <ul>
+            <li>ANSME reads the page, not the product. If the page lies, it can't tell.</li>
+            <li>It counts ratings and reviews. It doesn't read what reviewers wrote.</li>
+            <li>Some shops block automated visits. When a page can't be read, it says so.</li>
+            <li>
+              The score follows fixed rules, not a chatbot. The same page and needs give the same
+              verdict.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function LandingScreen() {
   const navigate = useNavigate();
   const { setOutcome } = useAnsme();
-  const rows = rowsOf(0);
-  const callouts = [rows[0], rows[1], rows[3]].filter((row) => row !== undefined);
 
   function openSample(to: "/result" | "/comparison") {
-    setOutcome(SAMPLE);
+    setOutcome(to === "/result" ? { ...SAMPLE, products: [marlo], pairs: [] } : SAMPLE);
     void navigate({ to });
   }
 
   return (
-    <Shell nav={false}>
-      <section className="hero">
-        <div className="wrap">
-          <div className="hero-copy">
-            <h1>Don't buy dumb stuff.</h1>
-            <p>
-              Paste a product page and say what you need. ANSME checks each need against what the
-              listing really says, then gives you a verdict you can trace back to the page.
-            </p>
-            <div className="btn-row">
-              <Link to="/workspace" className="btn primary">
-                Check a product
-              </Link>
-              <button type="button" className="btn" onClick={() => openSample("/comparison")}>
-                Open a sample decision
-              </button>
-            </div>
-          </div>
-          <ProductStage
-            callouts={callouts.map((row) => (
-              <Callout key={row.requirement} row={row} />
-            ))}
-          />
-        </div>
-      </section>
-
-      <section className="band alt">
-        <div className="wrap">
-          <h2 className="big">{headline}</h2>
-          <p className="lead">
-            The buyer has {formatPrice(SAMPLE.budgetValue, SAMPLE.request.budgetCurrency)} and wants{" "}
-            {SAMPLE.request.requirements.charAt(0).toLowerCase() +
-              SAMPLE.request.requirements.slice(1)}
-            . We wrote these two listings for the example. The verdicts, scores and quotes are
-            ANSME's real output.
+    <Shell nav={false} bar={false}>
+      <div className="landing light">
+        <LampHero listing={LISTING} onOpenSample={() => openSample("/result")}>
+          <p>
+            Give ANSME a product page and the things you need. It goes through the page line by line
+            and shows you what meets them, what doesn't, and what the page never says.
           </p>
-          <div className="sample">
-            {SAMPLE.products.map((product, index) => (
-              <article className={`product-${index}`} key={product.url}>
-                <ProductShot product={product} />
-                <div className="stack" style={{ marginTop: "1.25rem" }}>
-                  <h3 style={{ display: "flex", gap: ".6rem", fontSize: "1.25rem" }}>
-                    <Letter index={index} />
-                    {product.title}
-                  </h3>
-                  <p className="sub">
-                    {formatPrice(product.price, product.price_currency)} · {product.rating} stars
-                    from {product.review_count?.toLocaleString("en")} reviews
-                  </p>
-                  <Verdict verdict={product.verdict} />
-                  <ScoreScale score={product.overall_score} verdict={product.verdict} compact />
-                  <ul>
-                    {rowsOf(index)
-                      .filter((_, i) => i === 0 || i === 3)
-                      .map((row) => (
-                        <li className="req" key={row.requirement}>
-                          <Status status={row.status} />
-                          <div className="what">{row.requirement}</div>
-                          <div className="why">
-                            {row.evidence[0] ? (
-                              <Quote
-                                text={row.evidence[0].text}
-                                source={row.evidence[0].sourceLabel}
-                              />
-                            ) : (
-                              "The listing doesn't settle this, so it isn't counted either way."
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p style={{ marginTop: "2rem" }}>
-            <button type="button" className="link" onClick={() => openSample("/comparison")}>
-              See the full comparison <ArrowRight aria-hidden="true" />
-            </button>
-          </p>
-        </div>
-      </section>
-
-      <section className="band">
-        <div className="wrap">
-          <h2 className="big">From page to verdict</h2>
-          <ol className="process">
-            {STEPS.map((step) => (
-              <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="band alt">
-        <div className="wrap two">
-          <h2 className="big">What it can't tell you</h2>
-          <ul className="bullets sub">
-            <li>It reads the listing, not the product. A false claim on the page stays a claim.</li>
-            <li>
-              It doesn't read review text, so it reports star ratings and review counts, not
-              opinions.
-            </li>
-            <li>
-              Some shops block automated reading or load prices with scripts. ANSME tells you when a
-              page can't be read.
-            </li>
-            <li>Prices in different currencies are never compared.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="band">
-        <div className="wrap">
-          <h2 className="big">Got a product tab open?</h2>
-          <p className="lead">Check it before you pay. You can use a guest session.</p>
-          <p style={{ marginTop: "1.75rem" }}>
-            <Link to="/workspace" className="btn primary">
-              Check a product
-            </Link>
-          </p>
-        </div>
-      </section>
+        </LampHero>
+        <CrossOut />
+        <Claims />
+        <Versus onOpen={() => openSample("/comparison")} />
+        <YourTurn />
+      </div>
     </Shell>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Renders the still product images from src/components/headphones-model.ts.
+ * Renders the still product images from src/components/lamp/scene.ts.
  *
  *   node scripts/render-media.mjs
  *
@@ -8,9 +8,10 @@
  */
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
 import { createServer } from "vite";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -22,6 +23,8 @@ const server = await createServer({
   configFile: false,
   logLevel: "error",
   appType: "custom",
+  plugins: [tailwindcss()],
+  resolve: { alias: { "@": path.join(root, "src") } },
 });
 server.middlewares.use((request, response, next) => {
   if (request.url !== "/render") return next();
@@ -36,39 +39,61 @@ const browser = await chromium.launch({
 const page = await browser.newPage();
 await page.goto(`http://localhost:${port}/render`);
 
+const sample = JSON.parse(readFileSync(path.join(root, "src/data/sample-decision.json"), "utf8"))
+  .products[0];
+const findings = sample.analysis.requirement_assessments.map((item) => ({
+  need: item.requirement,
+  status: item.status,
+  text: item.evidence?.[0]?.text ?? null,
+}));
+const listing = {
+  title: sample.title,
+  brand: sample.brand,
+  price: `$${sample.price}`,
+  rating: `${sample.rating} stars, ${sample.review_count.toLocaleString("en")} reviews`,
+  description: sample.description,
+  specs: Object.entries(sample.specifications),
+  findings,
+};
+
+/** `view` "desk" is the landing page at rest. "product" is one lamp by itself. */
 const stills = [
-  { name: "headphones-graphite", finish: "GRAPHITE", size: 1200 },
-  { name: "headphones-pale", finish: "PALE", size: 720 },
+  { name: "hero", view: "desk", width: 1600, height: 850 },
+  { name: "hero-narrow", view: "desk", width: 860, height: 860 },
+  { name: "lamp-marlo", view: "product", width: 960, height: 960 },
+  {
+    name: "lamp-pell",
+    view: "product",
+    width: 960,
+    height: 960,
+    paint: "hue-rotate(148deg) saturate(0.8)",
+  },
 ];
 for (const still of stills) {
-  const data = await page.evaluate(async ({ finish, size }) => {
-    const media = await import("/src/components/headphones-model.ts");
-    const canvas = document.createElement("canvas");
-    const renderer = new media.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      preserveDrawingBuffer: true,
-    });
-    renderer.setPixelRatio(2);
-    renderer.setSize(size / 2, size / 2, false);
-    const { scene, camera, model } = media.buildScene(renderer, media[finish]);
-    model.rotation.set(media.POSE.x, media.POSE.y, 0);
-    renderer.render(scene, camera);
-    return canvas.toDataURL("image/png");
-  }, still);
+  const data = await page.evaluate(
+    async ({ still, listing }) => {
+      await import("/src/styles.css");
+      const { createLampScene } = await import("/src/components/lamp/scene.ts");
+      const canvas = document.createElement("canvas");
+      const lamp = await createLampScene({
+        canvas,
+        listing,
+        onRead() {},
+        onSwitch() {},
+        still: true,
+      });
+      lamp.resize(still.width, still.height);
+      lamp.aim(0);
+      if (still.view === "product") await lamp.portrait(still.paint);
+      else lamp.settle();
+      return canvas.toDataURL("image/png");
+    },
+    { still, listing },
+  );
   const png = path.join(out, `${still.name}.png`);
   writeFileSync(png, Buffer.from(data.split(",")[1], "base64"));
-  execFileSync("ffmpeg", [
-    "-y",
-    "-loglevel",
-    "error",
-    "-i",
-    png,
-    "-quality",
-    "86",
-    path.join(root, "public/media", `${still.name}.webp`),
-  ]);
+  const target = path.join(root, "public/media", `${still.name}.webp`);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-quality", "84", target]);
 }
 await browser.close();
 await server.close();
