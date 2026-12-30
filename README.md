@@ -37,7 +37,7 @@ The products shown are fictional listings from the test set. Every verdict, scor
 
 | | |
 |---|---|
-| **Landing** (`/`)<br/><img src="docs/screenshots/landing.webp" alt="Landing page with a 3D headphone model and three checked requirements"> | **Comparison** (`/comparison`)<br/><img src="docs/screenshots/comparison.webp" alt="Two products compared, with the better buy named first"> |
+| **Landing** (`/`)<br/><img src="docs/screenshots/landing.webp" alt="Landing page with a 3D desk lamp lighting a product listing"> | **Comparison** (`/comparison`)<br/><img src="docs/screenshots/comparison.webp" alt="Two products compared, with the better buy named first"> |
 | **Request** (`/workspace`)<br/><img src="docs/screenshots/workspace.webp" alt="Request form that lists how each requirement was understood"> | **Verdict** (`/result`)<br/><img src="docs/screenshots/result.webp" alt="Single product verdict with limits, checks and evidence"> |
 
 ---
@@ -454,7 +454,7 @@ Inputs are validated with the HTTP schemas, errors are returned as MCP tool erro
 | Auth (server) | PyJWT (HS256 local verification) or Supabase Auth remote verification |
 | AI layer (optional) | LangGraph, Anthropic SDK, OpenAI-compatible HTTP, Langfuse |
 | MCP | `mcp` Python SDK, stdio transport |
-| Testing | Python `unittest` (389 tests), Node test runner (42 tests), `tsc --noEmit` |
+| Testing | Python `unittest` (389 tests), Node test runner (43 tests), `tsc --noEmit` |
 | Quality | ESLint, TypeScript ESLint, Prettier |
 | Deployment | Vercel (frontend), Docker image with healthcheck (backend), Supabase (database and auth) |
 
@@ -567,7 +567,7 @@ The frontend is a TanStack Start application (React 19, TypeScript, Vite) with f
 
 | Route | Purpose |
 |---|---|
-| `/` | Landing page with a sample decision that opens without signing in |
+| `/` | Landing page: a lamp you aim at a listing, a list of needs you can cross out, and a sample decision that opens without signing in |
 | `/auth` | Google sign-in and guest access |
 | `/workspace` | Product links, needs, budget and priority, with a live preview of how the needs were understood |
 | `/analyzing` | The real stages of the request: reading pages, then comparing |
@@ -849,7 +849,7 @@ Coverage includes extraction and retailer regressions, spec and brand extraction
 Frontend (from `frontend/`):
 
 ```bash
-npm test             # Node test runner over tests/*.test.mjs (42 tests)
+npm test             # Node test runner over tests/*.test.mjs (43 tests)
 npm run typecheck    # tsc --noEmit
 npm run build
 ```
