@@ -36,9 +36,32 @@ An unknown review count, stock status or requirement never triggers a gate. When
 
 ## Pairwise comparison: `weighted_multi_factor_v2`
 
-### Feasibility comes first
+### Evidence comes first
 
-A product is ruled out when its listing contradicts a **required** requirement, or its price is more than 10% above the stated maximum. If exactly one product is ruled out, the other wins (`only_feasible_option`), provided it meets at least as many requirements and is not itself rated below 2.5. Otherwise the weighted model decides.
+A winner is named only when its own listing supports it. This applies when the buyer stated required requirements and both listings were checked against the same number of them. A product has **sufficient fit** when its listing:
+
+- confirms at least half of the required requirements (`decision_policy.minimum_verified_share`, 0.5), and at least one,
+- contradicts none of them, and
+- is not priced more than 10% above the stated maximum.
+
+| Listings with sufficient fit | Result | `decision_state` |
+|---|---|---|
+| Both | The weighted model below decides | `winner` or `tie` |
+| One | It wins: `only_feasible_option` if the other breaks a stated limit, otherwise `only_supported_option`. If it is rated below 2.5 it is not recommended, and the "neither" rows apply | `winner` |
+| Neither, and both break a stated limit | No winner | `no_fit` |
+| Neither, otherwise | No winner | `insufficient_evidence` |
+
+- **Unknown is not failed.** A silent listing stays `unknown`, never `not_met`. It isn't proof either, so it doesn't count as confirmed.
+- **Preferences are not mandatory.** They never count for or against sufficient fit. If only preferences were stated, a winner can still be named, with a warning when its listing confirms none of them.
+- **Requirements no listing can settle** (comparative, conditional or without a value) are left out of the share, but they prove nothing.
+- **No required requirements.** Price and rating decide as usual, after ruling out a product more than 10% over budget when the other is not.
+- **Price and rating are always reported** in `comparison`, whether or not there is a winner. `decision.reason` says what each listing confirmed, and `decision.required_fit` has the counts.
+
+The half threshold is a policy choice, not a measured optimum. It is one constant, `MINIMUM_VERIFIED_SHARE`.
+
+**Compatibility.** `decision_state` is an added field. `winning_key` stays `tie` when no winner is named, so older clients never show a false one. Saved analyses without per-requirement counts are compared with the weighted model as before, and the frontend reads responses without `decision_state` from `winning_key`.
+
+`tests/test_evidence_policy.py` covers eight buyer scenarios, edge cases and compatibility, with the products in both orders.
 
 ### Buyer priority
 
@@ -144,7 +167,8 @@ If none of them applies, the result is `tie`. `decision.close_call` is set to tr
 `confidence = coverage × (0.5 + 0.5 × min(completeness_a, completeness_b))`
 
 - `coverage` is the share of the profile's weight that could be compared.
-- The value is halved for close calls and is 0 for ties.
+- The value is halved for close calls and is 0 when no winner is named.
+- A winner that leaves any required requirement unknown is never above medium.
 - Labels: ≥ 0.6 high, ≥ 0.35 medium, otherwise low.
 
 ### Worked example (regression test)

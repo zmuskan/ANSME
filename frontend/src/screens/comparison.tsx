@@ -20,6 +20,7 @@ import type { SuccessfulProduct } from "@/lib/api";
 import { type Pair, useAnsme } from "@/lib/app-state";
 import { comparisonEvidenceFor } from "@/lib/comparison-evidence";
 import {
+  decisionState,
   type MatrixCell,
   type PairView,
   pairView,
@@ -92,6 +93,17 @@ function Dimensions({ view, a, b }: { view: PairView; a: number; b: number }) {
   );
 }
 
+/** The headline when no product beats all the others. */
+function undecided(pairs: readonly Pair[], count: number, complete: boolean): string {
+  if (!complete) return "No winner can be named.";
+  const states = pairs.map((pair) => decisionState(pair.result));
+  if (states.every((state) => state === "no_fit"))
+    return `${count > 2 ? "None of these fits" : "Neither one fits"} what you asked for.`;
+  if (states.every((state) => state === "insufficient_evidence" || state === "no_fit"))
+    return "There isn't enough evidence to pick one.";
+  return "There's no clear winner.";
+}
+
 const FIRMNESS = {
   robust: "This result is firm",
   mostly_stable: "This result is mostly firm",
@@ -160,7 +172,7 @@ function PairDetail({ pair, products }: { pair: Pair; products: SuccessfulProduc
   const names = [nameOf(products[a]!), nameOf(products[b]!)] as const;
   const view = pairView(pair.result, names[0], names[1]);
   const winnerName = (winner: PairWinner) =>
-    winner === "product_a" ? names[0] : winner === "product_b" ? names[1] : "Neither, it's a tie";
+    winner === "product_a" ? names[0] : winner === "product_b" ? names[1] : "Neither";
   const sides = [
     { index: a, name: names[0], items: view.tradeOffs.filter((t) => t.favours === "product_a") },
     { index: b, name: names[1], items: view.tradeOffs.filter((t) => t.favours === "product_b") },
@@ -231,7 +243,9 @@ function PairDetail({ pair, products }: { pair: Pair; products: SuccessfulProduc
       <Section title="How they score" sub="Out of 10. Only facts known for both products count.">
         <Dimensions view={view} a={a} b={b} />
       </Section>
-      <Robustness view={view} winnerName={winnerName} />
+      {(view.state === "winner" || view.state === "tie") && (
+        <Robustness view={view} winnerName={winnerName} />
+      )}
     </>
   );
 }
@@ -300,9 +314,7 @@ export function ComparisonScreen() {
                   ? "None of these is a good buy."
                   : "Neither is a good buy."
                 : `${nameOf(leader)} ${rival !== null ? "comes out ahead, with a catch" : products.length > 2 ? "is the best buy" : "is the better buy"}.`
-              : ranking.complete
-                ? "There's no clear winner."
-                : "No winner can be named."}
+              : undecided(pairs, products.length, ranking.complete)}
           </h1>
           {leader && verdictKind(leader.verdict) === "skip" && (
             <p>{nameOf(leader)} comes out ahead, but ANSME would skip it on its own merits too.</p>
@@ -318,6 +330,16 @@ export function ComparisonScreen() {
             </p>
           )}
           {mainView?.reason && <p>{mainView.reason}</p>}
+          {mainView && !leader && mainView.state !== "winner" && mainView.state !== "tie" && (
+            <div className="standalone">
+              <h2>What can still be compared</h2>
+              <ul className="bullets">
+                {mainView.standalone.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {mainView?.confidence && leader && (
             <p>
               {confidenceLabel(mainView.confidence)}

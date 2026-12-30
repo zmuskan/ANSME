@@ -55,7 +55,7 @@ test("deterministic items show status, label and evidence with its source", () =
   assert.match(view.rows[2].note, /not counted/);
   assert.equal(
     requirementScoreLabel(view),
-    "5/10 from 2 of 3 requirements (1 met · 1 not met · 1 unverified)",
+    "5/10 from 2 of 3 requirements (1 met · 1 not met · 1 unknown)",
   );
   assert.equal(requirementScore(view), 5);
 });
@@ -180,15 +180,12 @@ test("one checkable requirement scoring 10/10 always carries its limited coverag
   const parts = requirementScoreParts(view);
   assert.deepEqual(parts, {
     score: "10/10",
-    coverage: "from 1 of 4 requirements (1 met · 3 unverified)",
+    coverage: "from 1 of 4 requirements (1 met · 3 unknown)",
     limited: true,
     checked: 1,
     total: 4,
   });
-  assert.equal(
-    requirementScoreLabel(view),
-    "10/10 from 1 of 4 requirements (1 met · 3 unverified)",
-  );
+  assert.equal(requirementScoreLabel(view), "10/10 from 1 of 4 requirements (1 met · 3 unknown)");
 });
 
 test("full coverage is not flagged as limited", () => {

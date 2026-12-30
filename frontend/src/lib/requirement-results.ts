@@ -201,7 +201,7 @@ export function buildRequirementView(
 export interface RequirementScoreParts {
   /** "7.5/10", "Insufficient evidence", "Not assessed", or a legacy "3.3/10". */
   score: string;
-  /** "from 1 of 4 requirements (1 met · 3 unverified)"; null when there is none. */
+  /** "from 1 of 4 requirements (1 met · 3 unknown)"; null when there is none. */
   coverage: string | null;
   /** Some requested requirements could not be checked. */
   limited: boolean;
@@ -239,7 +239,7 @@ export function requirementScoreParts(view: RequirementView): RequirementScorePa
     };
   const parts = [`${met} met`];
   if (notMet) parts.push(`${notMet} not met`);
-  if (unverified) parts.push(`${unverified} unverified`);
+  if (unverified) parts.push(`${unverified} unknown`);
   return {
     score: `${view.summary.score}/10`,
     coverage: `from ${checked} of ${plural(total, "requirement")} (${parts.join(" · ")})`,

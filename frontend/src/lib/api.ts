@@ -1,6 +1,6 @@
 import { getAccessToken } from "@/lib/auth";
 import { buildCompareRequestBody, type ComparisonContext } from "@/lib/comparison-request";
-import type { PairWinner } from "@/lib/decision-view";
+import type { DecisionState, PairWinner } from "@/lib/decision-view";
 import { fetchAllHistoryPages } from "@/lib/history-actions";
 
 export type { ComparisonContext } from "@/lib/comparison-request";
@@ -144,6 +144,8 @@ export interface AnalyzeProductResponse {
 
 export interface ProductComparison {
   winning_key: PairWinner;
+  /** Missing from backends older than the evidence policy. */
+  decision_state?: DecisionState;
   score_difference: number | null;
   decision?: {
     model: string;

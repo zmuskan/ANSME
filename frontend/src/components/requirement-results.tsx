@@ -30,7 +30,7 @@ export function RequirementResults({ analysis }: { analysis: ProductAnalysis }) 
       <Section title="Your requirements" sub={<RequirementScore view={view} />}>
         <p className="hint">
           Per-requirement detail was not stored for this analysis. This score was computed when it
-          was saved and may count unverified requirements as unmet.
+          was saved and may count unknown requirements as unmet.
         </p>
       </Section>
     );
@@ -62,7 +62,7 @@ export function RequirementResults({ analysis }: { analysis: ProductAnalysis }) 
         ))}
       </ul>
       <p className="hint">
-        Score = met ÷ (met + not met) × 10. A nice-to-have counts half. Unverified requirements are
+        Score = met ÷ (met + not met) × 10. A nice-to-have counts half. Unknown requirements are
         listed but not counted for or against the product.
       </p>
     </Section>

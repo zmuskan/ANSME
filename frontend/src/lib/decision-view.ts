@@ -117,6 +117,20 @@ export function decisionView(product: object): DecisionView {
 export type Side = "product_a" | "product_b";
 export type PairWinner = Side | "tie";
 
+/**
+ * What a comparison concluded. The last two are not ties: the listings don't
+ * back up either product, or both break something the buyer asked for.
+ */
+export type DecisionState = "winner" | "tie" | "insufficient_evidence" | "no_fit";
+
+/** Backends from before the state existed only send `winning_key`. */
+export function decisionState(result: object): DecisionState {
+  const r = result as Json;
+  const state = r["decision_state"];
+  if (state === "insufficient_evidence" || state === "no_fit") return state;
+  return side(r["winning_key"]) ? "winner" : "tie";
+}
+
 export interface PairResult {
   productAIndex: number;
   productBIndex: number;
@@ -183,6 +197,9 @@ export interface Dimension {
 
 export interface PairView {
   winner: PairWinner;
+  state: DecisionState;
+  /** Price and rating on their own, which hold even when no winner is named. */
+  standalone: string[];
   reason: string | null;
   closeCall: boolean;
   confidence: ConfidenceLevel | null;
@@ -254,8 +271,12 @@ export function pairView(result: object, nameA: string, nameB: string): PairView
   const priceSide = side(price?.["product"]);
   const priceValue = number(price?.["price"]);
   const priorities = isObject(robust?.["winner_by_priority"]) ? robust["winner_by_priority"] : {};
+  const state = decisionState(result);
+  const compared = isObject(r["comparison"]) ? r["comparison"] : {};
   return {
-    winner: pairWinner(r["winning_key"]) ?? "tie",
+    winner: state === "winner" ? (pairWinner(r["winning_key"]) ?? "tie") : "tie",
+    state,
+    standalone: ["price", "rating"].flatMap((key) => named(compared[key]) ?? []),
     reason: named(decision["reason"]),
     closeCall: decision["close_call"] === true,
     confidence: level(isObject(decision["confidence"]) ? decision["confidence"]["label"] : null),

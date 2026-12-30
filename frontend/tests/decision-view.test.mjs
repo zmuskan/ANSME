@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  decisionState,
   decisionView,
   pairView,
   rankProducts,
@@ -110,4 +111,30 @@ test("the sample has a verdict for every list of needs, and the full list matche
     const full = verdicts[needs.join(",")];
     assert.deepEqual([full.verdict, full.overall_score], [product.verdict, product.overall_score]);
   });
+});
+
+test("a comparison without enough evidence names no winner but keeps price and rating", () => {
+  for (const state of ["insufficient_evidence", "no_fit"]) {
+    const view = pairView(
+      {
+        // Even if a response contradicted itself, no winner may be shown.
+        winning_key: "product_a",
+        decision_state: state,
+        comparison: { price: "Product A is cheaper by ₹600.", rating: "Same rating." },
+        decision: { reason: "The listing for Product A confirms none of the 2 things you need." },
+      },
+      "Aro",
+      "Bex",
+    );
+    assert.deepEqual([view.winner, view.state], ["tie", state]);
+    assert.deepEqual(view.standalone, ["Aro is cheaper by ₹600.", "Same rating."]);
+    assert.match(view.reason, /The listing for Aro confirms none/);
+  }
+});
+
+test("responses from before the state existed are read from the winning key", () => {
+  assert.equal(decisionState({ winning_key: "product_b" }), "winner");
+  assert.equal(decisionState({ winning_key: "tie" }), "tie");
+  assert.equal(decisionState({ winning_key: "tie", decision_state: "something new" }), "tie");
+  assert.equal(decisionState({}), "tie");
 });

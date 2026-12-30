@@ -6,13 +6,34 @@ No database access, web requests, LLM calls, or external dependencies.
 Public API:
     compare_products(product_a, product_b, context=None) -> dict
 
-Feasibility comes first
------------------------
-A product is ruled out when its listing contradicts a required requirement, or
-its price is more than 10% above the stated maximum. If exactly one product is
-ruled out, the other one wins (rule ``only_feasible_option``), provided it
-meets at least as many requirements and is not itself rated below 2.5. In
-every other case the weighted model below decides.
+Evidence comes first
+--------------------
+A winner is only named when its own listing supports it. When the buyer stated
+required requirements and both listings were checked against the same list, a
+product has *sufficient fit* when its listing
+
+  * confirms at least half of the required requirements, and at least one,
+  * contradicts none of them, and
+  * is not priced more than 10% above the stated maximum.
+
+Unknown is not failed: a silent listing is never "not met". It is not proof
+either, so it does not count as confirmed. Preferences never count for or
+against sufficient fit.
+
+    both fit         the weighted model below decides
+    one fits         it wins (``only_feasible_option`` when the other breaks a
+                     stated limit, else ``only_supported_option``), unless it
+                     is rated below 2.5
+    neither fits     no winner: ``no_fit`` when both break a stated limit,
+                     otherwise ``insufficient_evidence``
+
+``decision_state`` is ``winner``, ``tie``, ``insufficient_evidence`` or
+``no_fit``. ``winning_key`` stays ``tie`` in the last three, so clients that
+predate the state never see a winner that is not one.
+
+Without required requirements, or with older inputs that carry no
+per-requirement counts, there is no fit to prove: a product more than 10% over
+budget loses to one that is not, and the weighted model decides the rest.
 
 Winner selection: weighted multi-factor model (``weighted_multi_factor_v2``)
 ----------------------------------------------------------------------------
@@ -106,6 +127,13 @@ DECISION_MARGIN = 0.03
 BUDGET_TOLERANCE = 0.10
 #: How much a stated priority multiplies its dimension's weight.
 PRIORITY_FACTOR = 2.0
+#: Share of the checkable required requirements a listing must confirm before
+#: its product can be named the winner.
+MINIMUM_VERIFIED_SHARE = 0.5
+#: Kinds of requirement no listing can settle ("lighter than my old one").
+#: They stay unknown and are set aside when the share is worked out.
+_UNCHECKABLE = ("comparative", "conditional", "unspecified")
+DECISION_STATES = ("winner", "tie", "insufficient_evidence", "no_fit")
 PRIORITIES = ("value", "quality", "requirements")
 #: Ratings differing by less than this are treated as equal in tie-breaks.
 RATING_TIE_TOLERANCE = 0.05
@@ -212,6 +240,8 @@ def compare_products(
         (price_a is None) == (price_b is None)
         and (rating_a is None) == (rating_b is None)
     )
+    fit_a, fit_b = _required_fit(product_a, requirement_a), _required_fit(product_b, requirement_b)
+    fit_checked = fit_a is not None and fit_b is not None and fit_a["required"] == fit_b["required"]
     violations_a = _violations(requirement_a, price_a, budget if budget_applies else None)
     violations_b = _violations(requirement_b, price_b, budget if budget_applies else None)
 
@@ -234,10 +264,11 @@ def compare_products(
         )
         combined = _composite(dims)
         applied_budget = budget if budget_applies else None
-        gate = _feasibility_winner(
-            _violations(requirement_a, prices[0], applied_budget), _violations(requirement_b, prices[1], applied_budget),
-            requirement_a, requirement_b, adjusted_rating_a, adjusted_rating_b,
-        )
+        broken = (_violations(requirement_a, prices[0], applied_budget),
+                  _violations(requirement_b, prices[1], applied_budget))
+        ratings = (adjusted_rating_a, adjusted_rating_b)
+        gate = (_evidence_gate((fit_a, fit_b), broken, ratings) if fit_checked and fit_a and fit_b
+                else _feasibility_winner(broken, (requirement_a, requirement_b), ratings))
         return dims, combined, gate or _choose_winner(
             composite=combined,
             adjusted_rating_a=adjusted_rating_a,
@@ -251,6 +282,7 @@ def compare_products(
         )
 
     dimensions, composite, (winner_key, rule, reason, close_call) = decide(profile)
+    state = rule if rule in ("insufficient_evidence", "no_fit") else "tie" if winner_key == "tie" else "winner"
     winner_title = (
         name_a if winner_key == "product_a"
         else name_b if winner_key == "product_b"
@@ -273,7 +305,9 @@ def compare_products(
         prices=(price_a, price_b) if prices_comparable else None,
         currency=currency_a,
     )
-    if robustness["label"] == "sensitive" and confidence["label"] == "high":
+    winner_fit = fit_a if winner_key == "product_a" else fit_b if winner_key == "product_b" else None
+    unsettled = bool(winner_fit and winner_fit["unknown"])
+    if confidence["label"] == "high" and (robustness["label"] == "sensitive" or unsettled):
         confidence = {**confidence, "label": "medium"}
 
     warnings = _data_warnings(
@@ -295,6 +329,10 @@ def compare_products(
         requirement_b=requirement_b,
         close_call=close_call,
         coverage=coverage,
+        state=state,
+        winner_fit=winner_fit,
+        preferences_open=[_preferences_only_open(item) for item in (requirement_a, requirement_b)],
+        winner_key=winner_key,
     )
 
     price_difference = None
@@ -343,6 +381,7 @@ def compare_products(
     return {
         "winner": winner_title,
         "winning_key": winner_key,
+        "decision_state": state,
         "score_difference": (
             round(abs(score_a - score_b), 2)
             if score_a is not None and score_b is not None
@@ -380,6 +419,7 @@ def compare_products(
             "decision_margin": DECISION_MARGIN,
             "priority": priority or "balanced",
             "budget_tolerance": BUDGET_TOLERANCE,
+            "minimum_verified_share": MINIMUM_VERIFIED_SHARE,
             "tie_breakers": [
                 "reliability_adjusted_rating",
                 "requirements_match",
@@ -399,6 +439,7 @@ def compare_products(
         "robustness": robustness,
         "decision": {
             "model": MODEL_NAME,
+            "state": state,
             "rule": rule,
             "reason": reason,
             "close_call": close_call,
@@ -409,6 +450,11 @@ def compare_products(
             "confidence": confidence,
             "budget_applied": budget_applies,
             "violations": {"product_a": violations_a, "product_b": violations_b},
+            "required_fit": {
+                "applied": fit_checked,
+                "product_a": _fit_report(fit_a, violations_a),
+                "product_b": _fit_report(fit_b, violations_b),
+            },
             "evidence_completeness": {
                 "product_a": completeness_a,
                 "product_b": completeness_b,
@@ -502,23 +548,122 @@ def _violations(requirements: Mapping[str, Any], price: float | None, budget: fl
     return found
 
 
-def _feasibility_winner(
-    violations_a: list[str], violations_b: list[str],
-    requirement_a: Mapping[str, Any], requirement_b: Mapping[str, Any],
-    rating_a: float | None, rating_b: float | None,
+def _required_fit(product: Mapping[str, Any], requirement: Mapping[str, Any]) -> dict[str, int] | None:
+    """
+    Counts for the required requirements, or ``None`` when none were stated or
+    the input has no per-requirement counts (analyses saved by older versions).
+    """
+    summary = requirement.get("summary") or {}
+    required = summary.get("required_total")
+    if not isinstance(required, int) or required <= 0:
+        return None
+    met, not_met = int(summary.get("required_met") or 0), int(summary.get("required_not_met") or 0)
+    items = _nested_analysis(product).get("requirement_assessments")
+    uncheckable = sum(
+        1 for item in (items if isinstance(items, list) else [])
+        if isinstance(item, Mapping) and item.get("method") in _UNCHECKABLE
+        and item.get("priority") != "preferred" and item.get("status") not in ("met", "not_met")
+    )
+    return {
+        "required": required,
+        "met": met,
+        "not_met": not_met,
+        "unknown": max(0, required - met - not_met),
+        "checkable": max(0, required - uncheckable),
+        "preferred_met": max(0, int(summary.get("met") or 0) - met),
+    }
+
+
+def _enough_verified(fit: Mapping[str, int]) -> bool:
+    return fit["met"] > 0 and fit["not_met"] == 0 and fit["met"] >= MINIMUM_VERIFIED_SHARE * fit["checkable"]
+
+
+def _fit_report(fit: Mapping[str, int] | None, violations: Sequence[str]) -> dict[str, Any] | None:
+    if fit is None:
+        return None
+    status = (
+        "contradicted" if fit["not_met"]
+        else "unverified" if not fit["met"]
+        else "confirmed" if not fit["unknown"]
+        else "partial"
+    )
+    return {**fit, "status": status, "sufficient": _enough_verified(fit) and not violations}
+
+
+_BROKEN = {"requirement_not_met": "fails a requirement you stated", "over_budget": "is well over your budget"}
+
+
+def _broken_text(violations: Sequence[str]) -> str:
+    return " and ".join(_BROKEN[item] for item in violations)
+
+
+def _fit_sentence(label: str, fit: Mapping[str, int], broken: Sequence[str]) -> str:
+    """One product's standing, in the terms the policy uses."""
+    of = f"{fit['required']} thing{'s' if fit['required'] != 1 else ''} you need"
+    if fit["not_met"]:
+        text = f"The listing for {label} rules out {fit['not_met']} of the {of} and confirms {fit['met']}"
+    elif fit["met"]:
+        text = f"The listing for {label} confirms {fit['met']} of the {of}"
+    elif fit["preferred_met"]:
+        text = f"The listing for {label} only confirms nice-to-haves, and none of the {of}"
+    else:
+        text = f"The listing for {label} confirms none of the {of}"
+    return text + (", but the price is well over your budget." if "over_budget" in broken else ".")
+
+
+def _evidence_gate(
+    fits: tuple[Mapping[str, int], Mapping[str, int]],
+    broken: tuple[list[str], list[str]],
+    ratings: tuple[float | None, float | None],
 ) -> tuple[str, str, str, bool] | None:
-    """The other product wins when exactly one breaks a stated limit."""
-    if bool(violations_a) == bool(violations_b):
+    """The decision when at least one product lacks sufficient fit."""
+    sufficient = [_enough_verified(fit) and not violations for fit, violations in zip(fits, broken)]
+    if all(sufficient):
         return None
-    key, label = ("product_b", "Product B") if violations_a else ("product_a", "Product A")
-    good, bad = (requirement_b, requirement_a) if violations_a else (requirement_a, requirement_b)
-    rating = rating_b if violations_a else rating_a
-    met = [int((item.get("summary") or {}).get("required_met") or 0) for item in (good, bad)]
-    if met[0] < met[1] or (rating is not None and rating < RATING_FLOOR):
+    labels = ("Product A", "Product B")
+    standing = " ".join(_fit_sentence(*item) for item in zip(labels, fits, broken))
+    if any(sufficient):
+        side = 0 if sufficient[0] else 1
+        rating = ratings[side]
+        if rating is None or rating >= RATING_FLOOR:
+            key = ("product_a", "product_b")[side]
+            if broken[1 - side]:
+                return key, "only_feasible_option", (
+                    f"{labels[side]} is the only one that fits: the other product {_broken_text(broken[1 - side])}."
+                ), False
+            return key, "only_supported_option", (
+                f"{labels[side]} is the only one whose listing backs up enough of what you need. {standing}"
+            ), False
+        standing += f" {labels[side]} is also rated below {RATING_FLOOR}, too low to recommend."
+    if all(broken):
+        return "tie", "no_fit", f"Neither product fits. {standing}", False
+    return "tie", "insufficient_evidence", (
+        f"{standing} A lower price or a higher rating can't show that a product does what you need."
+    ), False
+
+
+def _preferences_only_open(requirement: Mapping[str, Any]) -> bool:
+    """Only preferences were stated, and this listing confirms none of them."""
+    summary = requirement.get("summary") or {}
+    return bool(summary.get("preferred_total")) and summary.get("required_total") == 0 and not summary.get("met")
+
+
+def _feasibility_winner(
+    broken: tuple[list[str], list[str]],
+    requirements: tuple[Mapping[str, Any], Mapping[str, Any]],
+    ratings: tuple[float | None, float | None],
+) -> tuple[str, str, str, bool] | None:
+    """Without required requirements to prove, a product that breaks a stated
+    limit loses to one that does not."""
+    if bool(broken[0]) == bool(broken[1]):
         return None
-    broken = " and ".join({"requirement_not_met": "fails a requirement you stated",
-                           "over_budget": "is well over your budget"}[v] for v in violations_a or violations_b)
-    return key, "only_feasible_option", f"{label} is the only one that fits: the other product {broken}.", False
+    side = 1 if broken[0] else 0
+    met = [int((item.get("summary") or {}).get("required_met") or 0) for item in requirements]
+    if met[side] < met[1 - side] or (ratings[side] is not None and ratings[side] < RATING_FLOOR):
+        return None
+    return ("product_a", "product_b")[side], "only_feasible_option", (
+        f"{('Product A', 'Product B')[side]} is the only one that fits: the other product {_broken_text(broken[1 - side])}."
+    ), False
 
 
 def _quality(rating: float) -> float:
@@ -1201,8 +1346,26 @@ def _data_warnings(
     requirement_b: dict[str, Any],
     close_call: bool,
     coverage: float,
+    state: str,
+    winner_fit: Mapping[str, int] | None,
+    preferences_open: Sequence[bool],
+    winner_key: str,
 ) -> list[str]:
     warnings: list[str] = []
+    if winner_fit and winner_fit["unknown"]:
+        count = winner_fit["unknown"]
+        warnings.append(
+            f"The listing for {'Product A' if winner_key == 'product_a' else 'Product B'} does not settle {count} of the "
+            f"{winner_fit['required']} things you need. Check {'it' if count == 1 else 'them'} before you buy."
+        )
+    if state == "winner" and preferences_open[0 if winner_key == "product_a" else 1]:
+        warnings.append(
+            f"{'Product A' if winner_key == 'product_a' else 'Product B'} wins on price and rating. "
+            "Its listing confirms none of the things you would like."
+        )
+    assessed = [bool((item.get("summary") or {}).get("total")) for item in (requirement_a, requirement_b)]
+    if assessed[0] != assessed[1]:
+        warnings.append("Your requirements were only checked for one of the products, so they did not decide the result.")
     if not prices_comparable:
         warnings.append(
             "Price and value could not be compared because both prices in a "
@@ -1330,6 +1493,8 @@ __all__ = [
     "DECISION_MARGIN",
     "LOW_REVIEW_COUNT",
     "MAX_LABEL_LENGTH",
+    "DECISION_STATES",
+    "MINIMUM_VERIFIED_SHARE",
     "MODEL_NAME",
     "SCORE_TIE_TOLERANCE",
     "compare_products",
