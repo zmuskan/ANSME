@@ -14,10 +14,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from itertools import combinations
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
+
+os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 from app.api import analyze as api
 from app.schemas.analyze import CompareRequest
@@ -27,8 +30,8 @@ from app.services.product_extractor import _parse_product_page
 EXAMPLES = Path(__file__).parent / "examples"
 OUTPUT = Path(__file__).parents[2] / "frontend" / "src" / "data" / "sample-decision.json"
 REQUEST = {
-    "budget": 90.0,
-    "budget_currency": "USD",
+    "budget": 7500.0,
+    "budget_currency": "INR",
     "requirements": "At least 800 lumens, dimmable, desk clamp, cable at least 1.5 m, flicker-free",
 }
 NEEDS = REQUEST["requirements"].split(", ")

@@ -1,7 +1,7 @@
 {
   "request": {
-    "budget": 90.0,
-    "budget_currency": "USD",
+    "budget": 7500.0,
+    "budget_currency": "INR",
     "requirements": "At least 800 lumens, dimmable, desk clamp, cable at least 1.5 m, flicker-free"
   },
   "products": [
@@ -44,9 +44,9 @@
       },
       "title": "Marlo Studio Lamp",
       "brand": "Marlo",
-      "price": 64.0,
-      "price_raw": "64.0",
-      "price_currency": "USD",
+      "price": 5499.0,
+      "price_raw": "5499.0",
+      "price_currency": "INR",
       "rating": 4.8,
       "review_count": 1240,
       "image_url": null,
@@ -202,15 +202,15 @@
       "price_history": {
         "history": [
           {
-            "price": 64.0,
-            "price_raw": "64.0",
-            "price_currency": "USD",
+            "price": 5499.0,
+            "price_raw": "5499.0",
+            "price_currency": "INR",
             "captured_at": null
           }
         ],
-        "lowest_seen": 64.0,
-        "highest_seen": 64.0,
-        "common_currency": "USD"
+        "lowest_seen": 5499.0,
+        "highest_seen": 5499.0,
+        "common_currency": "INR"
       }
     },
     {
@@ -252,9 +252,9 @@
       },
       "title": "Pell Clamp Lamp",
       "brand": "Pell",
-      "price": 79.0,
-      "price_raw": "79.0",
-      "price_currency": "USD",
+      "price": 6799.0,
+      "price_raw": "6799.0",
+      "price_currency": "INR",
       "rating": 4.5,
       "review_count": 386,
       "image_url": null,
@@ -415,21 +415,22 @@
       "price_history": {
         "history": [
           {
-            "price": 79.0,
-            "price_raw": "79.0",
-            "price_currency": "USD",
+            "price": 6799.0,
+            "price_raw": "6799.0",
+            "price_currency": "INR",
             "captured_at": null
           }
         ],
-        "lowest_seen": 79.0,
-        "highest_seen": 79.0,
-        "common_currency": "USD"
+        "lowest_seen": 6799.0,
+        "highest_seen": 6799.0,
+        "common_currency": "INR"
       }
     }
   ],
   "comparison": {
     "winner": "Pell Clamp Lamp",
     "winning_key": "product_b",
+    "decision_state": "winner",
     "score_difference": 1.6,
     "dimension_winners": {
       "overall_winner": "Pell Clamp Lamp",
@@ -442,7 +443,7 @@
       "review_sentiment_winner": "N/A"
     },
     "comparison": {
-      "price": "Marlo Studio Lamp is cheaper by $15 (19.0% less than Pell Clamp Lamp).",
+      "price": "Marlo Studio Lamp is cheaper by ₹1,300 (19.1% less than Pell Clamp Lamp).",
       "rating": "Marlo Studio Lamp has the higher published rating.",
       "overall": "Pell Clamp Lamp has the higher overall score (9.5 vs 7.9). Existing verdicts: Marlo Studio Lamp — CONSIDER; Pell Clamp Lamp — WORTH IT.",
       "requirements": "Pell Clamp Lamp has the higher assessed requirement match.",
@@ -451,19 +452,19 @@
     },
     "strengths_and_weaknesses": {
       "product_a": {
-        "strengths": ["Lower price (64 vs 79)", "Higher published rating (4.8 vs 4.5)"],
+        "strengths": ["Lower price (5,499 vs 6,799)", "Higher published rating (4.8 vs 4.5)"],
         "weaknesses": ["Weaker requirements match (75%)"]
       },
       "product_b": {
         "strengths": ["Better requirements match (100%)"],
-        "weaknesses": ["Higher price (79 vs 64)", "Lower published rating (4.5 vs 4.8)"]
+        "weaknesses": ["Higher price (6,799 vs 5,499)", "Lower published rating (4.5 vs 4.8)"]
       }
     },
     "evidence": {
       "product_a": {
         "title": "Marlo Studio Lamp",
-        "price": 64.0,
-        "price_currency": "USD",
+        "price": 5499.0,
+        "price_currency": "INR",
         "rating": 4.8,
         "overall_score": 7.9,
         "requirements_match": {
@@ -507,8 +508,8 @@
       },
       "product_b": {
         "title": "Pell Clamp Lamp",
-        "price": 79.0,
-        "price_currency": "USD",
+        "price": 6799.0,
+        "price_currency": "INR",
         "rating": 4.5,
         "overall_score": 9.5,
         "requirements_match": {
@@ -564,6 +565,7 @@
       "decision_margin": 0.03,
       "priority": "balanced",
       "budget_tolerance": 0.1,
+      "minimum_verified_share": 0.5,
       "tie_breakers": [
         "reliability_adjusted_rating",
         "requirements_match",
@@ -682,7 +684,7 @@
       {
         "kind": "price",
         "favours": "product_a",
-        "text": "Marlo Studio Lamp costs $15 less (19%)."
+        "text": "Marlo Studio Lamp costs ₹1,300 less (19%)."
       },
       {
         "kind": "rating",
@@ -709,19 +711,20 @@
     },
     "decision": {
       "model": "weighted_multi_factor_v2",
+      "state": "winner",
       "rule": "only_feasible_option",
       "reason": "Product B is the only one that fits: the other product fails a requirement you stated.",
       "close_call": false,
       "composite_scores": {
         "product_a": 0.8823,
-        "product_b": 0.8552
+        "product_b": 0.855
       },
-      "margin": 0.0271,
+      "margin": 0.0273,
       "dimension_scores": {
         "value": {
           "status": "compared",
           "product_a": 1.0,
-          "product_b": 0.9051,
+          "product_b": 0.9044,
           "weight": 0.3,
           "profile_weight": 0.3,
           "note": "Relative price and fit to the stated budget."
@@ -754,12 +757,35 @@
       "weight_coverage": 0.9,
       "confidence": {
         "score": 0.88,
-        "label": "high"
+        "label": "medium"
       },
       "budget_applied": true,
       "violations": {
         "product_a": ["requirement_not_met"],
         "product_b": []
+      },
+      "required_fit": {
+        "applied": true,
+        "product_a": {
+          "required": 5,
+          "met": 3,
+          "not_met": 1,
+          "unknown": 1,
+          "checkable": 5,
+          "preferred_met": 0,
+          "status": "contradicted",
+          "sufficient": false
+        },
+        "product_b": {
+          "required": 5,
+          "met": 4,
+          "not_met": 0,
+          "unknown": 1,
+          "checkable": 5,
+          "preferred_met": 0,
+          "status": "partial",
+          "sufficient": true
+        }
       },
       "evidence_completeness": {
         "product_a": {
@@ -792,14 +818,15 @@
         }
       },
       "warnings": [
+        "The listing for Product B does not settle 1 of the 5 things you need. Check it before you buy.",
         "Comparable customer-review sentiment is unavailable.",
         "Lexical requirement matches indicate text coverage, not verified specification compliance."
       ],
       "price_comparable": true,
-      "currency_a": "USD",
-      "currency_b": "USD",
-      "price_difference": 15.0,
-      "price_difference_percent_of_higher": 18.99,
+      "currency_a": "INR",
+      "currency_b": "INR",
+      "price_difference": 1300.0,
+      "price_difference_percent_of_higher": 19.12,
       "requirements_match": {
         "product_a": {
           "score": 0.75,
