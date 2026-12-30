@@ -1,8 +1,8 @@
 {
   "request": {
-    "budget": 150.0,
+    "budget": 90.0,
     "budget_currency": "USD",
-    "requirements": "At least 30 hours of battery, under 300 g, USB-C, comfortable for long flights, ideally foldable"
+    "requirements": "At least 800 lumens, dimmable, desk clamp, cable at least 1.5 m, flicker-free"
   },
   "products": [
     {
@@ -37,123 +37,121 @@
       },
       "data_conflicts": [],
       "specifications": {
-        "Weight": "245 g",
-        "Bluetooth": "5.3",
-        "Driver size": "40 mm"
+        "Light output": "470 lm",
+        "Cable length": "1.8 m",
+        "Mounting": "Desk clamp",
+        "Material": "Enamelled steel"
       },
-      "title": "Aurel H2 Wireless Headphones",
-      "brand": "Aurel",
-      "price": 129.0,
-      "price_raw": "129.0",
+      "title": "Marlo Studio Lamp",
+      "brand": "Marlo",
+      "price": 64.0,
+      "price_raw": "64.0",
       "price_currency": "USD",
-      "rating": 4.6,
-      "review_count": 812,
+      "rating": 4.8,
+      "review_count": 1240,
       "image_url": null,
-      "description": "Over-ear wireless headphones. 38 hours of battery life. USB-C charging.",
+      "description": "Studio-grade brightness for serious work. Dimmable in five steps. Kind to tired eyes.",
       "schema_product_found": true,
       "is_blocked_page": false,
       "status": "success",
-      "url": "https://sample.ansme.invalid/aurel-h2",
-      "overall_score": 9.6,
-      "verdict": "WORTH IT",
+      "url": "https://sample.ansme.invalid/marlo-lamp",
+      "overall_score": 7.9,
+      "verdict": "CONSIDER",
       "metrics": {
         "value_score": 10.0,
-        "rating_score": 9.1,
+        "rating_score": 9.6,
         "confidence_score": 10.0
       },
       "missing_inputs": [],
-      "decision_gates": [],
-      "score_before_gates": 9.6,
+      "decision_gates": [
+        {
+          "code": "requirement_not_met",
+          "max_score": 7.9,
+          "reason": "The listing rules out 1 of your must-haves."
+        }
+      ],
+      "score_before_gates": 9.8,
       "budget_status": "applied",
       "analysis": {
         "requirement_method": "lexical",
         "requirement_assessments": [
           {
-            "requirement": "at least 30 hours of battery",
+            "requirement": "at least 800 lumens",
             "method": "numeric",
-            "status": "met",
-            "sources": [
-              "description"
-            ],
-            "evidence": [
-              {
-                "source": "description",
-                "text": "38 hours of battery life."
-              }
-            ]
-          },
-          {
-            "requirement": "under 300 g",
-            "method": "numeric",
-            "status": "met",
-            "sources": [
-              "specifications"
-            ],
+            "status": "not_met",
+            "sources": ["specifications"],
             "evidence": [
               {
                 "source": "specifications",
-                "text": "Weight: 245 g"
+                "text": "Light output: 470 lm"
               }
             ]
           },
           {
-            "requirement": "usb-c",
-            "method": "phrase",
+            "requirement": "dimmable",
+            "method": "keyword",
             "status": "met",
-            "sources": [
-              "description"
-            ],
+            "sources": ["description"],
             "evidence": [
               {
                 "source": "description",
-                "text": "USB-C charging."
+                "text": "Dimmable in five steps."
               }
             ]
           },
           {
-            "requirement": "comfortable for long flights",
+            "requirement": "desk clamp",
             "method": "phrase",
-            "status": "unknown",
-            "sources": [],
-            "evidence": [],
-            "closest_text": "Memory foam ear cushions for long sessions."
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Mounting: Desk clamp"
+              }
+            ]
           },
           {
-            "requirement": "foldable",
-            "method": "phrase",
+            "requirement": "cable at least 1.5 m",
+            "method": "numeric",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Cable length: 1.8 m"
+              }
+            ]
+          },
+          {
+            "requirement": "no flicker",
+            "method": "keyword",
             "status": "unknown",
             "sources": [],
             "evidence": [],
-            "priority": "preferred"
+            "polarity": "avoid"
           }
         ],
         "requirement_summary": {
           "status": "assessed",
           "total": 5,
           "met": 3,
-          "not_met": 0,
-          "unverified": 2,
-          "evaluated": 3,
-          "required_total": 4,
+          "not_met": 1,
+          "unverified": 1,
+          "evaluated": 4,
+          "required_total": 5,
           "required_met": 3,
-          "required_not_met": 0,
-          "preferred_total": 1,
-          "score": 10.0,
+          "required_not_met": 1,
+          "preferred_total": 0,
+          "score": 7.5,
           "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
         },
-        "requirement_match": 10.0,
+        "requirement_match": 7.5,
         "requirements_assessed": true,
-        "matched_requirements": [
-          "at least 30 hours of battery",
-          "under 300 g",
-          "usb-c"
-        ],
-        "unmatched_requirements": [
-          "comfortable for long flights",
-          "foldable"
-        ],
+        "matched_requirements": ["dimmable", "desk clamp", "cable at least 1.5 m"],
+        "unmatched_requirements": ["at least 800 lumens", "no flicker"],
         "rating_assessment": {
-          "rating": 4.6,
+          "rating": 4.8,
           "scale": 5,
           "tier": "high"
         },
@@ -162,19 +160,17 @@
           "score": null,
           "reason": "Review text is not collected, so review sentiment is not assessed. Star ratings are reported separately and are not treated as sentiment."
         },
-        "pros": [
-          "Listing mentions battery features"
-        ],
+        "pros": [],
         "cons": [],
         "risk_flags": [],
-        "explanation": "This product appears suitable for users prioritizing at least 30 hours of battery, under 300 g and usb-c. The listing does not clearly confirm comfortable for long flights and foldable, so these were not counted for or against it. It has a strong published rating of 4.6/5. Review text was not analysed. The listing highlights battery."
+        "explanation": "This product appears suitable for users prioritizing dimmable, desk clamp and cable at least 1.5 m. The listing states details that do not meet at least 800 lumens. The listing does not clearly confirm no flicker, so these were not counted for or against it. It has a strong published rating of 4.8/5. Review text was not analysed. The verdict is limited: The listing rules out 1 of your must-haves."
       },
       "sources_analyzed": 1,
-      "category": "Electronics",
+      "category": "Home",
       "score_breakdown": {
-        "Value contribution": 4.5,
-        "Rating contribution": 4.09,
-        "Confidence contribution": 1.0
+        "Value contribution": 3.62,
+        "Rating contribution": 3.48,
+        "Confidence contribution": 0.8
       },
       "evidence_completeness": {
         "score": 0.95,
@@ -188,9 +184,7 @@
           "brand",
           "specifications"
         ],
-        "missing": [
-          "image"
-        ]
+        "missing": ["image"]
       },
       "decision_confidence": {
         "level": "high",
@@ -199,42 +193,23 @@
       "checks_before_buying": [
         {
           "topic": "requirement",
-          "text": "Ask the seller about “comfortable for long flights”. The listing does not settle it."
-        },
-        {
-          "topic": "requirement",
-          "text": "Ask the seller about “foldable”. The listing does not settle it."
+          "text": "Ask the seller about “no flicker”. The listing does not settle it."
         }
       ],
-      "scenarios": [
-        {
-          "change": "The unverified requirement turns out not to be met",
-          "verdict": "CONSIDER",
-          "overall_score": 7.9
-        }
-      ],
-      "evidence": [
-        {
-          "title": "Aurel H2 Wireless Headphones",
-          "url": "https://sample.ansme.invalid/aurel-h2",
-          "source": "Strength",
-          "score": 9.6,
-          "snippet": "Listing mentions battery features",
-          "quality_score": 95.0
-        }
-      ],
+      "scenarios": [],
+      "evidence": [],
       "processing_time_ms": null,
       "price_history": {
         "history": [
           {
-            "price": 129.0,
-            "price_raw": "129.0",
+            "price": 64.0,
+            "price_raw": "64.0",
             "price_currency": "USD",
             "captured_at": null
           }
         ],
-        "lowest_seen": 129.0,
-        "highest_seen": 129.0,
+        "lowest_seen": 64.0,
+        "highest_seen": 64.0,
         "common_currency": "USD"
       }
     },
@@ -270,140 +245,120 @@
       },
       "data_conflicts": [],
       "specifications": {
-        "Weight": "268 g",
-        "Bluetooth": "5.2",
-        "Driver size": "40 mm"
+        "Light output": "900 lm",
+        "Cable length": "2 m",
+        "Mounting": "Desk clamp",
+        "Material": "Painted aluminium"
       },
-      "title": "Nord Studio Headphones",
-      "brand": "Nord",
-      "price": 99.0,
-      "price_raw": "99.0",
+      "title": "Pell Clamp Lamp",
+      "brand": "Pell",
+      "price": 79.0,
+      "price_raw": "79.0",
       "price_currency": "USD",
-      "rating": 4.9,
-      "review_count": 6,
+      "rating": 4.5,
+      "review_count": 386,
       "image_url": null,
-      "description": "Foldable over-ear wireless headphones. 22 hours of battery life. USB-C charging.",
+      "description": "Clamp-on desk lamp with a sprung arm. Dimmable with the dial on the shade.",
       "schema_product_found": true,
       "is_blocked_page": false,
       "status": "success",
-      "url": "https://sample.ansme.invalid/nord-studio",
-      "overall_score": 7.9,
-      "verdict": "CONSIDER",
+      "url": "https://sample.ansme.invalid/pell-lamp",
+      "overall_score": 9.5,
+      "verdict": "WORTH IT",
       "metrics": {
         "value_score": 10.0,
-        "rating_score": 7.6,
+        "rating_score": 8.9,
         "confidence_score": 10.0
       },
       "missing_inputs": [],
-      "decision_gates": [
-        {
-          "code": "requirement_not_met",
-          "max_score": 7.9,
-          "reason": "The listing rules out 1 of your must-haves."
-        },
-        {
-          "code": "few_reviews",
-          "max_score": 7.9,
-          "reason": "The rating rests on only 6 reviews."
-        }
-      ],
-      "score_before_gates": 8.9,
+      "decision_gates": [],
+      "score_before_gates": 9.5,
       "budget_status": "applied",
       "analysis": {
         "requirement_method": "lexical",
         "requirement_assessments": [
           {
-            "requirement": "at least 30 hours of battery",
-            "method": "numeric",
-            "status": "not_met",
-            "sources": [
-              "description"
-            ],
-            "evidence": [
-              {
-                "source": "description",
-                "text": "22 hours of battery life."
-              }
-            ]
-          },
-          {
-            "requirement": "under 300 g",
+            "requirement": "at least 800 lumens",
             "method": "numeric",
             "status": "met",
-            "sources": [
-              "specifications"
-            ],
+            "sources": ["specifications"],
             "evidence": [
               {
                 "source": "specifications",
-                "text": "Weight: 268 g"
+                "text": "Light output: 900 lm"
               }
             ]
           },
           {
-            "requirement": "usb-c",
-            "method": "phrase",
+            "requirement": "dimmable",
+            "method": "keyword",
             "status": "met",
-            "sources": [
-              "description"
-            ],
+            "sources": ["description"],
             "evidence": [
               {
                 "source": "description",
-                "text": "USB-C charging."
+                "text": "Dimmable with the dial on the shade."
               }
             ]
           },
           {
-            "requirement": "comfortable for long flights",
+            "requirement": "desk clamp",
             "method": "phrase",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Mounting: Desk clamp"
+              }
+            ]
+          },
+          {
+            "requirement": "cable at least 1.5 m",
+            "method": "numeric",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Cable length: 2 m"
+              }
+            ]
+          },
+          {
+            "requirement": "no flicker",
+            "method": "keyword",
             "status": "unknown",
             "sources": [],
-            "evidence": []
-          },
-          {
-            "requirement": "foldable",
-            "method": "phrase",
-            "status": "met",
-            "sources": [
-              "description"
-            ],
-            "evidence": [
-              {
-                "source": "description",
-                "text": "Foldable over-ear wireless headphones."
-              }
-            ],
-            "priority": "preferred"
+            "evidence": [],
+            "polarity": "avoid"
           }
         ],
         "requirement_summary": {
           "status": "assessed",
           "total": 5,
-          "met": 3,
-          "not_met": 1,
+          "met": 4,
+          "not_met": 0,
           "unverified": 1,
           "evaluated": 4,
-          "required_total": 4,
-          "required_met": 2,
-          "required_not_met": 1,
-          "preferred_total": 1,
-          "score": 7.1,
+          "required_total": 5,
+          "required_met": 4,
+          "required_not_met": 0,
+          "preferred_total": 0,
+          "score": 10.0,
           "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
         },
-        "requirement_match": 7.1,
+        "requirement_match": 10.0,
         "requirements_assessed": true,
         "matched_requirements": [
-          "under 300 g",
-          "usb-c",
-          "foldable"
+          "at least 800 lumens",
+          "dimmable",
+          "desk clamp",
+          "cable at least 1.5 m"
         ],
-        "unmatched_requirements": [
-          "at least 30 hours of battery",
-          "comfortable for long flights"
-        ],
+        "unmatched_requirements": ["no flicker"],
         "rating_assessment": {
-          "rating": 4.9,
+          "rating": 4.5,
           "scale": 5,
           "tier": "high"
         },
@@ -412,19 +367,17 @@
           "score": null,
           "reason": "Review text is not collected, so review sentiment is not assessed. Star ratings are reported separately and are not treated as sentiment."
         },
-        "pros": [
-          "Listing mentions battery features"
-        ],
+        "pros": [],
         "cons": [],
         "risk_flags": [],
-        "explanation": "This product appears suitable for users prioritizing under 300 g, usb-c and foldable. The listing states details that do not meet at least 30 hours of battery. The listing does not clearly confirm comfortable for long flights, so these were not counted for or against it. It has a strong published rating of 4.9/5. Review text was not analysed. The listing highlights battery. The verdict is limited: The listing rules out 1 of your must-haves. The rating rests on only 6 reviews."
+        "explanation": "This product appears suitable for users prioritizing at least 800 lumens, dimmable, desk clamp and cable at least 1.5 m. The listing does not clearly confirm no flicker, so these were not counted for or against it. It has a strong published rating of 4.5/5. Review text was not analysed."
       },
       "sources_analyzed": 1,
-      "category": "Electronics",
+      "category": "Home",
       "score_breakdown": {
-        "Value contribution": 3.99,
-        "Rating contribution": 3.03,
-        "Confidence contribution": 0.89
+        "Value contribution": 4.5,
+        "Rating contribution": 4.0,
+        "Confidence contribution": 1.0
       },
       "evidence_completeness": {
         "score": 0.95,
@@ -438,157 +391,83 @@
           "brand",
           "specifications"
         ],
-        "missing": [
-          "image"
-        ]
+        "missing": ["image"]
       },
       "decision_confidence": {
-        "level": "medium",
-        "reasons": [
-          "The rating rests on only 6 reviews."
-        ]
+        "level": "high",
+        "reasons": []
       },
       "checks_before_buying": [
         {
-          "topic": "rating",
-          "text": "Look for more reviews. This rating rests on very few."
-        },
-        {
           "topic": "requirement",
-          "text": "Ask the seller about “comfortable for long flights”. The listing does not settle it."
+          "text": "Ask the seller about “no flicker”. The listing does not settle it."
         }
       ],
       "scenarios": [
         {
           "change": "The unverified requirement turns out not to be met",
-          "verdict": "SKIP",
-          "overall_score": 5.9
+          "verdict": "CONSIDER",
+          "overall_score": 7.9
         }
       ],
-      "evidence": [
-        {
-          "title": "Nord Studio Headphones",
-          "url": "https://sample.ansme.invalid/nord-studio",
-          "source": "Strength",
-          "score": 7.9,
-          "snippet": "Listing mentions battery features",
-          "quality_score": 95.0
-        }
-      ],
+      "evidence": [],
       "processing_time_ms": null,
       "price_history": {
         "history": [
           {
-            "price": 99.0,
-            "price_raw": "99.0",
+            "price": 79.0,
+            "price_raw": "79.0",
             "price_currency": "USD",
             "captured_at": null
           }
         ],
-        "lowest_seen": 99.0,
-        "highest_seen": 99.0,
+        "lowest_seen": 79.0,
+        "highest_seen": 79.0,
         "common_currency": "USD"
       }
     }
   ],
   "comparison": {
-    "winner": "Aurel H2 Wireless Headphones",
-    "winning_key": "product_a",
-    "score_difference": 1.7,
+    "winner": "Pell Clamp Lamp",
+    "winning_key": "product_b",
+    "score_difference": 1.6,
     "dimension_winners": {
-      "overall_winner": "Aurel H2 Wireless Headphones",
-      "rating_winner": "Nord Studio Headphones",
-      "price_winner": "Nord Studio Headphones",
-      "value_winner": "Nord Studio Headphones",
-      "quality_winner": "Aurel H2 Wireless Headphones",
-      "requirements_winner": "Aurel H2 Wireless Headphones",
+      "overall_winner": "Pell Clamp Lamp",
+      "rating_winner": "Marlo Studio Lamp",
+      "price_winner": "Marlo Studio Lamp",
+      "value_winner": "Marlo Studio Lamp",
+      "quality_winner": "Marlo Studio Lamp",
+      "requirements_winner": "Pell Clamp Lamp",
       "review_availability_winner": "tie",
       "review_sentiment_winner": "N/A"
     },
     "comparison": {
-      "price": "Nord Studio Headphones is cheaper by $30 (23.3% less than Aurel H2 Wireless Headphones).",
-      "rating": "Nord Studio Headphones has the higher published rating.",
-      "overall": "Aurel H2 Wireless Headphones has the higher overall score (9.6 vs 7.9). Existing verdicts: Aurel H2 Wireless Headphones — WORTH IT; Nord Studio Headphones — CONSIDER.",
-      "requirements": "Aurel H2 Wireless Headphones has the higher assessed requirement match.",
-      "reviews": "Both products have reviews. Reported counts: 812 and 6.",
+      "price": "Marlo Studio Lamp is cheaper by $15 (19.0% less than Pell Clamp Lamp).",
+      "rating": "Marlo Studio Lamp has the higher published rating.",
+      "overall": "Pell Clamp Lamp has the higher overall score (9.5 vs 7.9). Existing verdicts: Marlo Studio Lamp — CONSIDER; Pell Clamp Lamp — WORTH IT.",
+      "requirements": "Pell Clamp Lamp has the higher assessed requirement match.",
+      "reviews": "Both products have reviews. Reported counts: 1240 and 386.",
       "review_sentiment": "Comparable review sentiment is unavailable. Published star ratings are not treated as sentiment."
     },
     "strengths_and_weaknesses": {
       "product_a": {
-        "strengths": [
-          "Better requirements match (100%)"
-        ],
-        "weaknesses": [
-          "Higher price (129 vs 99)",
-          "Lower published rating (4.6 vs 4.9)"
-        ]
+        "strengths": ["Lower price (64 vs 79)", "Higher published rating (4.8 vs 4.5)"],
+        "weaknesses": ["Weaker requirements match (75%)"]
       },
       "product_b": {
-        "strengths": [
-          "Lower price (99 vs 129)",
-          "Higher published rating (4.9 vs 4.6)"
-        ],
-        "weaknesses": [
-          "Weaker requirements match (71%)"
-        ]
+        "strengths": ["Better requirements match (100%)"],
+        "weaknesses": ["Higher price (79 vs 64)", "Lower published rating (4.5 vs 4.8)"]
       }
     },
     "evidence": {
       "product_a": {
-        "title": "Aurel H2 Wireless Headphones",
-        "price": 129.0,
+        "title": "Marlo Studio Lamp",
+        "price": 64.0,
         "price_currency": "USD",
-        "rating": 4.6,
-        "overall_score": 9.6,
-        "requirements_match": {
-          "score": 1.0,
-          "summary": {
-            "status": "assessed",
-            "total": 5,
-            "met": 3,
-            "not_met": 0,
-            "unverified": 2,
-            "evaluated": 3,
-            "required_total": 4,
-            "required_met": 3,
-            "required_not_met": 0,
-            "preferred_total": 1,
-            "score": 10.0,
-            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
-          },
-          "method": "analysis_engine_lexical",
-          "matched": 3,
-          "total": 3
-        },
-        "review_count": 812,
-        "has_reviews": true,
-        "positive_review_ratio": null,
-        "evidence_completeness": {
-          "score": 0.95,
-          "known": [
-            "title",
-            "price",
-            "price_currency",
-            "rating",
-            "review_count",
-            "description",
-            "brand",
-            "specifications"
-          ],
-          "missing": [
-            "image"
-          ]
-        },
-        "verdict": "WORTH IT"
-      },
-      "product_b": {
-        "title": "Nord Studio Headphones",
-        "price": 99.0,
-        "price_currency": "USD",
-        "rating": 4.9,
+        "rating": 4.8,
         "overall_score": 7.9,
         "requirements_match": {
-          "score": 0.71,
+          "score": 0.75,
           "summary": {
             "status": "assessed",
             "total": 5,
@@ -596,18 +475,18 @@
             "not_met": 1,
             "unverified": 1,
             "evaluated": 4,
-            "required_total": 4,
-            "required_met": 2,
+            "required_total": 5,
+            "required_met": 3,
             "required_not_met": 1,
-            "preferred_total": 1,
-            "score": 7.1,
+            "preferred_total": 0,
+            "score": 7.5,
             "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
           },
           "method": "analysis_engine_lexical",
           "matched": 3,
           "total": 4
         },
-        "review_count": 6,
+        "review_count": 1240,
         "has_reviews": true,
         "positive_review_ratio": null,
         "evidence_completeness": {
@@ -622,26 +501,64 @@
             "brand",
             "specifications"
           ],
-          "missing": [
-            "image"
-          ]
+          "missing": ["image"]
         },
         "verdict": "CONSIDER"
+      },
+      "product_b": {
+        "title": "Pell Clamp Lamp",
+        "price": 79.0,
+        "price_currency": "USD",
+        "rating": 4.5,
+        "overall_score": 9.5,
+        "requirements_match": {
+          "score": 1.0,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 4,
+            "not_met": 0,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 5,
+            "required_met": 4,
+            "required_not_met": 0,
+            "preferred_total": 0,
+            "score": 10.0,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 4,
+          "total": 4
+        },
+        "review_count": 386,
+        "has_reviews": true,
+        "positive_review_ratio": null,
+        "evidence_completeness": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": ["image"]
+        },
+        "verdict": "WORTH IT"
       }
     },
     "decision_policy": {
       "model": "weighted_multi_factor_v2",
-      "dimensions": [
-        "value",
-        "quality",
-        "requirements",
-        "review_sentiment"
-      ],
-      "category_profile": "Electronics",
+      "dimensions": ["value", "quality", "requirements", "review_sentiment"],
+      "category_profile": "Home",
       "weights": {
-        "value": 0.25,
-        "quality": 0.3,
-        "requirements": 0.35,
+        "value": 0.3,
+        "quality": 0.35,
+        "requirements": 0.25,
         "review_sentiment": 0.1
       },
       "decision_margin": 0.03,
@@ -656,37 +573,14 @@
     },
     "requirement_matrix": [
       {
-        "requirement": "at least 30 hours of battery",
+        "requirement": "at least 800 lumens",
         "priority": "required",
         "product_a": {
-          "status": "met",
-          "evidence": [
-            {
-              "source": "description",
-              "text": "38 hours of battery life."
-            }
-          ]
-        },
-        "product_b": {
           "status": "not_met",
           "evidence": [
             {
-              "source": "description",
-              "text": "22 hours of battery life."
-            }
-          ]
-        },
-        "advantage": "product_a"
-      },
-      {
-        "requirement": "under 300 g",
-        "priority": "required",
-        "product_a": {
-          "status": "met",
-          "evidence": [
-            {
               "source": "specifications",
-              "text": "Weight: 245 g"
+              "text": "Light output: 470 lm"
             }
           ]
         },
@@ -695,87 +589,110 @@
           "evidence": [
             {
               "source": "specifications",
-              "text": "Weight: 268 g"
-            }
-          ]
-        },
-        "advantage": null
-      },
-      {
-        "requirement": "usb-c",
-        "priority": "required",
-        "product_a": {
-          "status": "met",
-          "evidence": [
-            {
-              "source": "description",
-              "text": "USB-C charging."
-            }
-          ]
-        },
-        "product_b": {
-          "status": "met",
-          "evidence": [
-            {
-              "source": "description",
-              "text": "USB-C charging."
-            }
-          ]
-        },
-        "advantage": null
-      },
-      {
-        "requirement": "comfortable for long flights",
-        "priority": "required",
-        "product_a": {
-          "status": "unknown",
-          "evidence": []
-        },
-        "product_b": {
-          "status": "unknown",
-          "evidence": []
-        },
-        "advantage": null
-      },
-      {
-        "requirement": "foldable",
-        "priority": "preferred",
-        "product_a": {
-          "status": "unknown",
-          "evidence": []
-        },
-        "product_b": {
-          "status": "met",
-          "evidence": [
-            {
-              "source": "description",
-              "text": "Foldable over-ear wireless headphones."
+              "text": "Light output: 900 lm"
             }
           ]
         },
         "advantage": "product_b"
+      },
+      {
+        "requirement": "dimmable",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "Dimmable in five steps."
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "Dimmable with the dial on the shade."
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "desk clamp",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Mounting: Desk clamp"
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Mounting: Desk clamp"
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "cable at least 1.5 m",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Cable length: 1.8 m"
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Cable length: 2 m"
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "no flicker",
+        "priority": "required",
+        "product_a": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "product_b": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "advantage": null
       }
     ],
     "trade_offs": [
       {
         "kind": "price",
-        "favours": "product_b",
-        "text": "Nord Studio Headphones costs $30 less (23%)."
+        "favours": "product_a",
+        "text": "Marlo Studio Lamp costs $15 less (19%)."
       },
       {
         "kind": "rating",
         "favours": "product_a",
-        "text": "Aurel H2 Wireless Headphones is rated 0.8 stars higher, allowing for review counts."
-      },
-      {
-        "kind": "requirement",
-        "favours": "product_a",
-        "text": "Aurel H2 Wireless Headphones meets “at least 30 hours of battery”; the other listing rules it out."
+        "text": "Marlo Studio Lamp is rated 0.3 stars higher, allowing for review counts."
       },
       {
         "kind": "requirement",
         "favours": "product_b",
-        "text": "Nord Studio Headphones meets “foldable”; the other listing does not say."
+        "text": "Pell Clamp Lamp meets “at least 800 lumens”; the other listing rules it out."
       }
     ],
     "robustness": {
@@ -784,45 +701,45 @@
       "variations_tested": 9,
       "changes_winner": [],
       "winner_by_priority": {
-        "value": "product_a",
-        "quality": "product_a",
-        "requirements": "product_a"
+        "value": "product_b",
+        "quality": "product_b",
+        "requirements": "product_b"
       },
       "price_to_change": null
     },
     "decision": {
       "model": "weighted_multi_factor_v2",
       "rule": "only_feasible_option",
-      "reason": "Product A is the only one that fits: the other product fails a requirement you stated.",
+      "reason": "Product B is the only one that fits: the other product fails a requirement you stated.",
       "close_call": false,
       "composite_scores": {
-        "product_a": 0.8331,
-        "product_b": 0.7264
+        "product_a": 0.8823,
+        "product_b": 0.8552
       },
-      "margin": 0.1067,
+      "margin": 0.0271,
       "dimension_scores": {
         "value": {
           "status": "compared",
-          "product_a": 0.8837,
-          "product_b": 1.0,
-          "weight": 0.25,
-          "profile_weight": 0.25,
+          "product_a": 1.0,
+          "product_b": 0.9051,
+          "weight": 0.3,
+          "profile_weight": 0.3,
           "note": "Relative price and fit to the stated budget."
         },
         "quality": {
           "status": "compared",
-          "product_a": 0.8296,
-          "product_b": 0.5292,
-          "weight": 0.3,
-          "profile_weight": 0.3,
+          "product_a": 0.9116,
+          "product_b": 0.7804,
+          "weight": 0.35,
+          "profile_weight": 0.35,
           "note": "Reliability-adjusted rating (both review counts known)."
         },
         "requirements": {
           "status": "compared",
-          "product_a": 0.8,
-          "product_b": 0.7,
-          "weight": 0.35,
-          "profile_weight": 0.35,
+          "product_a": 0.7,
+          "product_b": 0.9,
+          "weight": 0.25,
+          "profile_weight": 0.25,
           "note": "Share of the stated requirements the listing meets; an unverified requirement counts as half (not verified specification compliance)."
         },
         "review_sentiment": {
@@ -841,10 +758,8 @@
       },
       "budget_applied": true,
       "violations": {
-        "product_a": [],
-        "product_b": [
-          "requirement_not_met"
-        ]
+        "product_a": ["requirement_not_met"],
+        "product_b": []
       },
       "evidence_completeness": {
         "product_a": {
@@ -859,9 +774,7 @@
             "brand",
             "specifications"
           ],
-          "missing": [
-            "image"
-          ]
+          "missing": ["image"]
         },
         "product_b": {
           "score": 0.95,
@@ -875,44 +788,21 @@
             "brand",
             "specifications"
           ],
-          "missing": [
-            "image"
-          ]
+          "missing": ["image"]
         }
       },
       "warnings": [
-        "Product B's rating is based on only 6 reviews, so it may not be reliable.",
         "Comparable customer-review sentiment is unavailable.",
         "Lexical requirement matches indicate text coverage, not verified specification compliance."
       ],
       "price_comparable": true,
       "currency_a": "USD",
       "currency_b": "USD",
-      "price_difference": 30.0,
-      "price_difference_percent_of_higher": 23.26,
+      "price_difference": 15.0,
+      "price_difference_percent_of_higher": 18.99,
       "requirements_match": {
         "product_a": {
-          "score": 1.0,
-          "summary": {
-            "status": "assessed",
-            "total": 5,
-            "met": 3,
-            "not_met": 0,
-            "unverified": 2,
-            "evaluated": 3,
-            "required_total": 4,
-            "required_met": 3,
-            "required_not_met": 0,
-            "preferred_total": 1,
-            "score": 10.0,
-            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
-          },
-          "method": "analysis_engine_lexical",
-          "matched": 3,
-          "total": 3
-        },
-        "product_b": {
-          "score": 0.71,
+          "score": 0.75,
           "summary": {
             "status": "assessed",
             "total": 5,
@@ -920,27 +810,47 @@
             "not_met": 1,
             "unverified": 1,
             "evaluated": 4,
-            "required_total": 4,
-            "required_met": 2,
+            "required_total": 5,
+            "required_met": 3,
             "required_not_met": 1,
-            "preferred_total": 1,
-            "score": 7.1,
+            "preferred_total": 0,
+            "score": 7.5,
             "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
           },
           "method": "analysis_engine_lexical",
           "matched": 3,
+          "total": 4
+        },
+        "product_b": {
+          "score": 1.0,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 4,
+            "not_met": 0,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 5,
+            "required_met": 4,
+            "required_not_met": 0,
+            "preferred_total": 0,
+            "score": 10.0,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 4,
           "total": 4
         }
       },
       "review_status": {
         "product_a": {
           "has_reviews": true,
-          "review_count": 812,
+          "review_count": 1240,
           "source": "review_count"
         },
         "product_b": {
           "has_reviews": true,
-          "review_count": 6,
+          "review_count": 386,
           "source": "review_count"
         }
       },
@@ -949,5 +859,331 @@
         "product_b": null
       }
     }
-  }
+  },
+  "what_if": [
+    {
+      "": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 1 required requirement that could be checked."]
+      },
+      "1": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,2": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,3": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 1 required requirement that could be checked."]
+      },
+      "1,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1,2": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,3": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,2,3": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,2,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,3,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "1,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1,2,3": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,2,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,3,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,2,3,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "1,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1,2,3,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      }
+    },
+    {
+      "": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      }
+    }
+  ]
 }
