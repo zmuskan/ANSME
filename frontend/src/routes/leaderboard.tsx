@@ -1,12 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LeaderboardScreen } from "@/lib/ansme";
+import { pageMeta } from "@/lib/page-meta";
+import { LeaderboardScreen } from "@/screens/leaderboard";
 
 export const Route = createFileRoute("/leaderboard")({
-  head: () => ({
-    meta: [
-      { title: "Leaderboard — ANSME" },
-      { name: "description", content: "Explore the highest and lowest scored analyzed products." },
-    ],
-  }),
+  head: () =>
+    pageMeta("Leaderboard | ANSME", "The highest and lowest scores that people chose to share."),
   component: LeaderboardScreen,
 });

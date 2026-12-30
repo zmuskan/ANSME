@@ -11,9 +11,11 @@ URL ──► url_safety (syntax, DNS → public IP, pinned connection, re-check
     ──► [optional] app.ai.pipeline.enrich_product   (AI_PROVIDER set)
           evidence workflow (LangGraph) → validated, quote-grounded evidence
           interpret.apply_evidence → fills gaps only, records every decision
+    ──► requirement_language.parse_request (required / preferred / avoided items)
     ──► analysis_engine.analyze_product  (deterministic; AI may supply the
           requirement assessment, nothing else)
-    ──► verdict_engine.compute_verdict   (deterministic final decision)
+    ──► verdict_engine.compute_verdict   (deterministic final decision, with gates)
+    ──► decision_insights                (confidence, checks, scenarios; no scoring)
     ──► [optional] explanation workflow  (prose grounded in evidence IDs)
     ──► response + Analysis row (ai_evidence JSON column, nullable)
 ```

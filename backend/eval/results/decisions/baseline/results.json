@@ -1,0 +1,1090 @@
+{
+ "suites": {
+  "category": {
+   "dev": {
+    "correct": 5,
+    "total": 10
+   },
+   "holdout": {
+    "correct": 3,
+    "total": 6
+   }
+  },
+  "extraction_fields": {
+   "dev": {
+    "correct": 8,
+    "total": 26
+   },
+   "holdout": {
+    "correct": 7,
+    "total": 20
+   }
+  },
+  "no_false_credit": {
+   "dev": {
+    "correct": 12,
+    "total": 28
+   },
+   "holdout": {
+    "correct": 4,
+    "total": 19
+   }
+  },
+  "order_consistency": {
+   "dev": {
+    "correct": 7,
+    "total": 7
+   },
+   "holdout": {
+    "correct": 5,
+    "total": 5
+   }
+  },
+  "pairwise": {
+   "dev": {
+    "correct": 5,
+    "total": 7
+   },
+   "holdout": {
+    "correct": 3,
+    "total": 5
+   }
+  },
+  "requirement_status": {
+   "dev": {
+    "correct": 16,
+    "total": 42
+   },
+   "holdout": {
+    "correct": 7,
+    "total": 28
+   }
+  },
+  "verdict": {
+   "dev": {
+    "correct": 3,
+    "total": 8
+   },
+   "holdout": {
+    "correct": 2,
+    "total": 6
+   }
+  }
+ },
+ "failures": [
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "neg-01",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "neg-01",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "neg-02",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "neg-03",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "neg-03",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "neg-04",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "neg-04",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "neg-08",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "neg-08",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "neg-09",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "neg-10",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "neg-10",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "deny-01",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "deny-02",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "deny-03",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "deny-04",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "deny-05",
+   "expected": "not_met",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "deny-05",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "deny-07",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "deny-09",
+   "expected": "not_met",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "deny-09",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "deny-10",
+   "expected": "not_met",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "deny-10",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "deny-11",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "deny-12",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "deny-12",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "deny-13",
+   "expected": "not_met",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "deny-13",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "deny-14",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "deny-14",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "deny-15",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "kw-01",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "kw-02",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "kw-03",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "kw-03",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "kw-04",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "kw-04",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "kw-06",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "kw-06",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "kw-07",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "kw-07",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "kw-08",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "kw-09",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "kw-09",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "kw-10",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "kw-11",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "kw-11",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "kw-12",
+   "expected": "unknown",
+   "got": "met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "kw-12",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "kw-13",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "num-01",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "num-02",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "num-04",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "num-05",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "num-06",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "num-06",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "num-07",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "num-09",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "num-09",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "num-10",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "num-11",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "num-12",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "num-12",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "num-13",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "num-14",
+   "expected": "not_met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "num-14",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "num-15",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "eq-01",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "eq-02",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "eq-03",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "eq-07",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "eq-08",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "requirement_status",
+   "split": "holdout",
+   "case": "eq-09",
+   "expected": "met",
+   "got": "unknown"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "und-01",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "dev",
+   "case": "und-02",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "requirement_status",
+   "split": "dev",
+   "case": "und-03",
+   "expected": "unknown",
+   "got": "not_met"
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "und-04",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "no_false_credit",
+   "split": "holdout",
+   "case": "und-05",
+   "expected": "no credit",
+   "got": 10.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "id-01.title",
+   "expected": "Zen Phone",
+   "got": "Zen Case"
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "id-01.price",
+   "expected": 699,
+   "got": 9.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "id-02.title",
+   "expected": "Zen Phone",
+   "got": "Zen Phone Pro"
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "id-02.price",
+   "expected": 699,
+   "got": 999.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "id-03.title",
+   "expected": "Steel Kettle 1.7L",
+   "got": "Mug Set"
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "id-03.price",
+   "expected": 45,
+   "got": 12.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "var-01.price",
+   "expected": 899,
+   "got": 699.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "var-02.price",
+   "expected": 799,
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "var-04.price",
+   "expected": 799,
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "oos-01.price",
+   "expected": 699,
+   "got": 9.99
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "oos-01.availability",
+   "expected": "out_of_stock",
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "oos-02.availability",
+   "expected": "in_stock",
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "oos-03.availability",
+   "expected": "in_stock",
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "oos-04.price",
+   "expected": 699,
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "oos-04.availability",
+   "expected": "out_of_stock",
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "pr-01.price",
+   "expected": 699,
+   "got": 29.12
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "pr-02.price",
+   "expected": 699,
+   "got": 999.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "pr-03.price",
+   "expected": 699,
+   "got": 9.99
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "pr-04.price_currency",
+   "expected": "USD",
+   "got": "INR"
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "pr-06.price",
+   "expected": 35999,
+   "got": 2999.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "pr-07.price_currency",
+   "expected": "EUR",
+   "got": "INR"
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "pr-08.price",
+   "expected": 649,
+   "got": 15.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "rt-01.rating",
+   "expected": 2.1,
+   "got": 4.2
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "rt-02.rating",
+   "expected": 4.2,
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "rt-02.review_count",
+   "expected": 1234,
+   "got": 1
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "rt-03.review_count",
+   "expected": 1200,
+   "got": 1
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "dev",
+   "case": "rt-04.rating",
+   "expected": null,
+   "got": 0.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "rt-05.rating",
+   "expected": 0.15,
+   "got": 3.0
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "rt-06.rating",
+   "expected": 4.4,
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "rt-06.review_count",
+   "expected": 51,
+   "got": null
+  },
+  {
+   "suite": "extraction_fields",
+   "split": "holdout",
+   "case": "rt-07.review_count",
+   "expected": 12500,
+   "got": 12
+  },
+  {
+   "suite": "verdict",
+   "split": "dev",
+   "case": "v-02 (two reviews cannot support a strong verdict)",
+   "expected": [
+    "CONSIDER"
+   ],
+   "got": "WORTH IT"
+  },
+  {
+   "suite": "verdict",
+   "split": "dev",
+   "case": "v-03 (mediocre rating from many buyers)",
+   "expected": [
+    "CONSIDER",
+    "SKIP"
+   ],
+   "got": "WORTH IT"
+  },
+  {
+   "suite": "verdict",
+   "split": "dev",
+   "case": "v-04 (terrible rating; being cheap does not fix it)",
+   "expected": [
+    "SKIP"
+   ],
+   "got": "CONSIDER"
+  },
+  {
+   "suite": "verdict",
+   "split": "dev",
+   "case": "v-05 (25% above the stated maximum)",
+   "expected": [
+    "CONSIDER",
+    "SKIP"
+   ],
+   "got": "WORTH IT"
+  },
+  {
+   "suite": "verdict",
+   "split": "dev",
+   "case": "v-06 (fails the only requirement)",
+   "expected": [
+    "SKIP"
+   ],
+   "got": "WORTH IT"
+  },
+  {
+   "suite": "verdict",
+   "split": "holdout",
+   "case": "v-09 (four reviews)",
+   "expected": [
+    "CONSIDER"
+   ],
+   "got": "WORTH IT"
+  },
+  {
+   "suite": "verdict",
+   "split": "holdout",
+   "case": "v-10 (poor rating)",
+   "expected": [
+    "SKIP"
+   ],
+   "got": "CONSIDER"
+  },
+  {
+   "suite": "verdict",
+   "split": "holdout",
+   "case": "v-11 (fails the only requirement)",
+   "expected": [
+    "SKIP"
+   ],
+   "got": "WORTH IT"
+  },
+  {
+   "suite": "verdict",
+   "split": "holdout",
+   "case": "v-12 (meets most but misses one stated requirement)",
+   "expected": [
+    "CONSIDER"
+   ],
+   "got": "WORTH IT"
+  },
+  {
+   "suite": "pairwise",
+   "split": "dev",
+   "case": "c-01 (A fails every requirement)",
+   "expected": [
+    "product_b"
+   ],
+   "got": "product_a"
+  },
+  {
+   "suite": "pairwise",
+   "split": "dev",
+   "case": "c-03 (two reviews are known to be unreliable)",
+   "expected": [
+    "product_b",
+    "tie"
+   ],
+   "got": "product_a"
+  },
+  {
+   "suite": "pairwise",
+   "split": "holdout",
+   "case": "c-08 (A has what the buyer excludes)",
+   "expected": [
+    "product_b"
+   ],
+   "got": "product_a"
+  },
+  {
+   "suite": "pairwise",
+   "split": "holdout",
+   "case": "c-11 (three reviews)",
+   "expected": [
+    "product_b",
+    "tie"
+   ],
+   "got": "product_a"
+  },
+  {
+   "suite": "category",
+   "split": "dev",
+   "case": "Apple MacBook Air M3",
+   "expected": "Electronics",
+   "got": "Books"
+  },
+  {
+   "suite": "category",
+   "split": "dev",
+   "case": "Ruled Notebook 200 pages",
+   "expected": "Other",
+   "got": "Books"
+  },
+  {
+   "suite": "category",
+   "split": "dev",
+   "case": "Leather address organiser",
+   "expected": "Other",
+   "got": "Fashion"
+  },
+  {
+   "suite": "category",
+   "split": "dev",
+   "case": "Digital clamp meter",
+   "expected": "Other",
+   "got": "Home"
+  },
+  {
+   "suite": "category",
+   "split": "dev",
+   "case": "Condenser microphone stand",
+   "expected": "Other",
+   "got": "Electronics"
+  },
+  {
+   "suite": "category",
+   "split": "holdout",
+   "case": "Samsung Chromebook 14",
+   "expected": "Electronics",
+   "got": "Books"
+  },
+  {
+   "suite": "category",
+   "split": "holdout",
+   "case": "Homeopathic drops",
+   "expected": "Other",
+   "got": "Home"
+  },
+  {
+   "suite": "category",
+   "split": "holdout",
+   "case": "Bookends, pair",
+   "expected": "Other",
+   "got": "Books"
+  }
+ ],
+ "confusion": {
+  "dev": {
+   "met->met": 6,
+   "met->unknown": 8,
+   "not_met->met": 2,
+   "not_met->not_met": 1,
+   "not_met->unknown": 12,
+   "unknown->met": 3,
+   "unknown->not_met": 1,
+   "unknown->unknown": 9
+  },
+  "holdout": {
+   "met->met": 1,
+   "met->unknown": 8,
+   "not_met->met": 2,
+   "not_met->unknown": 7,
+   "unknown->met": 4,
+   "unknown->unknown": 6
+  }
+ },
+ "tags": {
+  "extraction_fields/currency": {
+   "correct": 2,
+   "total": 4
+  },
+  "extraction_fields/identity": {
+   "correct": 0,
+   "total": 6
+  },
+  "extraction_fields/price": {
+   "correct": 4,
+   "total": 9
+  },
+  "extraction_fields/rating": {
+   "correct": 5,
+   "total": 14
+  },
+  "extraction_fields/stock": {
+   "correct": 2,
+   "total": 8
+  },
+  "extraction_fields/variant": {
+   "correct": 2,
+   "total": 5
+  },
+  "requirement_status/equivalence": {
+   "correct": 4,
+   "total": 10
+  },
+  "requirement_status/keyword_trap": {
+   "correct": 6,
+   "total": 13
+  },
+  "requirement_status/listing_denial": {
+   "correct": 2,
+   "total": 15
+  },
+  "requirement_status/numeric": {
+   "correct": 2,
+   "total": 15
+  },
+  "requirement_status/undecidable": {
+   "correct": 5,
+   "total": 6
+  },
+  "requirement_status/user_negation": {
+   "correct": 4,
+   "total": 11
+  }
+ },
+ "requirement_met_precision": 0.3889,
+ "parse_ms_mean": 34.6,
+ "peak_mb": 25.9,
+ "commit": "2059c07"
+}

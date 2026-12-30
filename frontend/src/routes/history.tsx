@@ -1,2 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router"; import { HistoryScreen } from "@/lib/ansme";
-export const Route = createFileRoute("/history")({ head: () => ({ meta: [{ title: "History — ANSME" }, { name: "description", content: "Revisit your previous purchase decisions." }, { property: "og:title", content: "History — ANSME" }, { property: "og:description", content: "Revisit your previous purchase decisions." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: HistoryScreen });
+import { createFileRoute } from "@tanstack/react-router";
+import { pageMeta } from "@/lib/page-meta";
+import { HistoryScreen } from "@/screens/history";
+
+export const Route = createFileRoute("/history")({
+  head: () => pageMeta("History | ANSME", "Your past decisions and the evidence behind them."),
+  component: HistoryScreen,
+});

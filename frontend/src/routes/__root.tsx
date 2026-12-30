@@ -3,39 +3,35 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { lazy, useEffect, type ReactNode } from "react";
+import { lazy, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { AppProvider } from "../lib/ansme";
+import { Empty } from "../components/primitives";
+import { Shell } from "../components/shell";
+import { AppProvider } from "../lib/app-state";
 
 const LazyErrorComponent = lazy(() => import("../lib/root-error"));
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
+    <Shell nav={false}>
+      <div className="wrap page">
+        <Empty title="There's no page here">
+          <p className="sub">The link may be old, or the address may have a typo.</p>
+          <Link to="/" className="btn primary">
+            Go to the start page
           </Link>
-        </div>
+        </Empty>
       </div>
-    </div>
+    </Shell>
   );
 }
 
+/** Runs before the first paint, so a light theme does not flash dark. */
+const THEME_SCRIPT = `try{var t=(JSON.parse(localStorage.getItem("ansme.settings"))||{}).theme;if(t==="light"||(t==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.className="light"}catch(e){}`;
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -43,11 +39,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ANSME" },
-      { name: "description", content: "Brutally honest purchase advice." },
+      {
+        name: "description",
+        content: "Check a product against what you need, with the evidence from its own page.",
+      },
       { name: "author", content: "ANSME" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -65,9 +63,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
         {children}
@@ -82,7 +81,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AppProvider><Outlet /></AppProvider>
+      <AppProvider>
+        <Outlet />
+      </AppProvider>
     </QueryClientProvider>
   );
 }

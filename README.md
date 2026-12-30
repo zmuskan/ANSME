@@ -5,7 +5,7 @@
 <h1 align="center">ANSME 2.0</h1>
 
 <p align="center">
-  <strong>Don't Buy Dumb Stuff.</strong>
+  <strong>Hold the listing up to the light.</strong>
 </p>
 
 <p align="center">
@@ -33,67 +33,12 @@
 
 ## Screenshots
 
-> Fresh screenshots of the ANSME 2.0 interface will be added here. Each slot below describes the screen that belongs in it. The pre-2.0 screenshots remain in `frontend/public/` and can be overwritten in place.
+The products shown are fictional listings from the test set. Every verdict, score and quote is real engine output.
 
-### 1. Sign-in and landing
-
-The entry screen (`/` redirects here) offers Google sign-in and guest access.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Sign-in / landing page (/auth). Suggested path: frontend/public/auth.png -->
-
-### 2. Product analysis workspace
-
-Submit one or more product URLs, a budget and currency, and the requirements that matter to you.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Workspace (/workspace). Suggested path: frontend/public/enquiry.png -->
-
-### 3. Analysis in progress
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Analysis progress (/analyzing). Suggested path: frontend/public/analyzing.png -->
-
-### 4. Verdict and score breakdown
-
-The verdict, overall score, metric contributions, listing data completeness, and any inputs that were unknown.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Result page: verdict, score breakdown, missing inputs (/result). Suggested path: frontend/public/result1.png -->
-
-### 5. Requirement evidence
-
-Each stated requirement marked MET, NOT MET or UNKNOWN, with the source and excerpt that support it, and the requirement score shown with its coverage.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 "Your requirements" panel with per-requirement evidence (/result). Suggested path: frontend/public/result2.png -->
-
-### 6. AI evidence check (only when the AI layer is enabled)
-
-Validated claims with their verbatim source quotes, and the AI-written explanation, labelled separately from the deterministic verdict.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 AI evidence check panel (/result, AI_PROVIDER set). Suggested path: frontend/public/ai-evidence.png -->
-
-### 7. Product comparison
-
-The head-to-head decision, per-dimension scores, requirement coverage per product, and the reason for the winner.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Comparison results (/comparison). Suggested path: frontend/public/comparison.png -->
-
-### 8. Requirement results and AI evidence by product
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Comparison: "Requirement results by product" and "AI evidence by product" (/comparison). Suggested path: frontend/public/comparison-evidence.png -->
-
-### 9. Decision history
-
-Search previous analyses, reopen results with their saved requirement evidence, export to CSV, and delete entries.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 History (/history). Suggested path: frontend/public/history.png -->
-
-### 10. Product leaderboard
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Leaderboard (/leaderboard). Suggested path: frontend/public/leaderboard.png -->
-
-### 11. Settings and privacy
-
-History, personalised advice, notifications, leaderboard participation, theme, data export and history deletion.
-
-<!-- SCREENSHOT PLACEHOLDER: ANSME 2.0 Settings and privacy (/settings). Suggested path: frontend/public/settings.png -->
+| | |
+|---|---|
+| **Landing** (`/`)<br/><img src="docs/screenshots/landing.webp" alt="Landing page with a 3D desk lamp lighting a product listing"> | **Comparison** (`/comparison`)<br/><img src="docs/screenshots/comparison.webp" alt="Two products compared, with the better buy named first"> |
+| **Request** (`/workspace`)<br/><img src="docs/screenshots/workspace.webp" alt="Request form that lists how each requirement was understood"> | **Verdict** (`/result`)<br/><img src="docs/screenshots/result.webp" alt="Single product verdict with limits, checks and evidence"> |
 
 ---
 
@@ -172,7 +117,7 @@ ANSME 2.0 was driven by the limitations the original version documented: confide
 | Normalization | Price parsing across locales (e.g. European decimals), currency detection, strike-through/MRP and shipping-threshold handling, Unicode cleanup of spec names and values |
 | Requirement assessment | Per-requirement MET / NOT MET / UNKNOWN with sources and excerpts; negation-aware keyword matching; numeric matching with unit conversion |
 | Verdict | Deterministic 0–10 score and WORTH IT / CONSIDER / SKIP, with unknown inputs excluded rather than invented |
-| Comparison | `weighted_multi_factor_v1`: value, quality and requirements dimensions with category-specific weights, close-call tie-breakers and a confidence value |
+| Comparison | `weighted_multi_factor_v2`: value, quality and requirements dimensions with category-specific weights, close-call tie-breakers and a confidence value. No winner is named when the listings don't confirm enough of what the buyer needs |
 | Evidence-grounded AI (optional) | Claude via the Anthropic SDK, or any OpenAI-compatible server; LangGraph workflows; strict Pydantic schema; quote validation; bounded repair; grounded explanations |
 | Observability (optional) | Langfuse tracing with metadata only, never page text; structured JSON logs with request IDs |
 | MCP | stdio server exposing `analyze_product_url` and `compare_products` |
@@ -379,23 +324,24 @@ ANSME produces two deterministic judgements; neither uses an LLM. Full rules and
 | Rating | rating × 2 on a 0–10 scale; unknown if missing |
 | Confidence (in the data) | 10.0 if price and rating are both usable, 7.0 if one is, 3.0 if neither |
 | Overall | `0.45·value + 0.45·rating + 0.10·confidence`; unknown metrics are excluded and the remaining weights renormalised |
+| Decision gates | Few reviews, a low adjusted rating, being over budget, a contradicted requirement or no stock cap the score at **7.9**. A very poor rating or mostly contradicted requirements cap it at **5.9** |
 | Evidence cap | If price or rating is unknown the overall score is capped at **7.9**, so WORTH IT always needs both |
 | Verdict | ≥ 8.0 **WORTH IT** · ≥ 6.0 **CONSIDER** · < 6.0 **SKIP** |
 
-`missing_inputs` lists what was unknown, and `contributions` always add up to the overall score. Products with complete data score exactly as they did before 2.0; the change is that a missing rating is no longer scored as 5.0, which had been indistinguishable from a real 2.5-star rating.
+`missing_inputs` lists what was unknown, and `contributions` always add up to the overall score. `decision_gates` gives the reason for each cap. The result also carries `decision_confidence`, `checks_before_buying` and `scenarios`.
 
-### Pairwise comparison (`app/services/comparison_engine.py`, `weighted_multi_factor_v1`)
+### Pairwise comparison (`app/services/comparison_engine.py`, `weighted_multi_factor_v2`)
 
-The original engine ranked price first, so a product one rupee cheaper won even at 2★ against 4.8★. The 2.0 engine combines normalised dimensions:
+The original engine ranked price first, so a product one rupee cheaper won even at 2★ against 4.8★. The 2.0 engine first asks whether each listing supports the buyer's required requirements: it must confirm at least half of them (and at least one), contradict none, and not be more than 10% over budget. If only one does, it wins. If neither does, no winner is named: `decision_state` is `no_fit` when both break a stated limit, otherwise `insufficient_evidence`, and price and rating are still compared on their own. An unknown requirement is never treated as failed. If both do, or no required requirements were given, the engine combines normalised dimensions, weighted up for the buyer's chosen priority:
 
 | Dimension | Requires (for both products) | Formula |
 |---|---|---|
 | `value` | Price in one shared, known currency | Relative price, blended 50/50 with budget fit when a budget in that currency is given |
-| `quality` | Published rating | `clamp((rating − 2.5) / 2.5)`, shrunk toward a 3.5 prior when both review counts are known |
-| `requirements` | At least one evaluable requirement each | `met / (met + not_met)` |
+| `quality` | Published rating | `clamp((rating − 2.5) / 2.5)`, shrunk toward a 3.5 prior when both review counts are known or one is below 20 |
+| `requirements` | At least one evaluable requirement each | `(met + 0.5·unverified) / total` |
 | `review_sentiment` | Real review text | Never derived from star ratings; currently unavailable because review text is not collected |
 
-Weights depend on the shared category (default, Electronics, Fashion, Beauty, Books, Home). A dimension is used only when it can be assessed for **both** products: missing data removes it rather than scoring it 0. Margins below 0.03 go to ordered tie-breakers (rating, requirement coverage, verified price, comparable overall score) and set `close_call`. Confidence is `coverage × (0.5 + 0.5 × min(completeness))`, halved for close calls. A rating backed by fewer than 20 reviews always produces a warning.
+Weights depend on the shared category (default, Electronics, Fashion, Beauty, Books, Home). A dimension is used only when it can be assessed for **both** products: missing data removes it rather than scoring it 0. Margins below 0.03 go to ordered tie-breakers (rating, requirement coverage, verified price, comparable overall score) and set `close_call`. Confidence is `coverage × (0.5 + 0.5 × min(completeness))`, halved for close calls. A rating backed by fewer than 20 reviews always produces a warning. The response includes a `requirement_matrix`, `trade_offs`, and a `robustness` check of which weights or price would change the winner.
 
 ---
 
@@ -416,15 +362,16 @@ flowchart LR
     SC --> CMP["Comparison:<br/>requirements dimension"]
 ```
 
-- **Statuses.** `met` (title, description or specifications state it), `not_met` (a stated value contradicts it, or validated AI evidence quotes a denial), `unknown` (not stated, negated, ambiguous or conflicting), `contradicted` (the page states both).
-- **Negation.** A negator up to three words before the match in the same clause, or a trailing denial within six words ("is not supported", "not included"), cancels a keyword match. Terms both affirmed and denied are not counted as met.
+- **Statuses.** `met` (title, description or specifications state it), `not_met` (a stated value contradicts it, the listing denies it, or validated AI evidence quotes a denial), `unknown` (not stated, ambiguous or conflicting), `contradicted` (the page states both).
+- **Negation.** A negator up to three words before the match in the same clause, or a trailing denial within six words ("is not supported", "not included"), makes the requirement `not_met`. Terms both affirmed and denied stay `unknown`.
+- **Request language** (`app/services/requirement_language.py`). Separates required, preferred ("ideally") and avoided ("no leather") items, and leaves comparative, conditional, vague or contradictory items `unknown` with a note.
 - **Numeric requirements** (`app/services/numeric_requirements.py`). "minimum capacity 120 kg", "under 2 kg" and "100–120 kg" are compared by value. Units are converted within one dimension only; a requirement is met only when every relevant stated value satisfies it; a contradicting value is `not_met`; missing, incompatible or conflicting values leave it `unknown`. When the requirement names a subject ("capacity"), only clauses mentioning that subject are used.
 - **AI merge.** An AI `unknown` never overrides a deterministic status; a deterministic `unknown` takes the validated AI status; two different definite statuses become `unknown`. Results are labelled `requirement_method: "ai_validated"` or `"lexical"`.
 - **Scoring.** Unverified requirements are excluded rather than counted as failures. If nothing is evaluable the score is `null` and the UI shows **Insufficient evidence**, never 0/10.
-- **Coverage is always shown.** For example "10/10 from 1 of 4 requirements (1 met · 3 unverified)". Partial coverage is highlighted, and the comparison notes when products were scored on different numbers of checked requirements.
+- **Coverage is always shown.** For example "10/10 from 1 of 4 requirements (1 met · 3 unknown)". Partial coverage is highlighted, and the comparison notes when products were scored on different numbers of checked requirements.
 - **Persistence.** Per-requirement results are saved in `analyses.requirement_results` and reopen from history. Analyses saved before this change keep their original score and are labelled as older scores.
 
-The requirement score is reported and used by the comparison engine. It does not feed the single-product verdict, which depends on value, rating and confidence only.
+The requirement score is used by the comparison engine. In the single-product verdict it adds no points, but a contradicted required requirement caps the score.
 
 ---
 
@@ -507,7 +454,7 @@ Inputs are validated with the HTTP schemas, errors are returned as MCP tool erro
 | Auth (server) | PyJWT (HS256 local verification) or Supabase Auth remote verification |
 | AI layer (optional) | LangGraph, Anthropic SDK, OpenAI-compatible HTTP, Langfuse |
 | MCP | `mcp` Python SDK, stdio transport |
-| Testing | Python `unittest` (389 tests), Node test runner (33 tests), `tsc --noEmit` |
+| Testing | Python `unittest` (434 tests), Node test runner (49 tests), `tsc --noEmit` |
 | Quality | ESLint, TypeScript ESLint, Prettier |
 | Deployment | Vercel (frontend), Docker image with healthcheck (backend), Supabase (database and auth) |
 
@@ -588,6 +535,7 @@ ANSME/
 |---|---|---|
 | `POST /analyze` | User | Analyse 1–5 URLs with optional requirements and budget; persists each result |
 | `GET /analytics` | User | Aggregated analytics for the signed-in user |
+| `POST /requirements/preview` | User | Shows how free text is split into checks; reads no page and stores nothing |
 | `POST /analytics/compare` | User | Deterministic pairwise comparison; returns re-validated per-product AI evidence when supplied |
 | `GET /history` | User | The caller's analysis history (`limit`/`offset` paging) |
 | `GET /history/{analysis_id}` | User (owner) | Full saved analysis, including `requirement_results` |
@@ -605,7 +553,7 @@ Route handlers in `app/api/` do authentication, limits and orchestration only. E
 ### Backwards compatibility
 
 - With `AI_PROVIDER` unset, responses have exactly the pre-AI shape (enforced by a test).
-- New response fields are additive: `analysis.requirement_summary`, `analysis.requirement_assessments`, `requirement_results` on `/history/{id}`, and `ai_evidence` on `/analytics/compare`.
+- New response fields are additive: `decision_state` on `/analytics/compare`, `analysis.requirement_summary`, `analysis.requirement_assessments`, `requirement_results` on `/history/{id}`, and `ai_evidence` on `/analytics/compare`.
 - `sentiment_score` (a rescaled star rating presented as sentiment) is no longer computed or exposed; the legacy column is kept and new rows store `NULL`.
 - The unauthenticated `/analytics/review-analysis` endpoint and the keyword-only retrieval and lexical sentiment services were removed, because they produced misleading output.
 
@@ -619,15 +567,15 @@ The frontend is a TanStack Start application (React 19, TypeScript, Vite) with f
 
 | Route | Purpose |
 |---|---|
-| `/` | Redirects to `/auth` |
+| `/` | Landing page: a lamp you aim at a listing, a list of needs you can cross out, and a sample decision that opens without signing in |
 | `/auth` | Google sign-in and guest access |
-| `/workspace` | URL, budget, currency and requirement input |
-| `/analyzing` | Progress while the backend analyses |
-| `/result` | Verdict, score breakdown, missing inputs, completeness, "Your requirements", AI evidence check |
-| `/comparison` | Head-to-head decision, requirement results and AI evidence by product |
-| `/history` | Search, reopen, CSV export, delete |
+| `/workspace` | Product links, needs, budget and priority, with a live preview of how the needs were understood |
+| `/analyzing` | The real stages of the request: reading pages, then comparing |
+| `/result` | Verdict, what limited it, confidence, requirements with quotes, what would change it, checks before buying, AI evidence check |
+| `/comparison` | Decision, requirement matrix, trade-offs, dimension scores, robustness, AI evidence by product |
+| `/history` | Search, reopen, CSV export, delete, and an overview of past checks |
 | `/leaderboard` | Community leaderboard |
-| `/settings` | Preferences, privacy, export and deletion |
+| `/settings` | Theme, saving, leaderboard sharing, export and deletion |
 
 Key 2.0 components:
 
@@ -680,6 +628,21 @@ Rate-limit state is per process. With several workers or replicas the effective 
 ---
 
 ## Evaluation
+
+### Decision-quality benchmark
+
+`python -m eval.run_decisions` runs labelled, fictional cases through the production code, and a test fails if any case regresses. The baseline was recorded before the engines changed.
+
+| Measure | Before | After |
+|---|---|---|
+| Requirement status, wording not seen while writing the rules (42) | 36% | **81%** on the first run |
+| No false credit, same cases (27) | 33% | **85%** on the first run |
+| Requirement status, development and holdout (70) | 33% | 100% |
+| Extraction fields (46) | 33% | 100% |
+| Verdict (14) | 36% | 100% |
+| Pairwise winner (12) | 67% | 100% |
+
+Only the first two rows estimate performance on new wording. The others were visible while the rules were written, so they are regression checks. All cases were written by the assistant. On the older 26-page synthetic set, requirement accuracy rose from 66.7% to 86.0% (49/57) with 0 confidently wrong. The live and gold tables below were **not** re-run after these changes, because their page snapshots are not in the repository.
 
 The evaluation harness lives in `backend/eval/`; datasets, method and every result file are documented in [backend/eval/README.md](backend/eval/README.md) and [backend/eval/results/phase2/README.md](backend/eval/results/phase2/README.md).
 
@@ -758,9 +721,11 @@ python -m eval.run_gold --ai --max-cost-usd 5
 - **Client-side rendering.** Pages that render prices, specs or ratings with JavaScript (e.g. Myntra specs and ratings, Snitch.co.in) yield only what the served HTML contains.
 - **Anti-bot pages.** Some retailers block automated fetches (e.g. three Decathlon pages returned HTTP 403); ANSME does not work around blocks or CAPTCHAs.
 - **No review text.** Review sentiment is not collected or claimed, so the `review_sentiment` comparison dimension is currently unavailable.
-- **Requirement matching is heuristic.** Keyword and negation rules do not understand language; it reads only the title, description and specifications; most `not_met` cases stay unknown without AI. A requirement such as "under 1500" is usually unknown; budgets belong in the budget field.
-- **Coverage vs ratio.** A single verifiable requirement can score 10/10. The UI always shows coverage, but the comparison ranking uses the ratio only.
-- **Requirements are not hard filters.** There is no must-have flag.
+- **Requirement matching is heuristic.** Rules do not understand language, and it reads only the title, description and specifications. On wording it had not seen, about 1 requirement in 5 got the wrong status: half were false matches and half were left unknown or missed. One known false match remains: "something that lasts" is matched by "Built to last".
+- **Coverage vs ratio.** A single verifiable requirement can score 10/10, so the UI always shows coverage.
+- **The evidence threshold is a policy choice.** A comparison names a winner only if its listing confirms at least half of the required requirements. That share was chosen, not measured. A single-product verdict still leaves unknown requirements out of its score, so a well-rated product can be WORTH IT on its own while a comparison reports insufficient evidence.
+- **No currency conversion.** Prices in different currencies are not compared.
+- **AI path and preferences.** With AI enabled, preferences are tracked per phrase, not per keyword.
 - **Store-wide ratings.** Some stores declare the same aggregate rating on every product; ANSME reports what the page declares.
 - **Per-process rate limits.** They do not coordinate across replicas.
 - **The MCP server is stdio-only**, with no authenticated network transport.
@@ -876,7 +841,7 @@ Every setting is documented in [`backend/.env.example`](backend/.env.example) an
 Backend (from `backend/`; the tests use in-memory SQLite and make no network or paid API calls):
 
 ```bash
-python -m unittest discover -s tests          # 389 tests
+python -m unittest discover -s tests          # 434 tests
 python -m unittest tests.test_security        # e.g. one module
 ```
 
@@ -885,7 +850,7 @@ Coverage includes extraction and retailer regressions, spec and brand extraction
 Frontend (from `frontend/`):
 
 ```bash
-npm test             # Node test runner over tests/*.test.mjs (33 tests)
+npm test             # Node test runner over tests/*.test.mjs (49 tests)
 npm run typecheck    # tsc --noEmit
 npm run build
 ```
@@ -894,6 +859,7 @@ Evaluation (from `backend/`; deterministic runs are free):
 
 ```bash
 python -m eval.run_eval                       # keyword baseline on synthetic + live
+python -m eval.run_decisions                  # decision-quality benchmark
 python -m eval.run_gold                       # gold subset
 python -m eval.run_gold --ai --max-cost-usd 5 # billed; requires credentials
 ```
@@ -939,8 +905,6 @@ flowchart LR
 - Run the manual live-UI checklist against the deployed application.
 - Collect real review text with source attribution before re-enabling the review-sentiment dimension.
 - Handle client-side-rendered retailers without bypassing access controls.
-- Add must-have requirements and make the comparison ranking account for requirement coverage.
-- Surface stock availability (`offers.availability`).
 - Move rate limiting to a shared store for multi-replica deployments.
 - Add an authenticated network transport for the MCP server.
 

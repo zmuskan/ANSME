@@ -156,6 +156,8 @@ class _Limiters:
         self.compare_requests = SlidingWindowLimiter(
             "comparisons", settings.compare_requests_per_minute, 60
         )
+        # Parsing only: no fetch and no storage.
+        self.preview_requests = SlidingWindowLimiter("requirement previews", 60, 60)
         self.public_requests = SlidingWindowLimiter(
             "public requests", settings.public_requests_per_minute, 60
         )
@@ -166,6 +168,7 @@ class _Limiters:
             self.analyze_urls,
             self.analyze_in_flight,
             self.compare_requests,
+            self.preview_requests,
             self.public_requests,
         )
 

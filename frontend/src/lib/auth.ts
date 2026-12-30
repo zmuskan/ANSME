@@ -1,8 +1,8 @@
-import { useSyncExternalStore } from 'react';
-import type { User, Session } from '@supabase/supabase-js';
-import { getSupabase, isSupabaseConfigured } from './supabase';
+import { useSyncExternalStore } from "react";
+import type { User, Session } from "@supabase/supabase-js";
+import { getSupabase, isSupabaseConfigured } from "./supabase";
 
-export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
+export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
 export interface Profile {
   id: string;
@@ -24,17 +24,14 @@ function mapUserToProfile(user: User): Profile {
   return {
     id: user.id,
     email: user.email ?? null,
-    fullName:
-      user.user_metadata?.["full_name"] ??
-      user.user_metadata?.["name"] ??
-      null,
+    fullName: user.user_metadata?.["full_name"] ?? user.user_metadata?.["name"] ?? null,
     avatarUrl: user.user_metadata?.["avatar_url"] ?? null,
     isAnonymous: Boolean(user.is_anonymous),
   };
 }
 
 let currentState: AuthState = {
-  status: 'loading',
+  status: "loading",
   user: null,
   profile: null,
   session: null,
@@ -52,16 +49,16 @@ function setState(newState: Partial<AuthState>): void {
 let isInitialized = false;
 
 function initAuthStore(): void {
-  if (isInitialized || typeof window === 'undefined') return;
+  if (isInitialized || typeof window === "undefined") return;
   isInitialized = true;
 
   if (!isSupabaseConfigured) {
     setState({
-      status: 'unauthenticated',
+      status: "unauthenticated",
       user: null,
       profile: null,
       session: null,
-      error: new Error('Supabase is not configured.'),
+      error: new Error("Supabase is not configured."),
     });
     return;
   }
@@ -73,7 +70,7 @@ function initAuthStore(): void {
     .then(({ data: { session }, error }) => {
       if (error) {
         setState({
-          status: 'unauthenticated',
+          status: "unauthenticated",
           user: null,
           profile: null,
           session: null,
@@ -84,7 +81,7 @@ function initAuthStore(): void {
 
       if (session?.user) {
         setState({
-          status: 'authenticated',
+          status: "authenticated",
           user: session.user,
           profile: mapUserToProfile(session.user),
           session,
@@ -92,7 +89,7 @@ function initAuthStore(): void {
         });
       } else {
         setState({
-          status: 'unauthenticated',
+          status: "unauthenticated",
           user: null,
           profile: null,
           session: null,
@@ -102,7 +99,7 @@ function initAuthStore(): void {
     })
     .catch((err: unknown) => {
       setState({
-        status: 'unauthenticated',
+        status: "unauthenticated",
         user: null,
         profile: null,
         session: null,
@@ -115,7 +112,7 @@ function initAuthStore(): void {
   } = supabase.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
       setState({
-        status: 'authenticated',
+        status: "authenticated",
         user: session.user,
         profile: mapUserToProfile(session.user),
         session,
@@ -123,7 +120,7 @@ function initAuthStore(): void {
       });
     } else {
       setState({
-        status: 'unauthenticated',
+        status: "unauthenticated",
         user: null,
         profile: null,
         session: null,
@@ -150,7 +147,7 @@ function getSnapshot(): AuthState {
 
 function getServerSnapshot(): AuthState {
   return {
-    status: 'loading',
+    status: "loading",
     user: null,
     profile: null,
     session: null,
@@ -164,12 +161,10 @@ export function useAuth(): AuthState {
 
 export async function signInWithGoogle(redirectTo?: string): Promise<void> {
   const supabase = getSupabase();
-  const options = redirectTo
-    ? { redirectTo }
-    : { redirectTo: window.location.href };
+  const options = redirectTo ? { redirectTo } : { redirectTo: window.location.href };
 
   const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
+    provider: "google",
     options,
   });
 
@@ -205,7 +200,7 @@ export async function signInAsGuest(): Promise<Session> {
 
   if (!guestSession?.user || !guestSession.access_token) {
     throw new Error(
-      'Guest sign-in did not create a valid session. Check that anonymous sign-ins are enabled in Supabase.'
+      "Guest sign-in did not create a valid session. Check that anonymous sign-ins are enabled in Supabase.",
     );
   }
 
@@ -216,13 +211,13 @@ export async function signInAsGuest(): Promise<Session> {
 
   if (activeSessionError) {
     throw new Error(
-      `Guest sign-in succeeded, but its session could not be loaded: ${activeSessionError.message}`
+      `Guest sign-in succeeded, but its session could not be loaded: ${activeSessionError.message}`,
     );
   }
 
   if (!activeSession?.user || !activeSession.access_token) {
     throw new Error(
-      'Guest sign-in succeeded, but no active session was saved. Please try signing in again.'
+      "Guest sign-in succeeded, but no active session was saved. Please try signing in again.",
     );
   }
 
@@ -239,8 +234,8 @@ export async function signOut(): Promise<void> {
 }
 
 export async function getAccessToken(): Promise<string> {
-  if (typeof window === 'undefined') {
-    throw new Error('A Supabase access token is only available in the browser.');
+  if (typeof window === "undefined") {
+    throw new Error("A Supabase access token is only available in the browser.");
   }
 
   const supabase = getSupabase();
@@ -254,14 +249,12 @@ export async function getAccessToken(): Promise<string> {
   }
 
   if (!session?.user || !session.access_token) {
-    throw new Error(
-      'Your sign-in session is missing. Please sign in again before using ANSME.'
-    );
+    throw new Error("Your sign-in session is missing. Please sign in again before using ANSME.");
   }
 
   return session.access_token;
 }
 
 export function isAuthenticated(): boolean {
-  return currentState.status === 'authenticated';
+  return currentState.status === "authenticated";
 }

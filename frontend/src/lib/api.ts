@@ -1,12 +1,11 @@
 import { getAccessToken } from "@/lib/auth";
 import { buildCompareRequestBody, type ComparisonContext } from "@/lib/comparison-request";
+import type { DecisionState, PairWinner } from "@/lib/decision-view";
 import { fetchAllHistoryPages } from "@/lib/history-actions";
 
 export type { ComparisonContext } from "@/lib/comparison-request";
 
-const API_BASE =
-  import.meta.env["VITE_API_URL"] ??
-  "http://127.0.0.1:8000";
+const API_BASE = import.meta.env["VITE_API_URL"] ?? "http://127.0.0.1:8000";
 
 async function authenticatedHeaders(): Promise<Headers> {
   const accessToken = await getAccessToken();
@@ -14,7 +13,6 @@ async function authenticatedHeaders(): Promise<Headers> {
   headers.set("Authorization", `Bearer ${accessToken}`);
   return headers;
 }
-
 
 async function getApiError(response: Response, fallback: string): Promise<Error> {
   let detail = "";
@@ -31,9 +29,7 @@ async function getApiError(response: Response, fallback: string): Promise<Error>
     // The response may not contain JSON.
   }
 
-  return new Error(
-    `${fallback} (HTTP ${response.status})${detail ? `: ${detail}` : ""}`,
-  );
+  return new Error(`${fallback} (HTTP ${response.status})${detail ? `: ${detail}` : ""}`);
 }
 
 /** Review sentiment is only reported when real review text was analysed. */
@@ -100,6 +96,8 @@ export interface SuccessfulProduct {
   evidence: EvidenceResponse[];
   evidence_completeness?: EvidenceCompleteness;
   category: string;
+  /** Specification rows as the listing states them. Absent for saved analyses. */
+  specifications?: Record<string, string> | null;
   review_count: number | null;
   price_history?: {
     history: Array<{
@@ -145,7 +143,9 @@ export interface AnalyzeProductResponse {
 }
 
 export interface ProductComparison {
-  winning_key: "product_a" | "product_b" | "tie";
+  winning_key: PairWinner;
+  /** Missing from backends older than the evidence policy. */
+  decision_state?: DecisionState;
   score_difference: number | null;
   decision?: {
     model: string;
@@ -262,9 +262,7 @@ export async function analyzeProduct(
   const headers = await authenticatedHeaders();
   headers.set("Content-Type", "application/json");
 
-  const urls = (Array.isArray(url) ? url : [url])
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const urls = (Array.isArray(url) ? url : [url]).map((item) => item.trim()).filter(Boolean);
 
   if (urls.length === 0) {
     throw new Error("Provide at least one product URL.");
@@ -285,15 +283,42 @@ export async function analyzeProduct(
   if (!response.ok) {
     if (response.status === 401) {
       throw new Error(
-        "Your sign-in session is missing or expired. Please sign in again and retry the analysis."
+        "Your sign-in session is missing or expired. Please sign in again and retry the analysis.",
       );
     }
-    const message = await response.text();
-    throw new Error(message || "Analysis failed");
+    throw await getApiError(response, "The analysis could not be completed");
   }
 
   return response.json() as Promise<AnalyzeProductResponse>;
 }
+
+export interface RequirementPreview {
+  label: string;
+  kind: string;
+  priority: "required" | "preferred";
+  avoid: boolean;
+  /** False when one listing can never settle it, for example "lighter than my old one". */
+  checkable: boolean;
+  note: string | null;
+}
+
+/** How the backend will read the buyer's words. Nothing is fetched or stored. */
+export async function previewRequirements(
+  requirements: string,
+  signal?: AbortSignal,
+): Promise<RequirementPreview[]> {
+  const headers = await authenticatedHeaders();
+  headers.set("Content-Type", "application/json");
+  const response = await fetch(`${API_BASE}/requirements/preview`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ requirements }),
+    ...(signal ? { signal } : {}),
+  });
+  if (!response.ok) throw await getApiError(response, "Unable to read the requirements");
+  return ((await response.json()) as { requirements: RequirementPreview[] }).requirements;
+}
+
 export async function getHistory(limit = 50): Promise<HistoryRecord[]> {
   const headers = await authenticatedHeaders();
   const response = await fetch(`${API_BASE}/history?limit=${limit}`, {
@@ -310,10 +335,9 @@ export async function getHistory(limit = 50): Promise<HistoryRecord[]> {
 export async function getAllHistory(): Promise<HistoryRecord[]> {
   return fetchAllHistoryPages(async (offset, limit) => {
     const headers = await authenticatedHeaders();
-    const response = await fetch(
-      `${API_BASE}/history?limit=${limit}&offset=${offset}`,
-      { headers },
-    );
+    const response = await fetch(`${API_BASE}/history?limit=${limit}&offset=${offset}`, {
+      headers,
+    });
     if (!response.ok) {
       throw new Error(`Failed to load analysis history (HTTP ${response.status}).`);
     }
@@ -376,9 +400,7 @@ export async function getLeaderboardParticipation(): Promise<boolean> {
   return data.enabled;
 }
 
-export async function setLeaderboardParticipation(
-  enabled: boolean,
-): Promise<void> {
+export async function setLeaderboardParticipation(enabled: boolean): Promise<void> {
   const headers = await authenticatedHeaders();
   headers.set("Content-Type", "application/json");
   const response = await fetch(`${API_BASE}/leaderboard/participation`, {
@@ -391,9 +413,7 @@ export async function setLeaderboardParticipation(
   }
 }
 
-export async function deleteHistoryItem(
-  id: number
-): Promise<{ status: string; message: string }> {
+export async function deleteHistoryItem(id: number): Promise<{ status: string; message: string }> {
   const headers = await authenticatedHeaders();
   const response = await fetch(`${API_BASE}/history/${id}`, {
     method: "DELETE",

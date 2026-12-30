@@ -1,27 +1,26 @@
-import { ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 import { buildAiPanel, type AiClaim, type AiQuote } from "@/lib/ai-evidence";
+import { Notice, Quote, Section } from "@/components/primitives";
 
 function Quotes({ quotes }: { quotes: AiQuote[] }) {
-  if (!quotes.length) return null;
-  return (
-    <ul className="ai-quotes">
-      {quotes.map((quote, index) => (
-        <li key={`${quote.location}-${index}`}>
-          <q>{quote.text}</q> <small>{quote.locationLabel}</small>
-        </li>
-      ))}
-    </ul>
-  );
+  return quotes.map((quote, index) => (
+    <Quote key={`${quote.location}-${index}`} text={quote.text} source={quote.locationLabel} />
+  ));
 }
 
-function ClaimCard({ claim }: { claim: AiClaim }) {
+function Claims({ title, claims }: { title: string; claims: AiClaim[] }) {
+  if (!claims.length) return null;
   return (
-    <article>
-      <strong>
-        {claim.label}: {claim.value}
-      </strong>
-      <Quotes quotes={claim.quotes} />
-    </article>
+    <div>
+      <h3>{title}</h3>
+      <ul className="bullets">
+        {claims.map((claim, index) => (
+          <li key={`${claim.label}-${index}`}>
+            <strong>{claim.label}:</strong> {claim.value}
+            <Quotes quotes={claim.quotes} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -32,68 +31,54 @@ function ClaimCard({ claim }: { claim: AiClaim }) {
  */
 export function AiEvidencePanel({
   product,
+  title = "AI evidence check",
 }: {
   product: { ai_evidence?: unknown; ai_explanation?: unknown };
+  title?: string;
 }) {
   const panel = buildAiPanel(product);
   if (panel.kind === "absent") return null;
-  if (panel.kind === "failed") {
+  if (panel.kind === "failed")
     return (
-      <section className="result-section ai-panel" aria-label="AI evidence check">
-        <h2>
-          <Sparkles /> AI evidence check
-        </h2>
-        <p className="empty-state" role="status">
+      <Section title={title}>
+        <p className="sub" role="status">
           The AI evidence check did not produce usable results for this page. The verdict and score
-          above come from ANSME's deterministic analysis only.
+          come from ANSME's deterministic analysis only.
         </p>
-      </section>
+      </Section>
     );
-  }
 
   const { validation, claims, features, requirements, contradictions, conflicts, explanation } =
     panel;
   return (
-    <section className="result-section ai-panel" aria-label="AI evidence check">
-      <h2>
-        <Sparkles /> AI evidence check
-      </h2>
-      <p className="ai-disclaimer">
-        Claims below were extracted by an AI model and kept only if each quote appears verbatim on
-        the product page. The AI does not decide the verdict, score or comparison winner.
-      </p>
-      <p className={`ai-validation ${validation.passed ? "passed" : "partial"}`} role="status">
-        {validation.passed ? <ShieldCheck /> : <TriangleAlert />}
+    <Section
+      title={title}
+      sub="An AI model extracted these claims. Each was kept only if its quote appears word for word on the product page. The AI does not decide the verdict, score or winner."
+    >
+      <Notice tone={validation.passed ? "info" : "warn"}>
         {validation.outcomeLabel}
         {validation.removedClaims > 0 &&
-          ` · ${validation.removedClaims} unsupported claim${validation.removedClaims === 1 ? "" : "s"} removed`}
+          `. ${validation.removedClaims} unsupported claim${validation.removedClaims === 1 ? "" : "s"} removed`}
         {validation.quoteValidity !== null &&
-          ` · ${Math.round(validation.quoteValidity * 100)}% of quotes matched the page`}
-      </p>
+          `. ${Math.round(validation.quoteValidity * 100)}% of quotes matched the page`}
+        .
+      </Notice>
 
       {explanation && (
-        <div className="ai-explanation">
-          <h3>
-            AI-written explanation <small>(grounded in the evidence below; not the verdict)</small>
-          </h3>
-          <p>{explanation.text}</p>
+        <div className="stack">
+          <h3>AI-written explanation</h3>
+          <p className="sub">{explanation.text}</p>
           {explanation.sentences.some((s) => s.evidence.length > 0) && (
             <details>
-              <summary>Show the evidence each sentence cites</summary>
-              <ol>
+              <summary>Evidence behind each sentence</summary>
+              <ol className="stack">
                 {explanation.sentences.map((sentence, index) => (
                   <li key={index}>
                     <p>{sentence.text}</p>
-                    <ul>
+                    <ul className="bullets">
                       {sentence.evidence.map((item, i) => (
                         <li key={i}>
-                          {item.fact}
-                          {item.quote && (
-                            <>
-                              {" "}
-                              — <q>{item.quote}</q>
-                            </>
-                          )}
+                          {item.fact} {item.quote && <q className="quote">{item.quote}</q>}
                         </li>
                       ))}
                     </ul>
@@ -106,76 +91,52 @@ export function AiEvidencePanel({
       )}
 
       {conflicts.length > 0 && (
-        <div className="analysis-error" role="status">
+        <Notice tone="warn">
           {conflicts.map((c) => (
             <p key={c.field}>
-              The AI read {c.field} as {c.aiValue}; ANSME kept the extracted value {c.keptValue}.
+              The AI read {c.field} as {c.aiValue}. ANSME kept the extracted value {c.keptValue}.
             </p>
           ))}
-        </div>
+        </Notice>
       )}
 
       {contradictions.length > 0 && (
-        <section className="evidence-group">
+        <div>
           <h3>Contradictions on the page</h3>
-          <div className="evidence-grid">
+          <ul className="bullets">
             {contradictions.map((c, index) => (
-              <article key={index}>
-                <strong>{c.topic}</strong>
-                <p>{c.description}</p>
+              <li key={index}>
+                <strong>{c.topic}:</strong> {c.description}
                 <Quotes quotes={c.quotes} />
-              </article>
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </div>
       )}
 
       {requirements.length > 0 && (
-        <section className="evidence-group">
-          <h3>Your requirements</h3>
-          <div className="evidence-grid">
+        <div>
+          <h3>Requirements, as the AI read them</h3>
+          <ul className="bullets">
             {requirements.map((r) => (
-              <article key={r.requirement}>
-                <strong>
-                  {r.requirement}: {r.statusLabel}
-                </strong>
-                {r.rationale && <p>{r.rationale}</p>}
+              <li key={r.requirement}>
+                <strong>{r.requirement}:</strong> {r.statusLabel}
+                {r.rationale && <p className="hint">{r.rationale}</p>}
                 <Quotes quotes={r.quotes} />
-              </article>
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </div>
       )}
 
-      {claims.length > 0 && (
-        <section className="evidence-group">
-          <h3>Extracted facts</h3>
-          <div className="evidence-grid">
-            {claims.map((claim, index) => (
-              <ClaimCard key={`${claim.label}-${index}`} claim={claim} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {(features.present.length > 0 || features.absent.length > 0) && (
-        <section className="evidence-group">
-          <h3>Features</h3>
-          <div className="evidence-grid">
-            {[...features.present, ...features.absent].map((claim, index) => (
-              <ClaimCard key={index} claim={claim} />
-            ))}
-          </div>
-        </section>
-      )}
+      <Claims title="Extracted facts" claims={claims} />
+      <Claims title="Features" claims={[...features.present, ...features.absent]} />
 
       {!claims.length &&
         !requirements.length &&
         !features.present.length &&
         !features.absent.length &&
-        !explanation && (
-          <p className="empty-state">No claims could be verified against the page text.</p>
-        )}
-    </section>
+        !explanation && <p className="sub">No claims could be verified against the page text.</p>}
+    </Section>
   );
 }

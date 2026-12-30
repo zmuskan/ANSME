@@ -1,6 +1,12 @@
 import { useRouter } from "@tanstack/react-router";
 
-export default function RootErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
+export default function RootErrorComponent({
+  error,
+  reset,
+}: {
+  error: unknown;
+  reset: () => void;
+}) {
   console.error(error);
   const router = useRouter();
 

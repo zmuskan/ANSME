@@ -11,7 +11,7 @@ the product text:
   maximum ("up to / under / 120 kg max") and range ("100-120 kg",
   "between 100 and 120 kg") constraints;
 * unit conversion within one dimension (kg/g/lb/oz, mm/cm/m/inch/ft,
-  ml/l, W/kW, mAh, Wh, MB/GB/TB, Hz/kHz/MHz/GHz, V, s/min/h). Values in a
+  ml/l, W/kW, lm, mAh, Wh, MB/GB/TB, Hz/kHz/MHz/GHz, V, s/min/h). Values in a
   different dimension are never compared. Bounds are compared exactly (up to
   floating-point error); an exact requirement allows only half of the last
   displayed digit, and only for a value converted from another unit;
@@ -74,14 +74,26 @@ _add("voltage", 1.0, "v", "volt", "volts")
 _add("time", 1.0, "s", "sec", "secs", "second", "seconds")
 _add("time", 60.0, "min", "mins", "minute", "minutes")
 _add("time", 3600.0, "h", "hr", "hrs", "hour", "hours")
-# Days and weeks are fixed lengths. Months and years are not, and a bare "d" is
-# usually "3D", so neither is a unit here.
+# Days and weeks are fixed lengths. A bare "d" is usually "3D", so it is not a unit.
 _add("time", 86400.0, "day", "days")
 _add("time", 604800.0, "week", "weeks", "wk", "wks")
 # Electric current. A bare "a" only counts when written against the number
 # ("2.1A"); "2 a day" is not 2 amperes (see ``_unit_ok``).
 _add("current", 0.001, "ma", "milliamp", "milliamps", "milliampere", "milliamperes")
 _add("current", 1.0, "a", "amp", "amps", "ampere", "amperes")
+_add("length", 0.0254, '"')
+_add("resolution", 1.0, "mp", "megapixel", "megapixels")
+_add("sound", 1.0, "db", "dba", "decibel", "decibels")
+_add("rotation", 1.0, "rpm")
+_add("brightness", 1.0, "nit", "nits")
+# Lumens are light output and nits are screen luminance: they never compare.
+_add("light", 1.0, "lm", "lumen", "lumens")
+_add("data rate", 1.0, "mbps")
+_add("data rate", 1000.0, "gbps")
+# Months and years convert exactly into each other but not into days, so they
+# are a dimension of their own (warranties, shelf life).
+_add("calendar", 1.0, "month", "months")
+_add("calendar", 12.0, "year", "years", "yr", "yrs")
 
 _UNIT_ALT = "|".join(sorted((re.escape(u) for u in _UNITS), key=len, reverse=True))
 _NUMBER = r"\d+(?:[.,]\d+)*"
@@ -109,10 +121,10 @@ def _range_parts(match: re.Match[str]) -> tuple[str, str | None, str, str]:
 _GAP = r"(?:\s+[a-z]+){0,3}\s*$"
 _NOT = r"(?<!not\s)(?<!no\s)"
 _MIN_BEFORE = re.compile(
-    r"(?:at\s+least|minimum(?:\s+of)?|(?<!\d\s)(?<!\d)min\.?|no\s+less\s+than|not\s+less\s+than|>=|≥)" + _GAP)
+    r"(?:at\s+least|not\s+(?:under|below)|minimum(?:\s+of)?|(?<!\d\s)(?<!\d)min\.?|no\s+less\s+than|not\s+less\s+than|>=|≥)" + _GAP)
 _MIN_STRICT_BEFORE = re.compile(_NOT + r"(?:more\s+than|greater\s+than|over|above|exceeding|>)" + _GAP)
 _MAX_BEFORE = re.compile(
-    r"(?:at\s+most|maximum(?:\s+of)?|max\.?|no\s+more\s+than|not\s+more\s+than|up\s+to|within|<=|≤)" + _GAP)
+    r"(?:at\s+most|not\s+(?:over|above)|maximum(?:\s+of)?|max\.?|no\s+more\s+than|not\s+more\s+than|up\s+to|within|<=|≤)" + _GAP)
 _MAX_STRICT_BEFORE = re.compile(_NOT + r"(?:less\s+than|under|below|<)" + _GAP)
 _MIN_AFTER = re.compile(r"^\s*(?:or\s+(?:more|above|higher|greater)|and\s+(?:above|up)|\+|minimum|min\b)")
 _MAX_AFTER = re.compile(r"^\s*(?:or\s+(?:less|below|lower|fewer)|and\s+(?:below|under)|maximum|max\b)")
@@ -214,7 +226,13 @@ def _unit_ok(number_text: str, unit: str, raw_span: str, following: str = "") ->
 _SUBJECT_GROUPS: dict[str, frozenset[str]] = {
     "mass": frozenset({"capacity", "load", "support", "hold", "user weight", "weight capacity",
                        "weight limit"}),
+    "length": frozenset({"screen", "display"}),
+    "data": frozenset({"storage", "ssd", "hdd", "rom"}),
 }
+#: Clauses about something other than the product itself.
+_PACKAGE_RE = re.compile(r"\b(?:shipping|package|packaging|packaged|parcel|carton|gross|boxed)\b")
+_LOAD_RE = re.compile(r"\b(?:capacity|load|support\w*|hold\w*|user|limit|payload|carr(?:y|ies))\b")
+_OWN_WEIGHT_RE = re.compile(r"\bweigh(?:s|t|ts|ing)?\b")
 
 
 def _subject_terms(text: str) -> tuple[str, ...]:
@@ -240,6 +258,7 @@ def _expanded_subject(constraint: "NumericConstraint") -> tuple[str, ...]:
 def _clauses(text: str) -> list[str]:
     """Lower-cased clauses; "between 100 and 120 kg" is kept whole as "100 to 120 kg"."""
     text = _BETWEEN_RE.sub(r"\1 to ", (text or "").lower())
+    text = re.sub(r"(\d)\+(?=\s*[a-z])", r"\1 ", text)
     return [c.strip() for c in _CLAUSE_SPLIT_RE.split(text) if c and c.strip()]
 
 
@@ -310,6 +329,7 @@ def parse_constraints(requirement: str) -> list[NumericConstraint]:
     so "8 GB RAM and 128 GB storage" gives (8 GB, ram) and (128 GB, storage).
     Multi-dimension sizes ("60 x 40 cm") are not parsed as constraints."""
     constraints: list[NumericConstraint] = []
+    requirement = re.sub(r"(?<![\w.,])(\d[\d.,]*)\+(?=\s*[a-z])", r"at least \1", (requirement or "").lower())
     for clause in _clauses(requirement):
         found: list[NumericConstraint] = []
         spans = [m.span() for m, _ in _dimension_sets(clause)]
@@ -361,16 +381,48 @@ def _stated_values(text: str, dimension: str) -> list[StatedValue]:
 
 
 def _relevant_values(constraint: NumericConstraint, product_text: str) -> list[StatedValue]:
-    """Stated values of the constraint's dimension, limited to clauses that
-    mention its subject when it has one."""
+    """Stated values of the constraint's dimension that are about its subject.
+
+    With a subject, only clauses mentioning it count. A weight limit reads the
+    product's own weight, never its load rating or package weight, and a
+    battery-life limit never reads the charging time."""
     values = _stated_values(product_text, constraint.dimension)
+    if not values:
+        return values
+    clauses = _clauses(product_text)
+    if not _PACKAGE_RE.search(constraint.text):
+        values = [v for v in values if not _PACKAGE_RE.search(clauses[v.clause])]
+    if constraint.dimension == "time" and not re.search(r"\bcharg", constraint.text):
+        values = [v for v in values if not re.search(r"\bcharg(?:e|ing)\b", clauses[v.clause])]
+    own_weight = [v for v in values if _OWN_WEIGHT_RE.search(clauses[v.clause]) and not _LOAD_RE.search(clauses[v.clause])] \
+        if constraint.dimension == "mass" and not _LOAD_RE.search(constraint.text) else []
     subject = _expanded_subject(constraint)
-    if subject:
-        clauses = _clauses(product_text)
-        relevant = {i for i, c in enumerate(clauses)
-                    if any(re.search(rf"\b{re.escape(term)}", c) for term in subject)}
-        values = [v for v in values if v.clause in relevant]
-    return values
+    if not subject:
+        return own_weight or values
+    if own_weight and all(term.startswith("weigh") for term in constraint.subject):
+        return own_weight
+    selected: list[StatedValue] = []
+    for index in dict.fromkeys(v.clause for v in values):
+        mentions = [m.start() for term in subject for m in re.finditer(rf"\b{re.escape(term)}", clauses[index])]
+        if mentions:
+            in_clause = [v for v in values if v.clause == index]
+            selected += _labelled_value(clauses[index], constraint.dimension, mentions, in_clause)
+    return selected
+
+
+def _labelled_value(clause: str, dimension: str, mentions: list[int], values: list[StatedValue]) -> list[StatedValue]:
+    """In "16GB RAM 512GB SSD" the RAM value is the one written before "RAM".
+    Used only where every value in the clause is followed by its label;
+    otherwise all values count and a disagreement stays ``unknown``."""
+    matches = [m for m, *_ in _quantities(clause, [], dimension)]
+    if len(values) < 2 or len(matches) != len(values):
+        return values
+    ends_with_label = bool(re.search(r"[a-z]", clause[matches[-1].end():]))
+    if not ends_with_label:
+        return values
+    labelled = [value for i, (match, value) in enumerate(zip(matches, values))
+                if any(match.end() <= at < (matches[i + 1].start() if i + 1 < len(matches) else len(clause)) for at in mentions)]
+    return labelled or values
 
 
 def states_comparable_value(requirement: str, product_text: str) -> bool:

@@ -1,0 +1,1216 @@
+{
+  "request": {
+    "budget": 7500.0,
+    "budget_currency": "INR",
+    "requirements": "At least 800 lumens, dimmable, desk clamp, cable at least 1.5 m, flicker-free"
+  },
+  "products": [
+    {
+      "availability": "in_stock",
+      "variant": {
+        "status": "not_specified",
+        "name": null,
+        "price_range": null,
+        "product_match": "confirmed"
+      },
+      "field_provenance": {
+        "price": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "price_currency": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "rating": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "review_count": {
+          "status": "extracted",
+          "source": "page"
+        },
+        "brand": {
+          "status": "extracted",
+          "source": "page"
+        }
+      },
+      "data_conflicts": [],
+      "specifications": {
+        "Light output": "470 lm",
+        "Cable length": "1.8 m",
+        "Mounting": "Desk clamp",
+        "Material": "Enamelled steel"
+      },
+      "title": "Marlo Studio Lamp",
+      "brand": "Marlo",
+      "price": 5499.0,
+      "price_raw": "5499.0",
+      "price_currency": "INR",
+      "rating": 4.8,
+      "review_count": 1240,
+      "image_url": null,
+      "description": "Studio-grade brightness for serious work. Dimmable in five steps. Kind to tired eyes.",
+      "schema_product_found": true,
+      "is_blocked_page": false,
+      "status": "success",
+      "url": "https://sample.ansme.invalid/marlo-lamp",
+      "overall_score": 7.9,
+      "verdict": "CONSIDER",
+      "metrics": {
+        "value_score": 10.0,
+        "rating_score": 9.6,
+        "confidence_score": 10.0
+      },
+      "missing_inputs": [],
+      "decision_gates": [
+        {
+          "code": "requirement_not_met",
+          "max_score": 7.9,
+          "reason": "The listing rules out 1 of your must-haves."
+        }
+      ],
+      "score_before_gates": 9.8,
+      "budget_status": "applied",
+      "analysis": {
+        "requirement_method": "lexical",
+        "requirement_assessments": [
+          {
+            "requirement": "at least 800 lumens",
+            "method": "numeric",
+            "status": "not_met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Light output: 470 lm"
+              }
+            ]
+          },
+          {
+            "requirement": "dimmable",
+            "method": "keyword",
+            "status": "met",
+            "sources": ["description"],
+            "evidence": [
+              {
+                "source": "description",
+                "text": "Dimmable in five steps."
+              }
+            ]
+          },
+          {
+            "requirement": "desk clamp",
+            "method": "phrase",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Mounting: Desk clamp"
+              }
+            ]
+          },
+          {
+            "requirement": "cable at least 1.5 m",
+            "method": "numeric",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Cable length: 1.8 m"
+              }
+            ]
+          },
+          {
+            "requirement": "no flicker",
+            "method": "keyword",
+            "status": "unknown",
+            "sources": [],
+            "evidence": [],
+            "polarity": "avoid"
+          }
+        ],
+        "requirement_summary": {
+          "status": "assessed",
+          "total": 5,
+          "met": 3,
+          "not_met": 1,
+          "unverified": 1,
+          "evaluated": 4,
+          "required_total": 5,
+          "required_met": 3,
+          "required_not_met": 1,
+          "preferred_total": 0,
+          "score": 7.5,
+          "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+        },
+        "requirement_match": 7.5,
+        "requirements_assessed": true,
+        "matched_requirements": ["dimmable", "desk clamp", "cable at least 1.5 m"],
+        "unmatched_requirements": ["at least 800 lumens", "no flicker"],
+        "rating_assessment": {
+          "rating": 4.8,
+          "scale": 5,
+          "tier": "high"
+        },
+        "review_sentiment": {
+          "status": "not_available",
+          "score": null,
+          "reason": "Review text is not collected, so review sentiment is not assessed. Star ratings are reported separately and are not treated as sentiment."
+        },
+        "pros": [],
+        "cons": [],
+        "risk_flags": [],
+        "explanation": "This product appears suitable for users prioritizing dimmable, desk clamp and cable at least 1.5 m. The listing states details that do not meet at least 800 lumens. The listing does not clearly confirm no flicker, so these were not counted for or against it. It has a strong published rating of 4.8/5. Review text was not analysed. The verdict is limited: The listing rules out 1 of your must-haves."
+      },
+      "sources_analyzed": 1,
+      "category": "Home",
+      "score_breakdown": {
+        "Value contribution": 3.62,
+        "Rating contribution": 3.48,
+        "Confidence contribution": 0.8
+      },
+      "evidence_completeness": {
+        "score": 0.95,
+        "known": [
+          "title",
+          "price",
+          "price_currency",
+          "rating",
+          "review_count",
+          "description",
+          "brand",
+          "specifications"
+        ],
+        "missing": ["image"]
+      },
+      "decision_confidence": {
+        "level": "high",
+        "reasons": []
+      },
+      "checks_before_buying": [
+        {
+          "topic": "requirement",
+          "text": "Ask the seller about “no flicker”. The listing does not settle it."
+        }
+      ],
+      "scenarios": [],
+      "evidence": [],
+      "processing_time_ms": null,
+      "price_history": {
+        "history": [
+          {
+            "price": 5499.0,
+            "price_raw": "5499.0",
+            "price_currency": "INR",
+            "captured_at": null
+          }
+        ],
+        "lowest_seen": 5499.0,
+        "highest_seen": 5499.0,
+        "common_currency": "INR"
+      }
+    },
+    {
+      "availability": "in_stock",
+      "variant": {
+        "status": "not_specified",
+        "name": null,
+        "price_range": null,
+        "product_match": "confirmed"
+      },
+      "field_provenance": {
+        "price": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "price_currency": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "rating": {
+          "status": "extracted",
+          "source": "structured_data"
+        },
+        "review_count": {
+          "status": "extracted",
+          "source": "page"
+        },
+        "brand": {
+          "status": "extracted",
+          "source": "page"
+        }
+      },
+      "data_conflicts": [],
+      "specifications": {
+        "Light output": "900 lm",
+        "Cable length": "2 m",
+        "Mounting": "Desk clamp",
+        "Material": "Painted aluminium"
+      },
+      "title": "Pell Clamp Lamp",
+      "brand": "Pell",
+      "price": 6799.0,
+      "price_raw": "6799.0",
+      "price_currency": "INR",
+      "rating": 4.5,
+      "review_count": 386,
+      "image_url": null,
+      "description": "Clamp-on desk lamp with a sprung arm. Dimmable with the dial on the shade.",
+      "schema_product_found": true,
+      "is_blocked_page": false,
+      "status": "success",
+      "url": "https://sample.ansme.invalid/pell-lamp",
+      "overall_score": 9.5,
+      "verdict": "WORTH IT",
+      "metrics": {
+        "value_score": 10.0,
+        "rating_score": 8.9,
+        "confidence_score": 10.0
+      },
+      "missing_inputs": [],
+      "decision_gates": [],
+      "score_before_gates": 9.5,
+      "budget_status": "applied",
+      "analysis": {
+        "requirement_method": "lexical",
+        "requirement_assessments": [
+          {
+            "requirement": "at least 800 lumens",
+            "method": "numeric",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Light output: 900 lm"
+              }
+            ]
+          },
+          {
+            "requirement": "dimmable",
+            "method": "keyword",
+            "status": "met",
+            "sources": ["description"],
+            "evidence": [
+              {
+                "source": "description",
+                "text": "Dimmable with the dial on the shade."
+              }
+            ]
+          },
+          {
+            "requirement": "desk clamp",
+            "method": "phrase",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Mounting: Desk clamp"
+              }
+            ]
+          },
+          {
+            "requirement": "cable at least 1.5 m",
+            "method": "numeric",
+            "status": "met",
+            "sources": ["specifications"],
+            "evidence": [
+              {
+                "source": "specifications",
+                "text": "Cable length: 2 m"
+              }
+            ]
+          },
+          {
+            "requirement": "no flicker",
+            "method": "keyword",
+            "status": "unknown",
+            "sources": [],
+            "evidence": [],
+            "polarity": "avoid"
+          }
+        ],
+        "requirement_summary": {
+          "status": "assessed",
+          "total": 5,
+          "met": 4,
+          "not_met": 0,
+          "unverified": 1,
+          "evaluated": 4,
+          "required_total": 5,
+          "required_met": 4,
+          "required_not_met": 0,
+          "preferred_total": 0,
+          "score": 10.0,
+          "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+        },
+        "requirement_match": 10.0,
+        "requirements_assessed": true,
+        "matched_requirements": [
+          "at least 800 lumens",
+          "dimmable",
+          "desk clamp",
+          "cable at least 1.5 m"
+        ],
+        "unmatched_requirements": ["no flicker"],
+        "rating_assessment": {
+          "rating": 4.5,
+          "scale": 5,
+          "tier": "high"
+        },
+        "review_sentiment": {
+          "status": "not_available",
+          "score": null,
+          "reason": "Review text is not collected, so review sentiment is not assessed. Star ratings are reported separately and are not treated as sentiment."
+        },
+        "pros": [],
+        "cons": [],
+        "risk_flags": [],
+        "explanation": "This product appears suitable for users prioritizing at least 800 lumens, dimmable, desk clamp and cable at least 1.5 m. The listing does not clearly confirm no flicker, so these were not counted for or against it. It has a strong published rating of 4.5/5. Review text was not analysed."
+      },
+      "sources_analyzed": 1,
+      "category": "Home",
+      "score_breakdown": {
+        "Value contribution": 4.5,
+        "Rating contribution": 4.0,
+        "Confidence contribution": 1.0
+      },
+      "evidence_completeness": {
+        "score": 0.95,
+        "known": [
+          "title",
+          "price",
+          "price_currency",
+          "rating",
+          "review_count",
+          "description",
+          "brand",
+          "specifications"
+        ],
+        "missing": ["image"]
+      },
+      "decision_confidence": {
+        "level": "high",
+        "reasons": []
+      },
+      "checks_before_buying": [
+        {
+          "topic": "requirement",
+          "text": "Ask the seller about “no flicker”. The listing does not settle it."
+        }
+      ],
+      "scenarios": [
+        {
+          "change": "The unverified requirement turns out not to be met",
+          "verdict": "CONSIDER",
+          "overall_score": 7.9
+        }
+      ],
+      "evidence": [],
+      "processing_time_ms": null,
+      "price_history": {
+        "history": [
+          {
+            "price": 6799.0,
+            "price_raw": "6799.0",
+            "price_currency": "INR",
+            "captured_at": null
+          }
+        ],
+        "lowest_seen": 6799.0,
+        "highest_seen": 6799.0,
+        "common_currency": "INR"
+      }
+    }
+  ],
+  "comparison": {
+    "winner": "Pell Clamp Lamp",
+    "winning_key": "product_b",
+    "decision_state": "winner",
+    "score_difference": 1.6,
+    "dimension_winners": {
+      "overall_winner": "Pell Clamp Lamp",
+      "rating_winner": "Marlo Studio Lamp",
+      "price_winner": "Marlo Studio Lamp",
+      "value_winner": "Marlo Studio Lamp",
+      "quality_winner": "Marlo Studio Lamp",
+      "requirements_winner": "Pell Clamp Lamp",
+      "review_availability_winner": "tie",
+      "review_sentiment_winner": "N/A"
+    },
+    "comparison": {
+      "price": "Marlo Studio Lamp is cheaper by ₹1,300 (19.1% less than Pell Clamp Lamp).",
+      "rating": "Marlo Studio Lamp has the higher published rating.",
+      "overall": "Pell Clamp Lamp has the higher overall score (9.5 vs 7.9). Existing verdicts: Marlo Studio Lamp — CONSIDER; Pell Clamp Lamp — WORTH IT.",
+      "requirements": "Pell Clamp Lamp has the higher assessed requirement match.",
+      "reviews": "Both products have reviews. Reported counts: 1240 and 386.",
+      "review_sentiment": "Comparable review sentiment is unavailable. Published star ratings are not treated as sentiment."
+    },
+    "strengths_and_weaknesses": {
+      "product_a": {
+        "strengths": ["Lower price (5,499 vs 6,799)", "Higher published rating (4.8 vs 4.5)"],
+        "weaknesses": ["Weaker requirements match (75%)"]
+      },
+      "product_b": {
+        "strengths": ["Better requirements match (100%)"],
+        "weaknesses": ["Higher price (6,799 vs 5,499)", "Lower published rating (4.5 vs 4.8)"]
+      }
+    },
+    "evidence": {
+      "product_a": {
+        "title": "Marlo Studio Lamp",
+        "price": 5499.0,
+        "price_currency": "INR",
+        "rating": 4.8,
+        "overall_score": 7.9,
+        "requirements_match": {
+          "score": 0.75,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 3,
+            "not_met": 1,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 5,
+            "required_met": 3,
+            "required_not_met": 1,
+            "preferred_total": 0,
+            "score": 7.5,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 3,
+          "total": 4
+        },
+        "review_count": 1240,
+        "has_reviews": true,
+        "positive_review_ratio": null,
+        "evidence_completeness": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": ["image"]
+        },
+        "verdict": "CONSIDER"
+      },
+      "product_b": {
+        "title": "Pell Clamp Lamp",
+        "price": 6799.0,
+        "price_currency": "INR",
+        "rating": 4.5,
+        "overall_score": 9.5,
+        "requirements_match": {
+          "score": 1.0,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 4,
+            "not_met": 0,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 5,
+            "required_met": 4,
+            "required_not_met": 0,
+            "preferred_total": 0,
+            "score": 10.0,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 4,
+          "total": 4
+        },
+        "review_count": 386,
+        "has_reviews": true,
+        "positive_review_ratio": null,
+        "evidence_completeness": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": ["image"]
+        },
+        "verdict": "WORTH IT"
+      }
+    },
+    "decision_policy": {
+      "model": "weighted_multi_factor_v2",
+      "dimensions": ["value", "quality", "requirements", "review_sentiment"],
+      "category_profile": "Home",
+      "weights": {
+        "value": 0.3,
+        "quality": 0.35,
+        "requirements": 0.25,
+        "review_sentiment": 0.1
+      },
+      "decision_margin": 0.03,
+      "priority": "balanced",
+      "budget_tolerance": 0.1,
+      "minimum_verified_share": 0.5,
+      "tie_breakers": [
+        "reliability_adjusted_rating",
+        "requirements_match",
+        "lower_verified_price",
+        "overall_score"
+      ]
+    },
+    "requirement_matrix": [
+      {
+        "requirement": "at least 800 lumens",
+        "priority": "required",
+        "product_a": {
+          "status": "not_met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Light output: 470 lm"
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Light output: 900 lm"
+            }
+          ]
+        },
+        "advantage": "product_b"
+      },
+      {
+        "requirement": "dimmable",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "Dimmable in five steps."
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "description",
+              "text": "Dimmable with the dial on the shade."
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "desk clamp",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Mounting: Desk clamp"
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Mounting: Desk clamp"
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "cable at least 1.5 m",
+        "priority": "required",
+        "product_a": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Cable length: 1.8 m"
+            }
+          ]
+        },
+        "product_b": {
+          "status": "met",
+          "evidence": [
+            {
+              "source": "specifications",
+              "text": "Cable length: 2 m"
+            }
+          ]
+        },
+        "advantage": null
+      },
+      {
+        "requirement": "no flicker",
+        "priority": "required",
+        "product_a": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "product_b": {
+          "status": "unknown",
+          "evidence": []
+        },
+        "advantage": null
+      }
+    ],
+    "trade_offs": [
+      {
+        "kind": "price",
+        "favours": "product_a",
+        "text": "Marlo Studio Lamp costs ₹1,300 less (19%)."
+      },
+      {
+        "kind": "rating",
+        "favours": "product_a",
+        "text": "Marlo Studio Lamp is rated 0.3 stars higher, allowing for review counts."
+      },
+      {
+        "kind": "requirement",
+        "favours": "product_b",
+        "text": "Pell Clamp Lamp meets “at least 800 lumens”; the other listing rules it out."
+      }
+    ],
+    "robustness": {
+      "label": "robust",
+      "stable_share": 1.0,
+      "variations_tested": 9,
+      "changes_winner": [],
+      "winner_by_priority": {
+        "value": "product_b",
+        "quality": "product_b",
+        "requirements": "product_b"
+      },
+      "price_to_change": null
+    },
+    "decision": {
+      "model": "weighted_multi_factor_v2",
+      "state": "winner",
+      "rule": "only_feasible_option",
+      "reason": "Product B is the only one that fits: the other product fails a requirement you stated.",
+      "close_call": false,
+      "composite_scores": {
+        "product_a": 0.8823,
+        "product_b": 0.855
+      },
+      "margin": 0.0273,
+      "dimension_scores": {
+        "value": {
+          "status": "compared",
+          "product_a": 1.0,
+          "product_b": 0.9044,
+          "weight": 0.3,
+          "profile_weight": 0.3,
+          "note": "Relative price and fit to the stated budget."
+        },
+        "quality": {
+          "status": "compared",
+          "product_a": 0.9116,
+          "product_b": 0.7804,
+          "weight": 0.35,
+          "profile_weight": 0.35,
+          "note": "Reliability-adjusted rating (both review counts known)."
+        },
+        "requirements": {
+          "status": "compared",
+          "product_a": 0.7,
+          "product_b": 0.9,
+          "weight": 0.25,
+          "profile_weight": 0.25,
+          "note": "Share of the stated requirements the listing meets; an unverified requirement counts as half (not verified specification compliance)."
+        },
+        "review_sentiment": {
+          "status": "unavailable",
+          "product_a": null,
+          "product_b": null,
+          "weight": 0.0,
+          "profile_weight": 0.1,
+          "note": "Review text sentiment is not available for both products."
+        }
+      },
+      "weight_coverage": 0.9,
+      "confidence": {
+        "score": 0.88,
+        "label": "medium"
+      },
+      "budget_applied": true,
+      "violations": {
+        "product_a": ["requirement_not_met"],
+        "product_b": []
+      },
+      "required_fit": {
+        "applied": true,
+        "product_a": {
+          "required": 5,
+          "met": 3,
+          "not_met": 1,
+          "unknown": 1,
+          "checkable": 5,
+          "preferred_met": 0,
+          "status": "contradicted",
+          "sufficient": false
+        },
+        "product_b": {
+          "required": 5,
+          "met": 4,
+          "not_met": 0,
+          "unknown": 1,
+          "checkable": 5,
+          "preferred_met": 0,
+          "status": "partial",
+          "sufficient": true
+        }
+      },
+      "evidence_completeness": {
+        "product_a": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": ["image"]
+        },
+        "product_b": {
+          "score": 0.95,
+          "known": [
+            "title",
+            "price",
+            "price_currency",
+            "rating",
+            "review_count",
+            "description",
+            "brand",
+            "specifications"
+          ],
+          "missing": ["image"]
+        }
+      },
+      "warnings": [
+        "The listing for Product B does not settle 1 of the 5 things you need. Check it before you buy.",
+        "Comparable customer-review sentiment is unavailable.",
+        "Lexical requirement matches indicate text coverage, not verified specification compliance."
+      ],
+      "price_comparable": true,
+      "currency_a": "INR",
+      "currency_b": "INR",
+      "price_difference": 1300.0,
+      "price_difference_percent_of_higher": 19.12,
+      "requirements_match": {
+        "product_a": {
+          "score": 0.75,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 3,
+            "not_met": 1,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 5,
+            "required_met": 3,
+            "required_not_met": 1,
+            "preferred_total": 0,
+            "score": 7.5,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 3,
+          "total": 4
+        },
+        "product_b": {
+          "score": 1.0,
+          "summary": {
+            "status": "assessed",
+            "total": 5,
+            "met": 4,
+            "not_met": 0,
+            "unverified": 1,
+            "evaluated": 4,
+            "required_total": 5,
+            "required_met": 4,
+            "required_not_met": 0,
+            "preferred_total": 0,
+            "score": 10.0,
+            "formula": "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+          },
+          "method": "analysis_engine_lexical",
+          "matched": 4,
+          "total": 4
+        }
+      },
+      "review_status": {
+        "product_a": {
+          "has_reviews": true,
+          "review_count": 1240,
+          "source": "review_count"
+        },
+        "product_b": {
+          "has_reviews": true,
+          "review_count": 386,
+          "source": "review_count"
+        }
+      },
+      "review_sentiment": {
+        "product_a": null,
+        "product_b": null
+      }
+    }
+  },
+  "what_if": [
+    {
+      "": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 1 required requirement that could be checked."]
+      },
+      "1": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,2": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,3": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 1 required requirement that could be checked."]
+      },
+      "1,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1,2": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,3": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,2,3": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,2,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "0,3,4": {
+        "verdict": "SKIP",
+        "overall_score": 5.9,
+        "limits": ["The listing rules out 1 of the 2 required requirements that could be checked."]
+      },
+      "1,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "1,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1,2,3": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,2,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,1,3,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "0,2,3,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      },
+      "1,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.8,
+        "limits": []
+      },
+      "0,1,2,3,4": {
+        "verdict": "CONSIDER",
+        "overall_score": 7.9,
+        "limits": ["The listing rules out 1 of your must-haves."]
+      }
+    },
+    {
+      "": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2,3": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "1,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      },
+      "0,1,2,3,4": {
+        "verdict": "WORTH IT",
+        "overall_score": 9.5,
+        "limits": []
+      }
+    }
+  ]
+}

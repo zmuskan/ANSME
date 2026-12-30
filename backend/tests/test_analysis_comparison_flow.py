@@ -339,7 +339,7 @@ class AnalysisComparisonFlowTests(unittest.TestCase):
         # The 4.7-star product wins although it costs 50% more: without a
         # budget, price is a weak value signal and no single field decides.
         self.assertEqual(payload["winning_key"], "product_b")
-        self.assertEqual(payload["decision"]["model"], "weighted_multi_factor_v1")
+        self.assertEqual(payload["decision"]["model"], "weighted_multi_factor_v2")
 
 
 if __name__ == "__main__":

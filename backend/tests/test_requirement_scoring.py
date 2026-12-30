@@ -155,8 +155,9 @@ class ComparisonTests(unittest.TestCase):
         product = {"title": "A", "requirements": ["waterproof"], "description": "Mesh upper.",
                    "analysis": {"requirements_assessed": False, "requirement_match": None,
                                 "requirement_summary": {"status": "insufficient_evidence", "total": 1}}}
-        self.assertEqual(_requirement_match(product),
-                         {"score": None, "method": "insufficient_evidence", "matched": None, "total": 1})
+        result = _requirement_match(product)
+        self.assertEqual((result["score"], result["method"], result["matched"], result["total"]),
+                         (None, "insufficient_evidence", None, 1))
 
     def test_assessed_score_uses_the_evaluated_count(self):
         product = {"title": "A", "analysis": {

@@ -1,19 +1,12 @@
-import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { pageMeta } from "@/lib/page-meta";
+import { LandingScreen } from "@/screens/landing";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "ANSME — Don't Buy Dumb Stuff" },
-      { name: "description", content: "Get brutally honest purchase advice before you buy." },
-      { property: "og:title", content: "ANSME — Don't Buy Dumb Stuff" },
-      { property: "og:description", content: "Get brutally honest purchase advice before you buy." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
+  head: () =>
+    pageMeta(
+      "ANSME: don't buy dumb stuff",
+      "Check a product against what you need, with the evidence from its own page.",
+    ),
+  component: LandingScreen,
 });
-
-function Index() {
-  return <Navigate to="/auth" replace />;
-}

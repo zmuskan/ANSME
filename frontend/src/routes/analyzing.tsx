@@ -1,2 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router"; import { AnalyzingScreen } from "@/lib/ansme";
-export const Route = createFileRoute("/analyzing")({ head: () => ({ meta: [{ title: "Analyzing — ANSME" }, { name: "description", content: "ANSME is checking product listing details and available ratings." }, { property: "og:title", content: "Analyzing — ANSME" }, { property: "og:description", content: "ANSME is checking product listing details and available ratings." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: AnalyzingScreen });
+import { createFileRoute } from "@tanstack/react-router";
+import { pageMeta } from "@/lib/page-meta";
+import { AnalyzingScreen } from "@/screens/analyzing";
+
+export const Route = createFileRoute("/analyzing")({
+  head: () => pageMeta("Reading the page | ANSME", "ANSME is reading the product pages."),
+  component: AnalyzingScreen,
+});

@@ -55,7 +55,7 @@ test("deterministic items show status, label and evidence with its source", () =
   assert.match(view.rows[2].note, /not counted/);
   assert.equal(
     requirementScoreLabel(view),
-    "5/10 from 2 of 3 requirements (1 met · 1 not met · 1 unverified)",
+    "5/10 from 2 of 3 requirements (1 met · 1 not met · 1 unknown)",
   );
   assert.equal(requirementScore(view), 5);
 });
@@ -180,15 +180,12 @@ test("one checkable requirement scoring 10/10 always carries its limited coverag
   const parts = requirementScoreParts(view);
   assert.deepEqual(parts, {
     score: "10/10",
-    coverage: "from 1 of 4 requirements (1 met · 3 unverified)",
+    coverage: "from 1 of 4 requirements (1 met · 3 unknown)",
     limited: true,
     checked: 1,
     total: 4,
   });
-  assert.equal(
-    requirementScoreLabel(view),
-    "10/10 from 1 of 4 requirements (1 met · 3 unverified)",
-  );
+  assert.equal(requirementScoreLabel(view), "10/10 from 1 of 4 requirements (1 met · 3 unknown)");
 });
 
 test("full coverage is not flagged as limited", () => {
@@ -217,35 +214,31 @@ test("comparison flags scores that rest on different numbers of checked requirem
 });
 
 test("every requirement score on screen is rendered with its coverage", () => {
-  // Static guard: the result screen and the comparison table use the
-  // RequirementScore renderer (score + coverage line), and no screen prints
-  // the bare numeric score.
-  const screen = readFileSync(new URL("../src/lib/ansme.tsx", import.meta.url), "utf8");
-  const component = readFileSync(
-    new URL("../src/components/requirement-results.tsx", import.meta.url),
-    "utf8",
-  );
-  assert.match(
-    screen,
-    /<span>Requirements match<\/span>[^\n]*<RequirementScore view=\{buildRequirementView\(result\.analysis\)\} \/>/,
-  );
-  assert.match(
-    screen,
-    /<th scope="row">Requirements match<\/th>[^\n]*<RequirementScore view=\{buildRequirementView\(product\.analysis\)\} \/>/,
-  );
-  assert.match(screen, /requirementCoverageDiffers\(requirementViews\)/);
-  assert.doesNotMatch(
-    screen,
-    /requirement_match\.toFixed|requirementScore\([^)]*\)\.toFixed|\{requirementScore\(/,
-  );
-  assert.match(component, /<RequirementScore view=\{view\} \/>/);
-  // The trade-off sentence uses the full label, which includes coverage.
-  assert.match(
-    screen,
-    /requirements that could be checked \(\$\{requirementText\(runnerUp\)\} vs \$\{requirementText\(selected\)\}\)/,
-  );
-  assert.match(
-    screen,
-    /const requirementText = \(product: SuccessfulProduct\) => requirementScoreLabel\(/,
-  );
+  // Static guard: the score only reaches the page through RequirementScore,
+  // which adds the coverage. No screen prints the bare number.
+  const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
+  const comparison = read("screens/comparison.tsx");
+  const component = read("components/requirement-results.tsx");
+  assert.match(comparison, /<RequirementScore view=\{requirementViews\[index\]!\} \/>/);
+  assert.match(comparison, /requirementCoverageDiffers\(requirementViews\)/);
+  assert.match(component, /parts\.coverage &&/);
+  for (const source of [comparison, component, read("screens/result.tsx")]) {
+    assert.doesNotMatch(source, /requirement_match|requirementScore\(/);
+  }
+});
+
+test("carries preferences, avoided items, parser notes and the closest page text", () => {
+  const view = buildRequirementView({
+    requirement_summary: { total: 3, met: 0, not_met: 0, unverified: 3 },
+    requirement_assessments: [
+      { requirement: "foldable", status: "unknown", priority: "preferred", closest_text: "Folds." },
+      { requirement: "no leather", status: "met", polarity: "avoid", closest_text: "ignored" },
+      { requirement: "lighter than my old one", status: "unknown", note: "Compares." },
+    ],
+  });
+  const [fold, leather, lighter] = view.rows;
+  assert.deepEqual([fold.preferred, fold.avoid, fold.closestText], [true, false, "Folds."]);
+  // Text is only offered as a pointer while the item is unverified.
+  assert.deepEqual([leather.preferred, leather.avoid, leather.closestText], [false, true, null]);
+  assert.equal(lighter.note, "Compares.");
 });

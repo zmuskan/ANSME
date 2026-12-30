@@ -57,6 +57,9 @@ class NumericEvaluatorTests(unittest.TestCase):
     def test_decimal_and_zero_values(self):
         self.check("1,5 l", "Capacity 1.5 L", "met")                      # decimal comma
         self.check("minimum 4000 mah", "5,000 mAh battery", "met")        # thousands comma
+        self.check("at least 800 lumens", "Light output: 470 lm", "not_met")
+        self.check("at least 800 lm", "1,100 lumens", "met")
+        self.check("at least 800 lumens", "Brightness 1000 nits", "unknown")      # luminance, not light output
         self.check("0 g sugar", "Sugar: 0 g per serving.", "met")
         self.check("0 g sugar", "Sugar: 4.5 g per serving.", "not_met")
 
@@ -180,7 +183,8 @@ class ComparisonWorkflowTests(unittest.TestCase):
     def test_missing_and_incompatible_values_do_not_match(self):
         for specs in ({"Frame": "Steel"}, {"Seat height": "120 cm"}):
             product = {"title": "Chair", "specifications": specs, "requirements": ["minimum capacity 120 kg"]}
-            self.assertEqual(_requirement_match(product)["score"], 0.0)
+            # Unknown, as in single-product analysis; it used to score 0 here.
+            self.assertIsNone(_requirement_match(product)["score"])
 
     def test_comparison_requirement_dimension_reflects_numeric_result(self):
         base = {"price": 100, "price_currency": "INR", "rating": 4.2, "review_count": 500,

@@ -25,7 +25,8 @@ What this module does NOT do:
       verified product strengths or weaknesses.
 
 Known limitations (by design, to keep behaviour predictable and explainable):
-    * Keyword matching is lexical. Negation ("not durable") is not detected.
+    * Listing highlights are keyword mentions; negation ("not durable") is not
+      detected there. Requirement checks do handle it (requirement_language.py).
     * The high-price threshold is a single fixed INR amount (see
       ``HIGH_PRICE_THRESHOLDS``). It is only applied to prices in a currency
       with a defined threshold; there is no currency conversion.
@@ -37,16 +38,19 @@ import re
 from dataclasses import dataclass
 from typing import Any, Mapping, NamedTuple, Sequence
 
-from app.services.normalization import (
-    contains_affirmed_only,
-    normalize_currency,
-    to_finite_float,
-)
+from app.services.normalization import normalize_currency, to_finite_float, to_positive_float
 from app.services.numeric_requirements import (
     evaluate_requirement as evaluate_numeric_requirement,
-    parse_constraints as parse_numeric_constraints,
-    requirement_clauses,
     states_comparable_value,
+)
+from app.services.requirement_language import (
+    Requirement,
+    Segment,
+    evaluate_count,
+    evaluate_feature,
+    evaluate_price,
+    parse_request,
+    parse_units,
 )
 
 # --------------------------------------------------------------------------- #
@@ -128,79 +132,8 @@ _CON_LABEL_BY_MESSAGE: dict[str, str] = {s.message: s.label for s in _CON_SIGNAL
 
 
 # --------------------------------------------------------------------------- #
-# Requirement vocabulary
+# Requirements (the language rules live in requirement_language.py)
 # --------------------------------------------------------------------------- #
-
-#: Canonical requirement keyword -> words/phrases that satisfy it in product text.
-_REQUIREMENT_SYNONYMS: dict[str, tuple[str, ...]] = {
-    "gaming": ("gaming", "gamer", "gamers", "game", "games", "gpu", "fps", "refresh rate"),
-    "camera": ("camera", "cameras", "photo", "photos", "photography", "megapixel", "lens"),
-    "battery": ("battery", "batteries", "mah", "charging", "long lasting"),
-    "student": ("student", "students", "study", "college", "school", "learning"),
-    "budget": ("budget", "affordable", "value", "cheap", "economical"),
-    "office": ("office", "work", "productivity", "business", "professional"),
-    "travel": ("travel", "portable", "compact", "lightweight"),
-    "music": ("music", "audio", "sound", "speaker", "speakers"),
-    "performance": ("performance", "fast", "powerful", "speed"),
-    "display": ("display", "screen", "amoled", "oled", "lcd"),
-}
-
-#: Any variant word -> canonical requirement keyword (built once at import).
-_REQUIREMENT_ALIASES: dict[str, str] = {
-    variant: canonical
-    for canonical, variants in _REQUIREMENT_SYNONYMS.items()
-    for variant in (canonical, *variants)
-    if " " not in variant
-}
-
-_REQUIREMENT_STOPWORDS: frozenset[str] = frozenset(
-    {
-        "a", "an", "and", "or", "the", "for", "to", "of", "in", "on", "with", "my",
-        "i", "me", "need", "needs", "want", "wants", "good", "best", "great", "use",
-        "using", "something", "that", "is", "are", "be", "it", "this", "very", "also",
-        # Comparators: in "battery at least 30 days" they qualify the number;
-        # they are never something the listing has to say.
-        "at", "least", "most", "than",
-    }
-)
-
-_TOKEN_RE: re.Pattern[str] = re.compile(r"[a-z0-9]+")
-
-
-@dataclass(frozen=True)
-class _Phrase:
-    """A requirement phrase matched as one unit, with clearly equivalent wordings."""
-
-    label: str
-    trigger: re.Pattern[str]          # finds the phrase in the requirement text
-    affirm: re.Pattern[str]           # wordings in the listing that state it
-    deny: re.Pattern[str] | None      # wordings that rule it out (never "met" then)
-
-
-def _phrase(label: str, trigger: str, affirm: str | None = None, deny: str | None = None) -> _Phrase:
-    return _Phrase(label, re.compile(trigger), re.compile(affirm or trigger), re.compile(deny) if deny else None)
-
-
-#: Only equivalences a reader would not dispute. Each is still negation-aware
-#: ("not water resistant" does not match), and a deny wording anywhere leaves
-#: the requirement unmatched.
-_REQUIREMENT_PHRASES: tuple[_Phrase, ...] = (
-    _phrase("in stock", r"\bin[\s-]?stock\b", r"\bin[\s-]stock\b",
-            deny=r"\bout[\s-]of[\s-]stock\b|\bsold[\s-]out\b|\bunavailable\b"),
-    _phrase("non-slip", r"\b(?:non|anti)[\s-]?(?:slip|skid)\b|\bslip[\s-]resistant\b"),
-    _phrase("water resistant", r"\bwater[\s-]?resist(?:ant|ance)\b"),
-    _phrase("dishwasher safe", r"\bdishwasher[\s-]?safe\b",
-            r"\bdishwasher[\s-]?safe\b|\bsafe (?:to use )?in (?:the |a )?dishwashers?\b",
-            deny=r"\bhand[\s-]?wash(?:ing)? only\b"),
-    _phrase("oven safe", r"\boven[\s-]?(?:safe|proof)\b",
-            r"\boven[\s-]?(?:safe|proof)\b|\bsafe (?:to use )?in (?:the |an |a )?ovens?\b"),
-    _phrase("wall mountable", r"\bwall[\s-]?mount(?:able|ed)\b",
-            r"\bwall[\s-]?mount(?:able|ed)\b|\bmount(?:ed|able)? on (?:a|the|your) wall\b"),
-)
-_PHRASE_BY_LABEL: dict[str, _Phrase] = {phrase.label: phrase for phrase in _REQUIREMENT_PHRASES}
-#: "non-stick", "anti-glare": one keyword. Split into "non" + "slip", the page's
-#: "non-slip" would read as a negated "slip".
-_COMPOUND_RE: re.Pattern[str] = re.compile(r"\b(non|anti)[\s-]([a-z0-9]+)\b")
 
 #: Product-scoped sources the deterministic matcher reads, in reporting order.
 #: The general page body is deliberately not one of them: it also carries
@@ -229,15 +162,25 @@ class RequirementMatch(NamedTuple):
 #:   score       = satisfied / (satisfied + unsatisfied) * 10, one decimal
 #: Unverified items are excluded from the score instead of counting as
 #: failures; when nothing could be evaluated the score is ``None`` and the
-#: status is ``insufficient_evidence`` (never 0/10).
-REQUIREMENT_SCORE_FORMULA = "met / (met + not_met) * 10; unknown and contradicted excluded"
+#: status is ``insufficient_evidence`` (never 0/10). A requirement the buyer
+#: calls a preference counts half as much as a required one.
+REQUIREMENT_SCORE_FORMULA = (
+    "met / (met + not_met) * 10; unknown and contradicted excluded; preferences count half"
+)
+PREFERENCE_WEIGHT = 0.5
 
 
-def summarize_requirement_statuses(statuses: Sequence[str]) -> dict[str, Any]:
+def summarize_requirement_statuses(
+    statuses: Sequence[str], preferred: Sequence[bool] | None = None
+) -> dict[str, Any]:
     """Counts, score and status for a list of per-requirement statuses."""
+    flags = list(preferred) if preferred is not None else [False] * len(statuses)
     total = len(statuses)
-    met = sum(1 for status in statuses if status == "met")
-    not_met = sum(1 for status in statuses if status == "not_met")
+
+    def counted(status: str, group: bool | None = None) -> int:
+        return sum(s == status and (group is None or flag is group) for s, flag in zip(statuses, flags))
+
+    met, not_met = counted("met"), counted("not_met")
     evaluated = met + not_met
     if total == 0:
         state = "not_requested"
@@ -245,6 +188,8 @@ def summarize_requirement_statuses(statuses: Sequence[str]) -> dict[str, Any]:
         state = "insufficient_evidence"
     else:
         state = "assessed"
+    points = counted("met", False) + PREFERENCE_WEIGHT * counted("met", True)
+    possible = points + counted("not_met", False) + PREFERENCE_WEIGHT * counted("not_met", True)
     return {
         "status": state,
         "total": total,
@@ -252,13 +197,19 @@ def summarize_requirement_statuses(statuses: Sequence[str]) -> dict[str, Any]:
         "not_met": not_met,
         "unverified": total - evaluated,
         "evaluated": evaluated,
-        "score": _round_score(met / evaluated * 10.0) if evaluated else None,
+        "required_total": flags.count(False),
+        "required_met": counted("met", False),
+        "required_not_met": counted("not_met", False),
+        "preferred_total": flags.count(True),
+        "score": _round_score(points / possible * 10.0) if evaluated else None,
         "formula": REQUIREMENT_SCORE_FORMULA,
     }
 
 
 def _scored_match(items: Sequence[dict[str, Any]]) -> RequirementMatch:
-    summary = summarize_requirement_statuses([item["status"] for item in items])
+    summary = summarize_requirement_statuses(
+        [item["status"] for item in items], [item.get("priority") == "preferred" for item in items]
+    )
     return RequirementMatch(
         score=summary["score"],
         matched=[item["requirement"] for item in items if item["status"] == "met"],
@@ -342,9 +293,11 @@ def analyze_product(
     merged: dict[str, Any] = {}
     if requirement_override is not None:
         requirement_result, merged = merge_requirement_assessments(
-            requirement_override, title=title, description=description, specifications=specifications)
+            requirement_override, title=title, description=description, specifications=specifications,
+            price=price, price_currency=price_currency)
     else:
-        requirement_result = _compute_requirement_match(title, description, requirements, specifications)
+        requirement_result = _compute_requirement_match(
+            title, description, requirements, specifications, price=price, price_currency=price_currency)
 
     explanation = _build_explanation(
         rating=clean_rating,
@@ -425,6 +378,8 @@ def merge_requirement_assessments(
     title: str | None,
     description: str | None,
     specifications: Mapping[str, Any] | None = None,
+    price: float | None = None,
+    price_currency: str | None = None,
 ) -> tuple[RequirementMatch, dict[str, Any]]:
     """
     Merge validated AI assessments with deterministic ones, per requirement.
@@ -447,7 +402,8 @@ def merge_requirement_assessments(
     ai_quotes = _ai_quotes(override)
     for requirement, ai_status in _ai_statuses(override):
         deterministic = assess_requirement(requirement, title=title, description=description,
-                                           specifications=specifications)
+                                           specifications=specifications, price=price,
+                                           price_currency=price_currency)
         det_status = deterministic["status"]
         if ai_status == "unknown":
             status, decided_by = det_status, ("deterministic" if det_status != "unknown" else "none")
@@ -468,6 +424,7 @@ def merge_requirement_assessments(
             "deterministic": {"status": det_status, "method": deterministic["method"],
                               "sources": deterministic["sources"]},
             "ai": {"status": ai_status},
+            **{key: deterministic[key] for key in ("priority", "polarity", "note") if key in deterministic},
         })
     if not rows:
         return RequirementMatch(score=None, matched=[], unmatched=[]), {}
@@ -506,17 +463,20 @@ def assess_requirement(
     title: str | None,
     description: str | None,
     specifications: Mapping[str, Any] | None = None,
+    price: float | None = None,
+    price_currency: str | None = None,
 ) -> dict[str, Any]:
     """
     Deterministic status of one requirement phrase, as ``/analyze`` matches it.
 
-    ``status`` is ``not_met`` when a numeric item is contradicted by every
-    stated value, ``met`` when every item is met, and otherwise ``unknown``
-    (missing, ambiguous or conflicting evidence). Keyword and phrase items are
-    never ``not_met``: an absent word is not a denial. ``sources`` lists the
-    product sources (title, description, specifications) that stated it.
+    ``status`` is ``not_met`` when any item is ruled out by a stated value or
+    an explicit denial, ``met`` when every item is met, and otherwise
+    ``unknown`` (missing, ambiguous or conflicting evidence). An absent word
+    is never a denial. ``sources`` lists the product sources (title,
+    description, specifications) that stated it.
     """
-    match = _compute_requirement_match(title, description, requirement, specifications)
+    match = _compute_requirement_match(title, description, requirement, specifications,
+                                       price=price, price_currency=price_currency)
     statuses = {item["status"] for item in match.items}
     if "not_met" in statuses:
         status = "not_met"
@@ -534,7 +494,9 @@ def assess_requirement(
                 evidence.append(excerpt)
     return {"requirement": requirement, "status": status, "method": "+".join(methods) or None,
             "sources": sources, "evidence": evidence[:MAX_EVIDENCE_EXCERPTS],
-            "items": [dict(item) for item in match.items]}
+            "items": [dict(item) for item in match.items],
+            **({key: match.items[0][key] for key in ("priority", "polarity", "note") if key in match.items[0]}
+               if match.items else {})}
 
 
 # --------------------------------------------------------------------------- #
@@ -637,38 +599,74 @@ def _compute_requirement_match(
     description: str | None,
     requirements: str | None,
     specifications: Mapping[str, Any] | None = None,
+    *,
+    price: float | None = None,
+    price_currency: str | None = None,
 ) -> RequirementMatch:
     """
-    Score how well the title and description cover the user's requirements.
+    Check each requirement in the buyer's text against this product.
 
-    Requirement text is tokenised, stop words are removed, and each remaining
-    keyword is canonicalised through the synonym table (for example ``game``
-    becomes ``gaming``). A keyword counts as matched when the product text
-    contains the keyword or any of its synonyms.
-
-    Args:
-        title: Product title, if known.
-        description: Product description, if known.
-        requirements: Free-text user requirements, if any.
-
-    Returns:
-        A ``RequirementMatch`` scored by ``summarize_requirement_statuses``:
-        ``met / (met + not_met) * 10`` over the items that could be evaluated.
-        When no usable requirement keywords are given, the score is ``None``
-        (not assessed) and both lists are empty; when none could be
-        evaluated, the score is ``None`` and the summary says
-        ``insufficient_evidence``.
+    Features are read with ``requirement_language`` (negation, denial and
+    equivalent wordings), numbers with ``numeric_requirements``, and price
+    limits against the extracted price. The score covers only what could be
+    decided; ``None`` means nothing was asked, or nothing could be decided
+    (``insufficient_evidence``).
     """
-    if parse_numeric_constraints(requirements or ""):
-        return _compute_mixed_requirement_match(title, description, requirements or "", specifications)
-
-    keywords = _parse_requirements(requirements)
-    if not keywords:
-        return RequirementMatch(score=None, matched=[], unmatched=[])
-
     sources = _requirement_sources(title, description, specifications)
-    corpus = _build_corpus(title, description, specifications)
-    return _scored_match([_keyword_item(keyword, corpus, sources) for keyword in keywords])
+    segments = [Segment(name, segment.strip()) for name, text in sources
+                for segment in _segments(name, text) if segment.strip()]
+    amount, currency = to_positive_float(price), normalize_currency(price_currency)
+    items = [_requirement_item(requirement, sources, segments, amount, currency)
+             for requirement in parse_request(requirements)]
+    if not items:
+        return RequirementMatch(score=None, matched=[], unmatched=[])
+    return _scored_match(items)
+
+
+def _requirement_item(
+    requirement: Requirement, sources: list[tuple[str, str]], segments: list[Segment],
+    price: float | None, currency: str | None,
+) -> dict[str, Any]:
+    note = requirement.note
+    status, support = "unknown", []
+    method = requirement.kind
+    if requirement.kind == "feature":
+        method = "phrase" if len(requirement.units) > 1 or requirement.units[0].known else "keyword"
+        if note is None:
+            status, support, note = evaluate_feature(requirement, segments)
+    elif requirement.kind == "count" and note is None:
+        status, support = evaluate_count(requirement, segments)
+    elif requirement.kind == "price" and note is None:
+        status, note = evaluate_price(requirement, price, currency)
+    if requirement.kind == "numeric":
+        item = _numeric_item(requirement.label, "unknown", sources)
+        if note is None:
+            text = "\n".join(text for _, text in sources)
+            item["status"] = evaluate_numeric_requirement(requirement.label, text) or "unknown"
+    else:
+        item = {
+            "requirement": requirement.label,
+            "method": method,
+            "status": status,
+            "sources": [name for name in REQUIREMENT_SOURCES if any(s.source == name for s in support)],
+            "evidence": _first_per_source(support),
+        }
+        if requirement.kind == "price" and price is not None and status != "unknown":
+            item["sources"] = ["price"]
+            item["evidence"] = [{"source": "price", "text": f"{currency} {price:,.2f}"}]
+    if requirement.avoid:
+        item["polarity"] = "avoid"
+    if requirement.preferred:
+        item["priority"] = "preferred"
+    if note:
+        item["note"] = note
+    return item
+
+
+def _first_per_source(support: Sequence[Segment]) -> list[dict[str, str]]:
+    """Excerpts, one per source first, so a contradiction shows both sides."""
+    chosen = list(support) if len({s.source for s in support}) == 1 else list({s.source: s for s in reversed(support)}.values())[::-1]
+    return [{"source": segment.source, "text": _clip(segment.raw)} for segment in chosen[:MAX_EVIDENCE_EXCERPTS]]
 
 
 def _requirement_sources(
@@ -691,20 +689,6 @@ def _specification_text(specifications: Mapping[str, Any] | None) -> str:
         f"{name}: {value}" for name, value in specifications.items()
         if isinstance(name, str) and isinstance(value, (str, int, float)) and not isinstance(value, bool)
     )
-
-
-def _keyword_item(keyword: str, corpus: str, sources: list[tuple[str, str]]) -> dict[str, Any]:
-    """A keyword or phrase item. Its status comes from all sources together, so
-    a denial in any source cancels it; ``sources`` lists where it is stated."""
-    met = bool(corpus) and _keyword_in_text(keyword, corpus)
-    stating = [(name, text) for name, text in sources if met and _keyword_in_text(keyword, _normalise_text(text))]
-    return {
-        "requirement": keyword,
-        "method": "phrase" if keyword in _PHRASE_BY_LABEL else "keyword",
-        "status": "met" if met else "unknown",
-        "sources": [name for name, _ in stating],
-        "evidence": _excerpts(stating, lambda segment: _keyword_in_text(keyword, _normalise_text(segment))),
-    }
 
 
 def _numeric_item(clause: str, status: str, sources: list[tuple[str, str]]) -> dict[str, Any]:
@@ -730,52 +714,24 @@ def _clip(text: str) -> str:
     return text if len(text) <= MAX_EXCERPT_CHARS else text[: MAX_EXCERPT_CHARS - 1].rstrip() + "…"
 
 
+def _segments(name: str, text: str) -> list[str]:
+    """Specification rows, description sentences, or the title as a whole."""
+    if name == "specifications":
+        return text.split("\n")
+    return _SENTENCE_SPLIT_RE.split(text) if name == "description" else [text]
+
+
 def _excerpts(stating: Sequence[tuple[str, str]], states: Any) -> list[dict[str, str]]:
-    """The first segment of each stating source (a specification line, a
-    description sentence, the title) for which ``states(segment)`` holds."""
+    """The first segment of each stating source for which ``states`` holds."""
     found: list[dict[str, str]] = []
     for name, text in stating:
-        segments = text.split("\n") if name == "specifications" else (
-            _SENTENCE_SPLIT_RE.split(text) if name == "description" else [text])
-        for segment in segments:
+        for segment in _segments(name, text):
             if segment.strip() and states(segment):
                 found.append({"source": name, "text": _clip(segment)})
                 break
         if len(found) >= MAX_EVIDENCE_EXCERPTS:
             break
     return found
-
-
-def _compute_mixed_requirement_match(
-    title: str | None, description: str | None, requirements: str,
-    specifications: Mapping[str, Any] | None = None,
-) -> RequirementMatch:
-    """
-    Requirements containing numeric constraints ("minimum capacity 120 kg").
-
-    Each clause with a number and unit is one requirement item, compared by
-    value (``numeric_requirements``): it is matched only when the listing
-    states a satisfying, non-conflicting value, ``not_met`` when every stated
-    value contradicts it, and unverified (excluded from the score) when values
-    are missing, incompatible or conflicting.
-    Other clauses are tokenised into keywords as before.
-    """
-    sources = _requirement_sources(title, description, specifications)
-    numeric_text = "\n".join(text for _, text in sources)
-    corpus = _build_corpus(title, description, specifications)
-    items: list[dict[str, Any]] = []
-    for clause in requirement_clauses(requirements):
-        status = evaluate_numeric_requirement(clause, numeric_text)
-        if status is not None:
-            if clause not in (item["requirement"] for item in items):
-                items.append(_numeric_item(clause, status, sources))
-            continue
-        for keyword in _parse_requirements(clause):
-            if keyword not in (item["requirement"] for item in items):
-                items.append(_keyword_item(keyword, corpus, sources))
-    if not items:
-        return RequirementMatch(score=None, matched=[], unmatched=[])
-    return _scored_match(items)
 
 
 def _build_explanation(
@@ -869,7 +825,7 @@ def _requirement_sentences(items: Sequence[dict[str, Any]], summary: Mapping[str
     if met:
         sentences.append(f"This product appears suitable for users prioritizing {_join_natural(met)}.")
     if not_met:
-        sentences.append(f"The listing states values that do not meet {_join_natural(not_met)}.")
+        sentences.append(f"The listing states details that do not meet {_join_natural(not_met)}.")
     if unverified:
         sentences.append(f"The listing does not clearly confirm {_join_natural(unverified)}, "
                          "so these were not counted for or against it.")
@@ -897,73 +853,8 @@ def _find_signals(text: str, signals: Sequence[_Signal]) -> list[_Signal]:
 
 
 def _parse_requirements(requirements: str | None) -> list[str]:
-    """
-    Tokenise requirement text into unique canonical keywords.
-
-    Stop words and single-character tokens are dropped, variants are mapped
-    to their canonical keyword, and the original order is preserved.
-    """
-    text = _normalise_text(requirements)
-    if not text:
-        return []
-
-    # Phrases ("in stock") and negation-prefixed compounds ("non-slip") are
-    # single items; the remaining words are keywords. Requirement order is kept.
-    found: list[tuple[int, str]] = []
-    spans: list[tuple[int, int]] = []
-    for phrase in _REQUIREMENT_PHRASES:
-        for match in phrase.trigger.finditer(text):
-            if not any(start < match.end() and match.start() < end for start, end in spans):
-                found.append((match.start(), phrase.label))
-                spans.append(match.span())
-    for match in _COMPOUND_RE.finditer(text):
-        if not any(start < match.end() and match.start() < end for start, end in spans):
-            found.append((match.start(), f"{match.group(1)}-{match.group(2)}"))
-            spans.append(match.span())
-    for match in _TOKEN_RE.finditer(text):
-        token = match.group(0)
-        if any(start <= match.start() < end for start, end in spans):
-            continue
-        if len(token) < 2 or token in _REQUIREMENT_STOPWORDS:
-            continue
-        found.append((match.start(), _REQUIREMENT_ALIASES.get(token) or token))
-
-    keywords: list[str] = []
-    for _, keyword in sorted(found, key=lambda item: item[0]):
-        if keyword not in keywords:
-            keywords.append(keyword)
-    return keywords
-
-
-def _keyword_in_text(keyword: str, text: str) -> bool:
-    """
-    Check whether ``keyword`` or any of its synonyms appears in ``text``.
-
-    Unknown keywords are matched as whole words, allowing a plural suffix.
-    Negated mentions ("not waterproof", "not suitable for gaming") do not
-    count as a match.
-    """
-    phrase = _PHRASE_BY_LABEL.get(keyword)
-    if phrase is not None:
-        if phrase.deny is not None and phrase.deny.search(text):
-            return False
-        return contains_affirmed_only(phrase.affirm, text)
-    compound = _COMPOUND_RE.fullmatch(keyword.replace("-", " "))
-    if compound:
-        pattern = rf"\b{compound.group(1)}[\s-]?{re.escape(compound.group(2))}\b"
-        return contains_affirmed_only(pattern, text)
-
-    variants = _REQUIREMENT_SYNONYMS.get(keyword)
-    if variants is None:
-        pattern = rf"\b{re.escape(keyword)}(?:s|es)?\b"
-        return contains_affirmed_only(pattern, text)
-
-    for variant in (keyword, *variants):
-        parts = [re.escape(part) for part in variant.split()]
-        pattern = rf"\b{r'[\s-]+'.join(parts)}\b"
-        if contains_affirmed_only(pattern, text):
-            return True
-    return False
+    """The searchable words and phrases in ``requirements``, without filler."""
+    return [unit.label for unit in parse_units(_normalise_text(requirements))]
 
 
 def _build_corpus(

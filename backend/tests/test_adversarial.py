@@ -256,10 +256,10 @@ class NegationTests(unittest.TestCase):
             price=10000, rating=4.2, requirements="waterproof gaming", price_currency="INR",
         )
         self.assertEqual(positive["requirement_match"], 10.0)
-        # A denial never satisfies a requirement; with nothing verifiable the
-        # score is "insufficient evidence", not 0/10.
-        self.assertIsNone(negated["requirement_match"])
-        self.assertEqual(negated["requirement_summary"]["unverified"], 2)
+        # Both are explicitly denied, so both count as not met (they used to be
+        # "unknown", which hid a stated failure from the buyer).
+        self.assertEqual(negated["requirement_match"], 0.0)
+        self.assertEqual(negated["requirement_summary"]["not_met"], 2)
         self.assertEqual(negated["matched_requirements"], [])
 
     def test_product_denying_a_feature_does_not_beat_one_that_has_it(self) -> None:
@@ -422,8 +422,10 @@ class ConflictingRequirementTextTests(unittest.TestCase):
         self.assertEqual(result["requirement_summary"]["status"], "insufficient_evidence")
 
     def test_comparison_requirement_ignores_conflicting_text(self):
-        from app.services.comparison_engine import _requirement_lexically_matches
+        from app.services.comparison_engine import _requirement_match
 
-        self.assertFalse(_requirement_lexically_matches(
-            "breathable", "the shell is breathable. not breathable in humid weather"))
-        self.assertTrue(_requirement_lexically_matches("breathable", "the shell is breathable"))
+        def score(text):
+            return _requirement_match({"title": "Shell", "description": text, "requirements": ["breathable"]})["score"]
+
+        self.assertIsNone(score("The shell is breathable. Not breathable in humid weather."))
+        self.assertEqual(score("The shell is breathable."), 1.0)
